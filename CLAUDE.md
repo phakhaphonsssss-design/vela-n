@@ -6,7 +6,7 @@ VELA คือ PWA แทร็กชีวิตส่วนตัว ("จั�
 - Vite 6 + vanilla TypeScript + Tailwind CSS v4 + Chart.js, PWA ผ่าน `vite-plugin-pwa`
 - Firebase แผนฟรี Spark: Auth (Google Sign-In) + Cloud Firestore
 - Deploy: Vercel Hobby (`vercel.json`)
-- Package manager: **npm** (`package-lock.json`) ใช้ `npm ci` เสมอ (`bun.lock` เป็นของเก่า ยังไม่ได้ลบ อย่าใช้)
+- Package manager: **npm** (`package-lock.json`) ใช้ `npm ci` เสมอ ห้ามใช้ bun/yarn/pnpm
 
 ## คำสั่ง
 | คำสั่ง | ทำอะไร |
