@@ -13,8 +13,8 @@ VELA คือ PWA แทร็กชีวิตส่วนตัว ("จั�
 |---|---|
 | `npm ci` | ติดตั้งตาม lockfile |
 | `npm run dev` | dev server ที่ http://localhost:3000 |
-| `npm test` | unit test (`tsx --test`) ของ `src/utils/*.test.ts` + `firestore.rules.test.ts` |
-| `npm run lint` | `tsc --noEmit` (ตรวจ TypeScript ทั้งหมด) + `eslint .` (ตอนนี้ ESLint ตรวจแค่ `firestore.rules`) |
+| `npm test` | unit test (`tsx --test`) ไฟล์ที่ระบุชื่อใน `scripts.test` ของ `package.json` (ตอนนี้ 3 ไฟล์ใน `src/utils/` + `firestore.rules.test.ts`) **เพิ่มไฟล์เทสต์ใหม่ต้องเพิ่มชื่อใน `package.json` ด้วย ไม่งั้นจะไม่ถูกรัน** |
+| `npm run lint` | `tsc --noEmit` (ตรวจเฉพาะ `src/` แบบ non-strict และ **ไม่ตรวจ `src/app.ts`** เพราะมี `// @ts-nocheck`) + `eslint .` (ตอนนี้ ESLint ตรวจแค่ `firestore.rules`) |
 | `npm run build` | build ลง `dist/` |
 
 ด่านก่อนส่งงานทุกครั้ง: `npm test`, `npm run lint`, `npm run build` ต้องผ่าน (CI รันชุดเดียวกันใน `.github/workflows/ci.yml`)
