@@ -9,12 +9,25 @@ Personal Life OS สำหรับบันทึกเวลา อารม�
 - `firestore.rules` & `firebase-blueprint.json` — Security Rules และ Schema ของ Firestore
 - `vercel.json` — การตั้งค่า Build, SPA Rewrite และ Headers สำหรับ Vercel
 
-## การรันในเครื่อง (Development)
+## วิธีรัน
+
+### สิ่งที่ต้องมีก่อน
+- Node.js (CI ใช้ Node 26) และ npm
+
+### ติดตั้งและรันในเครื่อง
 ```bash
-npm install
+npm ci
 npm run dev
 ```
-เปิดที่ `http://localhost:3000`
+เปิดเบราว์เซอร์ไปที่ `http://localhost:3000`
+
+### คำสั่งตรวจสอบและ Build
+- `npm test` — รัน unit test (`lifeMetrics`, `streaksAndReview`, `syncMerge`, `firestore.rules`)
+- `npm run lint` — ตรวจ TypeScript type check (`tsc --noEmit`) และ ESLint (`eslint .`)
+- `npm run build` — สร้างไฟล์สำหรับ production ลงในโฟลเดอร์ `dist`
+- `npm run preview` — เปิดเซิร์ฟเวอร์จำลองเพื่อดูผลลัพธ์ของ `dist` ที่ `http://localhost:3000`
+
+> หมายเหตุ: ค่า Firebase โหลดจาก `firebase-applet-config.json` โดยอัตโนมัติ ไม่ต้องตั้งค่า env ก่อนรัน (หากต้องการ override ให้กำหนดตามตัวอย่างใน `.env.example`)
 
 ## การ Deploy ขึ้น Vercel
 1. อัปโหลดโปรเจกต์นี้ขึ้น GitHub / GitLab / Bitbucket (หรือใช้ `vercel` CLI)
