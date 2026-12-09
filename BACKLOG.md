@@ -13,4 +13,7 @@
 - [ ] bundle หลัก ~960 kB (Vite เตือนเกิน 500 kB) ลองแยก chunk (Chart.js, Firebase) ด้วย dynamic import
 - [ ] `@firebase/eslint-plugin-security-rules` ใช้เวอร์ชัน `latest` ควร pin เวอร์ชัน
 - [ ] `scripts.test` ระบุชื่อไฟล์ตายตัว เปลี่ยนเป็นหา `*.test.ts` อัตโนมัติ กันเทสต์ใหม่ถูกข้ามเงียบๆ (จาก agy Neon review P0)
+- [ ] `.gitignore` กันไฟล์ลับเพิ่ม: `.env.*` (ยกเว้น `!.env.example`), `*.pem`, `*service-account*.json` (จาก agy Neon pre-push P0)
+- [ ] เปิด GitHub Secret Scanning + Push Protection หลังสร้าง repo public (จาก agy Neon pre-push P0)
+- [ ] จำกัด HTTP referrer ของ Firebase Web API key ใน Google Cloud Console ให้เหลือแค่โดเมน Vercel + localhost (จาก agy Neon pre-push P0)
 - [ ] เอา `// @ts-nocheck` ออกจาก `src/app.ts` ทีละโมดูลตอนแยกไฟล์ใน P1 และพิจารณาเปิด `strict` (จาก agy Neon review P0)
