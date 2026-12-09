@@ -6,3 +6,6 @@ dev-dist
 .env.local
 .playwright-cli
 *.log
+
+# agy task/run files (not committed)
+.agy/
