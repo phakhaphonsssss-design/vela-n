@@ -1,0 +1,357 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------------------------------------------------------
+    // Hardened Global Primitives (Pillar 3 & Pillar 4)
+    // ---------------------------------------------------------
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(dateKey) {
+      return dateKey is string
+        && dateKey.size() == 10
+        && dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function parentStateOwnedByCaller(userId) {
+      return exists(/databases/$(database)/documents/life_os_states/$(userId))
+        && get(/databases/$(database)/documents/life_os_states/$(userId)).data.userId == request.auth.uid;
+    }
+
+    // ---------------------------------------------------------
+    // Validation Blueprint 1: LifeOsState (/life_os_states/{userId})
+    // Synchronized verbatim with firebase-blueprint.json
+    // ---------------------------------------------------------
+    function isValidLifeOsState(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'schemaVersion',
+          'trackers',
+          'routines',
+          'todos',
+          'restDays',
+          'sectionPrefs',
+          'onboardingDone',
+          'logs',
+          'moods',
+          'reflections',
+          'photos',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'schemaVersion',
+          'trackers',
+          'routines',
+          'todos',
+          'restDays',
+          'sectionPrefs',
+          'onboardingDone',
+          'logs',
+          'moods',
+          'reflections',
+          'photos',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && data.schemaVersion is int
+        && data.schemaVersion >= 1
+        && data.schemaVersion <= 10
+        && data.trackers is list
+        && data.trackers.size() <= 60
+        && (data.trackers.size() == 0 || data.trackers[0] is map)
+        && data.routines is list
+        && data.routines.size() <= 120
+        && (data.routines.size() == 0 || data.routines[0] is map)
+        && data.todos is list
+        && data.todos.size() <= 500
+        && (data.todos.size() == 0 || data.todos[0] is map)
+        && data.restDays is list
+        && data.restDays.size() <= 400
+        && (data.restDays.size() == 0 || (data.restDays[0] is string && data.restDays[0].size() == 10))
+        && data.sectionPrefs is map
+        && data.sectionPrefs.size() <= 20
+        && data.onboardingDone is bool
+        && data.logs is map
+        && data.logs.size() <= 1500
+        && data.moods is map
+        && data.moods.size() <= 1500
+        && data.reflections is map
+        && data.reflections.size() <= 1500
+        && data.photos is map
+        && data.photos.size() <= 365
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---------------------------------------------------------
+    // Validation Blueprint 2: LifeOsDay (/life_os_states/{userId}/days/{dateKey})
+    // ---------------------------------------------------------
+    function isValidLifeOsDay(data, userId, dateKey) {
+      return data.keys().hasAll([
+          'userId',
+          'dateKey',
+          'logs',
+          'moods',
+          'reflection',
+          'clientUpdatedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'dateKey',
+          'logs',
+          'moods',
+          'reflection',
+          'clientUpdatedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && isValidDateKey(data.dateKey)
+        && data.dateKey == dateKey
+        && data.logs is map
+        && data.logs.size() <= 80
+        && data.moods is list
+        && data.moods.size() <= 30
+        && (data.moods.size() == 0 || data.moods[0] is map)
+        && data.reflection is map
+        && data.reflection.size() <= 12
+        && data.clientUpdatedAt is number
+        && data.clientUpdatedAt >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---------------------------------------------------------
+    // Validation Blueprint 3: LifeOsPhoto (/life_os_states/{userId}/photos/{photoId})
+    // ---------------------------------------------------------
+    function isValidLifeOsPhoto(data, userId, photoId) {
+      return data.keys().hasAll([
+          'userId',
+          'photoId',
+          'dateKey',
+          'caption',
+          'time',
+          'dataUrl',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'photoId',
+          'dateKey',
+          'caption',
+          'time',
+          'dataUrl',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && isValidId(data.photoId)
+        && data.photoId == photoId
+        && isValidDateKey(data.dateKey)
+        && data.caption is string
+        && data.caption.size() <= 300
+        && data.time is string
+        && data.time.size() <= 32
+        && data.dataUrl is string
+        && data.dataUrl.size() >= 1
+        && data.dataUrl.size() <= 260000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---------------------------------------------------------
+    // Collection: /life_os_states/{userId}
+    // ---------------------------------------------------------
+    match /life_os_states/{userId} {
+      allow get: if isSignedIn()
+        && isValidId(userId)
+        && isOwner(userId);
+
+      // Explicitly block root collection enumeration
+      allow list: if false;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidLifeOsState(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidLifeOsState(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Sync root profile, trackers, routines, todos, restDays, and prefs
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'schemaVersion',
+            'trackers',
+            'routines',
+            'todos',
+            'restDays',
+            'sectionPrefs',
+            'onboardingDone',
+            'logs',
+            'moods',
+            'reflections',
+            'photos',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId);
+
+      // ---------------------------------------------------------
+      // Subcollection: /life_os_states/{userId}/days/{dateKey}
+      // ---------------------------------------------------------
+      match /days/{dateKey} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && isValidDateKey(dateKey)
+          && isOwner(userId)
+          && parentStateOwnedByCaller(userId);
+
+        // Pillar 8: Owner-scoped list query without get()/exists() cost amplification
+        allow list: if isSignedIn()
+          && isOwner(userId)
+          && resource.data.userId == request.auth.uid;
+
+        // Pillar 1 & 10: Auth -> Static Validation -> Parent Master Gate
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidDateKey(dateKey)
+          && isOwner(userId)
+          && isValidLifeOsDay(incoming(), userId, dateKey)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentStateOwnedByCaller(userId);
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidDateKey(dateKey)
+          && isOwner(userId)
+          && isValidLifeOsDay(incoming(), userId, dateKey)
+          && incoming().userId == existing().userId
+          && incoming().dateKey == existing().dateKey
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Sync daily tracker logs, moods, and reflection
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'logs',
+              'moods',
+              'reflection',
+              'clientUpdatedAt',
+              'updatedAt'
+            ])
+          )
+          && parentStateOwnedByCaller(userId);
+
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidDateKey(dateKey)
+          && isOwner(userId)
+          && parentStateOwnedByCaller(userId);
+      }
+
+      // ---------------------------------------------------------
+      // Subcollection: /life_os_states/{userId}/photos/{photoId}
+      // ---------------------------------------------------------
+      match /photos/{photoId} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(photoId)
+          && isOwner(userId)
+          && parentStateOwnedByCaller(userId);
+
+        // Pillar 8: Owner-scoped list query without get()/exists() cost amplification
+        allow list: if isSignedIn()
+          && isOwner(userId)
+          && resource.data.userId == request.auth.uid;
+
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(photoId)
+          && isOwner(userId)
+          && isValidLifeOsPhoto(incoming(), userId, photoId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentStateOwnedByCaller(userId);
+
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(photoId)
+          && isOwner(userId)
+          && isValidLifeOsPhoto(incoming(), userId, photoId)
+          && incoming().userId == existing().userId
+          && incoming().photoId == existing().photoId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action: Update photo caption or metadata
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'caption',
+              'time',
+              'dateKey',
+              'dataUrl',
+              'updatedAt'
+            ])
+          )
+          && parentStateOwnedByCaller(userId);
+
+        allow delete: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(photoId)
+          && isOwner(userId)
+          && parentStateOwnedByCaller(userId);
+      }
+    }
+  }
+}

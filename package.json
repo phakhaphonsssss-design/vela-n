@@ -1,0 +1,27 @@
+{
+  "name": "vela-life-os",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port=3000 --host=0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --port=3000 --host=0.0.0.0",
+    "lint": "tsc --noEmit && eslint .",
+    "test": "tsx --test src/utils/lifeMetrics.test.ts src/utils/streaksAndReview.test.ts src/utils/syncMerge.test.ts firestore.rules.test.ts"
+  },
+  "dependencies": {
+    "chart.js": "^4.4.8",
+    "firebase": "^11.4.0"
+  },
+  "devDependencies": {
+    "@firebase/eslint-plugin-security-rules": "latest",
+    "@tailwindcss/vite": "^4.1.0",
+    "eslint": "^9.22.0",
+    "tailwindcss": "^4.1.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0",
+    "vite-plugin-pwa": "^2.0.0"
+  }
+}

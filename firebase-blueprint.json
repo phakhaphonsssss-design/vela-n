@@ -1,0 +1,229 @@
+{
+  "entities": {
+    "LifeOsState": {
+      "title": "LifeOsState",
+      "description": "Root personal Life OS configuration and preferences document per user (trackers, routines, todos, rest days, UI preferences). Daily records and photos are stored in dedicated subcollections to avoid the 1MB document ceiling and prevent cross-day sync conflicts.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user. Must match the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "schemaVersion": {
+          "type": "number",
+          "description": "Schema version identifier (2 = subcollection days & photos)."
+        },
+        "trackers": {
+          "type": "array",
+          "description": "Configured life tracker definitions including optional weeklyGoal (max 60 items)."
+        },
+        "routines": {
+          "type": "array",
+          "description": "Recurring daily routine templates (max 120 items)."
+        },
+        "todos": {
+          "type": "array",
+          "description": "Personal tasks and goals (max 500 items)."
+        },
+        "restDays": {
+          "type": "array",
+          "description": "ISO date strings (YYYY-MM-DD) marked as Rest Days that preserve streaks (max 400 items)."
+        },
+        "sectionPrefs": {
+          "type": "object",
+          "description": "Collapsed/expanded section preferences for the Today Hub."
+        },
+        "onboardingDone": {
+          "type": "boolean",
+          "description": "Whether the user has completed or dismissed first-time onboarding."
+        },
+        "logs": {
+          "type": "object",
+          "description": "Legacy inline logs map (kept empty in v2 after migration to /days subcollection)."
+        },
+        "moods": {
+          "type": "object",
+          "description": "Legacy inline moods map (kept empty in v2 after migration to /days subcollection)."
+        },
+        "reflections": {
+          "type": "object",
+          "description": "Legacy inline reflections map (kept empty in v2 after migration to /days subcollection)."
+        },
+        "photos": {
+          "type": "object",
+          "description": "Legacy inline photos map (kept empty in v2 after migration to /photos subcollection)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the root state document was first created. Immutable."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the root state document was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "schemaVersion",
+        "trackers",
+        "routines",
+        "todos",
+        "restDays",
+        "sectionPrefs",
+        "onboardingDone",
+        "logs",
+        "moods",
+        "reflections",
+        "photos",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LifeOsDay": {
+      "title": "LifeOsDay",
+      "description": "Granular per-day record holding tracker values, mood check-ins, and reflection for a single ISO date, eliminating cross-day sync conflicts.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owning Firebase Auth UID matching parent document.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "ISO date document ID (YYYY-MM-DD).",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "logs": {
+          "type": "object",
+          "description": "Map of trackerId to numeric value logged on this date."
+        },
+        "moods": {
+          "type": "array",
+          "description": "Mood check-in entries logged on this date (max 30 entries)."
+        },
+        "reflection": {
+          "type": "object",
+          "description": "Daily context tags, win note, and gratitude note."
+        },
+        "clientUpdatedAt": {
+          "type": "number",
+          "description": "Client epoch millisecond timestamp used for conflict-free multi-device merge."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when this day document was first created. Immutable."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when this day document was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "dateKey",
+        "logs",
+        "moods",
+        "reflection",
+        "clientUpdatedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LifeOsPhoto": {
+      "title": "LifeOsPhoto",
+      "description": "Individual compressed daily memory photo document stored in a dedicated subcollection so users can save hundreds of photos without ever hitting the 1MB Firestore document limit.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owning Firebase Auth UID matching parent document.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "photoId": {
+          "type": "string",
+          "description": "Unique photo identifier matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "ISO date (YYYY-MM-DD) this memory photo belongs to.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "caption": {
+          "type": "string",
+          "description": "Optional user caption for the photo.",
+          "maxLength": 300
+        },
+        "time": {
+          "type": "string",
+          "description": "Formatted time string when the photo was added.",
+          "maxLength": 32
+        },
+        "dataUrl": {
+          "type": "string",
+          "description": "Compressed JPEG base64 data URL (max 260,000 characters).",
+          "minLength": 1,
+          "maxLength": 260000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the photo document was created. Immutable."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the photo document was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "photoId",
+        "dateKey",
+        "caption",
+        "time",
+        "dataUrl",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/life_os_states/{userId}": {
+      "schema": {
+        "$ref": "#/entities/LifeOsState"
+      },
+      "description": "Private per-user root Life OS configuration document keyed by Firebase Auth UID."
+    },
+    "/life_os_states/{userId}/days/{dateKey}": {
+      "schema": {
+        "$ref": "#/entities/LifeOsDay"
+      },
+      "description": "Private per-day Life OS log, mood, and reflection records keyed by ISO date YYYY-MM-DD."
+    },
+    "/life_os_states/{userId}/photos/{photoId}": {
+      "schema": {
+        "$ref": "#/entities/LifeOsPhoto"
+      },
+      "description": "Private per-photo compressed daily memory documents keyed by photoId."
+    }
+  }
+}
