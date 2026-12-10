@@ -8,7 +8,8 @@ PWA แทร็กชีวิตส่วนตัว · Vite 6 + vanilla Type
 - แก้ได้เฉพาะไฟล์ที่ใบงานระบุใน "ไฟล์ที่แก้ได้"
 - ห้ามแตะ: `firestore.rules`, `firestore.rules.test.ts`, `firebase-blueprint.json`, `src/firebase.ts`, `src/services/cloudSync.ts`, `src/utils/syncMerge.ts` (เว้นแต่ใบงานระบุชัด)
 - ห้ามย้ายรูปไป Firebase Storage, ห้ามใช้ Cloud Functions, ห้ามเปลี่ยน framework
-- งานตรวจ (review) = **อ่านอย่างเดียว** ห้ามแก้ไฟล์ใดๆ
+- งานตรวจ (review) = **อ่านอย่างเดียว** ห้ามแก้ไฟล์ใดๆ และ **ห้ามรันคำสั่ง shell** ผลคำสั่งที่ต้องใช้อยู่ในไฟล์ evidence ที่ prompt ระบุ
+- งานเขียน: รันได้เฉพาะคำสั่งที่ใบงานอนุญาต ทีละคำสั่ง ห้ามต่อด้วย `;` `&&` `|` redirect หรือ script block (จะโดนปฏิเสธและงานจบทันที)
 
 ## คำสั่ง (ใช้ npm เท่านั้น ไม่ใช้ bun)
 - `npm ci` ติดตั้ง · `npm run dev` (http://localhost:3000)
