@@ -16,6 +16,8 @@ export interface AppCtx {
   readonly state: any;
   /** True while previewing Demo Mode (live). */
   readonly isDemoMode: boolean;
+  /** Swap in a whole new state object (undo restore). Modules never assign state themselves. */
+  replaceState(next: any): void;
   saveState(skipCloud?: boolean, syncOpts?: SaveStateOptions): void;
   renderAll(): void;
   showToast(message: string, type?: string, allowUndo?: boolean): void;

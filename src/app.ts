@@ -11,6 +11,8 @@ import { formatDateISO, parseDateISO, addDaysISO, formatThaiDateReadable, format
 import { PRIORITY_META, CATEGORY_META } from "./data/taskMeta";
 import { CURATED_PRESET_TRACKERS } from "./data/presets";
 import { buildDefaultState, loadLocalState, STORAGE_KEY } from "./state/localState";
+import { initToast, showToast, saveUndoSnapshot } from "./ui/toast";
+import { openSafetyConfirm, closeSafetyConfirm, bindConfirmModalEvents } from "./ui/confirmModal";
 import type { AppCtx } from "./appContext";
 import { initCalendarView, renderCalendarView, bindCalendarEvents } from "./views/calendar";
 import { initHabitsView, renderFullHabitHeatmaps, bindHabitsEvents } from "./views/habits";
@@ -58,6 +60,7 @@ export function startApp() {
       const ctx: AppCtx = {
         get state() { return state; },
         get isDemoMode() { return isDemoMode; },
+        replaceState(next) { state = next; },
         saveState,
         renderAll,
         showToast,
@@ -65,6 +68,7 @@ export function startApp() {
         selectDateAndInspect,
         getCombinedTasksForDate,
       };
+      initToast(ctx);
       initCalendarView(ctx);
       initHabitsView(ctx);
       initMoodView(ctx);
@@ -269,101 +273,7 @@ export function startApp() {
         }
       }
 
-      // -----------------------------------------------------------
-      // 7. TOAST WITH UNDO & SAFETY CONFIRMATION MODAL
-      // -----------------------------------------------------------
-      let lastUndoSnapshot = null;
-
-      function saveUndoSnapshot() {
-        try {
-          lastUndoSnapshot = JSON.stringify(state);
-        } catch (e) {}
-      }
-
-      function restoreUndoSnapshot() {
-        if (!lastUndoSnapshot) return;
-        try {
-          state = JSON.parse(lastUndoSnapshot);
-          lastUndoSnapshot = null;
-          saveState();
-          renderAll();
-          showToast('กู้คืนข้อมูลกลับมาเรียบร้อยแล้ว!', 'success');
-        } catch (e) {}
-      }
-
-      function showToast(message, type = 'success', allowUndo = false) {
-        const container = document.getElementById('toastContainer');
-        if (!container) return;
-        const el = document.createElement('div');
-        const colorClasses = type === 'error'
-          ? 'bg-rose-600 text-white'
-          : type === 'info'
-          ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
-          : 'bg-emerald-600 text-white';
-        el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-xl flex items-center gap-3 transition-all duration-200 ${colorClasses}`;
-
-        const span = document.createElement('span');
-        span.textContent = message;
-        el.appendChild(span);
-
-        if (allowUndo && lastUndoSnapshot) {
-          const undoBtn = document.createElement('button');
-          undoBtn.type = 'button';
-          undoBtn.className = 'px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-[11px] font-bold underline shrink-0';
-          undoBtn.textContent = 'เรียกคืน (Undo)';
-          undoBtn.addEventListener('click', () => {
-            restoreUndoSnapshot();
-            el.remove();
-          });
-          el.appendChild(undoBtn);
-        }
-
-        container.appendChild(el);
-        setTimeout(() => {
-          el.style.opacity = '0';
-          setTimeout(() => el.remove(), 250);
-        }, allowUndo ? 5500 : 2800);
-      }
-
-      let pendingConfirmCallback = null;
-
-      function openSafetyConfirm({ title, message, confirmText = 'ยืนยันการลบ', requireCheckbox = false, onConfirm }) {
-        const modal = document.getElementById('modalConfirmAction');
-        const titleEl = document.getElementById('confirmModalTitle');
-        const msgEl = document.getElementById('confirmModalMessage');
-        const execBtn = document.getElementById('btnExecuteConfirmModal');
-        const chkWrapper = document.getElementById('confirmSafetyCheckWrapper');
-        const chkInput = document.getElementById('chkConfirmWipeUnderstand');
-
-        titleEl.textContent = title || 'ยืนยันการทำรายการ';
-        msgEl.textContent = message || 'คุณแน่ใจหรือไม่ว่าต้องการดำเนินการนี้?';
-        execBtn.textContent = confirmText;
-        pendingConfirmCallback = onConfirm;
-
-        if (requireCheckbox) {
-          chkWrapper.classList.remove('hidden');
-          chkWrapper.classList.add('flex');
-          chkInput.checked = false;
-          execBtn.disabled = true;
-        } else {
-          chkWrapper.classList.add('hidden');
-          chkWrapper.classList.remove('flex');
-          execBtn.disabled = false;
-        }
-
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-
-      function closeSafetyConfirm() {
-        const modal = document.getElementById('modalConfirmAction');
-        if (modal) {
-          modal.classList.add('hidden');
-          modal.classList.remove('flex');
-        }
-        pendingConfirmCallback = null;
-      }
-
+      // Toast + undo live in src/ui/toast.ts, the safety confirm modal in src/ui/confirmModal.ts
       // -----------------------------------------------------------
       // 8. ROUTINE & TODO HELPER FUNCTIONS
       // -----------------------------------------------------------
@@ -904,19 +814,7 @@ export function startApp() {
         });
 
         // Safety Confirmation Modal Buttons
-        document.getElementById('btnCancelConfirmModal').addEventListener('click', closeSafetyConfirm);
-        document.getElementById('chkConfirmWipeUnderstand').addEventListener('change', e => {
-          document.getElementById('btnExecuteConfirmModal').disabled = !e.target.checked;
-        });
-        document.getElementById('btnExecuteConfirmModal').addEventListener('click', () => {
-          if (typeof pendingConfirmCallback === 'function') {
-            const fn = pendingConfirmCallback;
-            closeSafetyConfirm();
-            fn();
-          } else {
-            closeSafetyConfirm();
-          }
-        });
+        bindConfirmModalEvents();
 
         // Close any open modal when pressing Escape
         window.addEventListener('keydown', e => {
