@@ -27,6 +27,7 @@ import {
 } from "./views/journal";
 import { initTheme, bindThemeEvents, toggleDarkMode } from "./ui/theme";
 import { initWellbeingTools, bindFocusTimerEvents, bindBreathingEvents } from "./ui/wellbeing";
+import { initDataExport, bindDataExportEvents, exportCsvReport } from "./ui/dataExport";
 import { initWeeklyReview, bindWeeklyReviewEvents, openWeeklyReviewModal, closeWeeklyReviewModal } from "./ui/weeklyReview";
 
 export function startApp() {
@@ -118,6 +119,7 @@ export function startApp() {
       initTheme(ctx);
       initWeeklyReview(ctx);
       initWellbeingTools(ctx);
+      initDataExport(ctx);
 
       function loadLocalState() {
         try {
@@ -1711,65 +1713,8 @@ export function startApp() {
         // Interactive Box Breathing Exercise
         bindBreathingEvents();
 
-        // CSV Spreadsheet Export Function
-        function exportCsvReport() {
-          const allDatesSet = new Set([
-            ...Object.keys(state.logs || {}),
-            ...Object.keys(state.moods || {}),
-            ...Object.keys(state.reflections || {})
-          ]);
-          const sortedDates = [...allDatesSet].sort();
-          if (sortedDates.length === 0) {
-            sortedDates.push(state.selectedDate || TODAY_ISO);
-          }
-
-          const headers = ['Date', 'Emotion_TH', 'Emotion_EN', ...state.trackers.map(t => `${t.name} (${t.unit})`), 'Daily_Win', 'Gratitude', 'Factors'];
-          const rows = [headers.join(',')];
-
-          sortedDates.forEach(d => {
-            const mList = state.moods[d] || [];
-            const latestMood = mList.length ? EMOTION_BY_ID[mList[mList.length - 1].emotionId] : null;
-            const dLog = state.logs[d] || {};
-            const ref = (state.reflections && state.reflections[d]) || {};
-            const cols = [
-              d,
-              `"${latestMood ? latestMood.th : ''}"`,
-              `"${latestMood ? latestMood.en : ''}"`,
-              ...state.trackers.map(t => Number(dLog[t.id] || 0)),
-              `"${(ref.win || '').replace(/"/g, '""')}"`,
-              `"${(ref.gratitude || '').replace(/"/g, '""')}"`,
-              `"${(ref.factors || []).join('; ')}"`
-            ];
-            rows.push(cols.join(','));
-          });
-
-          const csvContent = '\uFEFF' + rows.join('\n');
-          const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `vela-life-report-${TODAY_ISO}.csv`;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          URL.revokeObjectURL(url);
-          showToast('ส่งออกไฟล์ตาราง CSV สำหรับ Excel / Google Sheets สำเร็จ!');
-        }
-
-        document.getElementById('btnExportCsvReport').addEventListener('click', exportCsvReport);
-
-        document.getElementById('btnExportJsonBackup').addEventListener('click', () => {
-          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `vela-backup-${TODAY_ISO}.json`;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          URL.revokeObjectURL(url);
-          showToast('ดาวน์โหลดไฟล์ Backup สำเร็จ');
-        });
+        // CSV Spreadsheet Export + JSON Backup
+        bindDataExportEvents();
       }
 
       // -----------------------------------------------------------
