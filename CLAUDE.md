@@ -21,7 +21,12 @@ VELA คือ PWA แทร็กชีวิตส่วนตัว ("จั�
 ด่านก่อนส่งงานทุกครั้ง: `npm test`, `npm run lint`, `npm run build`, `npm run test:e2e` ต้องผ่าน (CI รันชุดเดียวกันใน `.github/workflows/ci.yml`)
 
 ## โครงสร้าง
-- `index.html` (markup หลักทั้งหมด) + `src/main.ts` → `src/app.ts` (ไฟล์ใหญ่ ~4,200 บรรทัด จะแยกใน P1 หลังมี E2E)
+- `index.html` (markup หลักทั้งหมด) + `src/main.ts` → `src/app.ts` (~1,600 บรรทัด, ยัง `// @ts-nocheck`): state, load/save, sync กับ cloud, auth, onboarding, demo mode, lightbox, delegated click handler, `setupEventListeners`, `init`
+- `src/appContext.ts`: `AppCtx` ที่ app.ts ส่งให้ทุกโมดูล (`get state()` / `get isDemoMode()` แบบสด + `saveState`, `renderAll`, `showToast`, `switchView`, `selectDateAndInspect`, `getCombinedTasksForDate`) **อ่าน `ctx.state` ทุกครั้ง ห้ามเก็บสำเนา** เพราะ app.ts กำหนด `state = ...` ใหม่ (undo, demo, import, reset)
+- `src/views/`: แต่ละหน้า (`today`, `journal`, `habits`, `mood`, `todos`, `calendar`, `analytics`) มี `initXView(ctx)` + `renderX()` + `bindXEvents()` ที่ app.ts เรียก ณ ตำแหน่งเดิมใน `setupEventListeners` (ลำดับ listener สำคัญ)
+- `src/ui/`: `theme`, `weeklyReview`, `wellbeing` (focus timer + หายใจ), `dataExport`, `commandPalette`, `trackerModal`, `taskModal`, `heatmapColors`
+- `src/data/`: ข้อมูลล้วน (`emotions`, `taskMeta`, `presets`)
+- โมดูลใน `views/` `ui/` `data/` **ถูก tsc ตรวจ** (ห้ามใส่ `// @ts-nocheck`) ย้ายโค้ดจาก app.ts ให้แก้ได้แค่ type cast ห้ามเปลี่ยนนิพจน์ runtime
 - `src/firebase.ts`: เชื่อม Firebase + Auth
 - `src/services/cloudSync.ts`: sync กับ Firestore · `src/services/localMediaDb.ts`: รูปในเครื่อง (IndexedDB)
 - `src/utils/`: logic ที่ทดสอบได้ (`lifeMetrics`, `streaksAndReview`, `syncMerge`, `demoData`)
