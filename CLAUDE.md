@@ -16,9 +16,9 @@ VELA คือ PWA แทร็กชีวิตส่วนตัว ("จั�
 | `npm test` | unit test (`tsx --test`) ไฟล์ที่ระบุชื่อใน `scripts.test` ของ `package.json` (ตอนนี้ 3 ไฟล์ใน `src/utils/` + `firestore.rules.test.ts`) **เพิ่มไฟล์เทสต์ใหม่ต้องเพิ่มชื่อใน `package.json` ด้วย ไม่งั้นจะไม่ถูกรัน** |
 | `npm run lint` | `tsc --noEmit` (ตรวจเฉพาะ `src/` แบบ non-strict และ **ไม่ตรวจ `src/app.ts`** เพราะมี `// @ts-nocheck`) + `eslint .` (ตอนนี้ ESLint ตรวจแค่ `firestore.rules`) |
 | `npm run build` | build ลง `dist/` |
+| `npm run test:e2e` | E2E (Playwright, `e2e/*.spec.ts`) กับ build จริงที่พอร์ต 4173 มือถือ 390px + คอม 1440px **ต้อง `npm run build` ก่อน** · ใช้ `/?demo=1` เข้าโหมดตัวอย่างโดยไม่ล็อกอิน · ครั้งแรกในเครื่อง: `npx playwright install chromium` |
 
-ด่านก่อนส่งงานทุกครั้ง: `npm test`, `npm run lint`, `npm run build` ต้องผ่าน (CI รันชุดเดียวกันใน `.github/workflows/ci.yml`)
-ยังไม่มี E2E test (จะเพิ่มใน P1)
+ด่านก่อนส่งงานทุกครั้ง: `npm test`, `npm run lint`, `npm run build`, `npm run test:e2e` ต้องผ่าน (CI รันชุดเดียวกันใน `.github/workflows/ci.yml`)
 
 ## โครงสร้าง
 - `index.html` (markup หลักทั้งหมด) + `src/main.ts` → `src/app.ts` (ไฟล์ใหญ่ ~4,200 บรรทัด จะแยกใน P1 หลังมี E2E)

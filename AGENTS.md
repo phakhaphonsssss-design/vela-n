@@ -14,7 +14,8 @@ PWA แทร็กชีวิตส่วนตัว · Vite 6 + vanilla Type
 ## คำสั่ง (ใช้ npm เท่านั้น ไม่ใช้ bun)
 - `npm ci` ติดตั้ง · `npm run dev` (http://localhost:3000)
 - `npm test` unit test · `npm run lint` (`tsc --noEmit` + eslint) · `npm run build`
-- ก่อนส่งงาน: `npm test`, `npm run lint` และ `npm run build` ต้องผ่าน (ชุดเดียวกับ CI, ยังไม่มี E2E)
+- `npm run test:e2e` E2E (Playwright) ในโฟลเดอร์ `e2e/` รันกับ build จริงที่พอร์ต 4173 ต้อง `npm run build` ก่อน ใช้ `/?demo=1` เพื่อไม่ต้องล็อกอิน
+- ก่อนส่งงาน: `npm test`, `npm run lint`, `npm run build` และ `npm run test:e2e` ต้องผ่าน (ชุดเดียวกับ CI)
 - `npm run lint` ไม่ตรวจ type ใน `src/app.ts` (`// @ts-nocheck`) แก้ไฟล์นั้นต้องระวังเป็นพิเศษ
 - เพิ่มไฟล์เทสต์ใหม่ ต้องเพิ่มชื่อใน `scripts.test` ของ `package.json` ด้วย
 

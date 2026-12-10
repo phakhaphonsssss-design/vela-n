@@ -9,3 +9,7 @@ dev-dist
 
 # agy task/run files (not committed)
 .agy/
+
+# Playwright output
+test-results/
+playwright-report/
