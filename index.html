@@ -295,106 +295,86 @@
       <section id="view-today" class="view-section space-y-6">
 
         <!-- HERO BANNER: PROMINENT EMOTION OF THE DAY (Requirement #2: อารมณ์เป็นข้อมูลแรกๆที่ควรขึ้นเมื่อกดดูวันต่างๆ) -->
-        <div id="dailyEmotionHero" class="rounded-3xl p-5 sm:p-6 border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 transition-all">
+        <div id="dailyEmotionHero" class="rounded-2xl p-4 sm:p-6 border border-line bg-surface transition-all">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="flex items-start sm:items-center gap-4">
-              <div id="heroMoodOrb" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl shrink-0 bg-amber-400 text-zinc-900">
+              <div id="heroMoodOrb" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl shrink-0 bg-recharge text-ink">
                 ✨
               </div>
               <div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-xs font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">EMOTION FIRST · อารมณ์ประจำวัน</span>
-                  <span id="heroMoodQuadrantBadge" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">พลังงานสูง · เชิงบวก</span>
+                  <span id="heroMoodQuadrantBadge" class="text-xs font-medium px-3 py-1 rounded-full bg-paper text-ink-2">พลังงานสูง · เชิงบวก</span>
                 </div>
-                <h3 id="heroMoodMainTitle" class="text-xl sm:text-2xl font-bold mt-1.5">กำลังโหลดอารมณ์...</h3>
-                <p id="heroMoodNote" class="text-sm text-zinc-600 dark:text-zinc-400 mt-0.5">กดเลือกอารมณ์เพื่อบันทึกความรู้สึก ปัจจัยแวดล้อม และระดับพลังงานของวันนี้</p>
+                <h3 id="heroMoodMainTitle" class="text-[22px] leading-[1.35] font-semibold text-ink mt-2">กำลังโหลดอารมณ์...</h3>
+                <p id="heroMoodNote" class="text-[13px] leading-[1.55] text-ink-2 mt-1">กดเลือกอารมณ์เพื่อบันทึกความรู้สึก ปัจจัยแวดล้อม และระดับพลังงานของวันนี้</p>
                 <!-- Secondary mood logs of the same day -->
-                <div id="heroMoodTimeline" class="flex flex-wrap items-center gap-1.5 mt-2.5"></div>
+                <div id="heroMoodTimeline" class="flex flex-wrap items-center gap-2 mt-3"></div>
               </div>
             </div>
             <div class="flex sm:flex-col gap-2 shrink-0">
-              <button id="btnHeroChangeMood" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:opacity-90 transition">
+              <button id="btnHeroChangeMood" class="px-4 py-3 rounded-lg text-[13px] font-medium bg-focus text-white dark:text-zinc-950 hover:opacity-90 transition">
                 เปลี่ยน / บันทึกอารมณ์เพิ่ม
               </button>
-              <button id="btnHeroViewMoodHeatmap" class="px-4 py-2 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition text-center">
+              <button id="btnHeroViewMoodHeatmap" class="px-4 py-2 rounded-lg text-[13px] font-medium border border-line text-ink bg-surface hover:bg-paper transition text-center">
                 ดูตาราง Heatmap อารมณ์ →
               </button>
             </div>
           </div>
           <!-- Upcoming Yearly Anniversaries / Birthdays Strip -->
-          <div id="upcomingYearlyEventsBanner" class="hidden mt-4 pt-3.5 border-t border-zinc-100 dark:border-zinc-800 flex-wrap items-center gap-2"></div>
+          <div id="upcomingYearlyEventsBanner" class="hidden mt-4 pt-4 border-t border-line flex-wrap items-center gap-2"></div>
         </div>
 
-        <!-- 2-COLUMN GRID: LEFT = DAILY HABIT LOGGING (Forte style), RIGHT = DAILY TODO & ROUTINES (Todoist style) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- 2-COLUMN GRID (Desktop): LEFT = TRACKERS + WEEKLY REVIEW + HEATMAP, RIGHT = TODAY'S TODO
+             Mobile order: Trackers -> Today's Todo -> Weekly Review -> 28-Day Heatmap -->
+        <div class="flex flex-col lg:grid lg:grid-cols-12 lg:grid-rows-[auto_auto_1fr] gap-6">
 
-          <!-- Left Column (7 cols): Daily Trackers & Mini Proportional Heatmaps -->
-          <div class="lg:col-span-7 space-y-4">
+          <!-- Block 1: Daily Trackers (Mobile #1, Desktop Left Row 1) -->
+          <div class="order-1 lg:order-none lg:col-span-7 lg:col-start-1 lg:row-start-1 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="text-lg font-bold flex flex-wrap items-center gap-2">
+                <h3 class="text-[17px] leading-[1.45] font-medium text-ink flex flex-wrap items-center gap-2">
                   <span>แทร็กชีวิตประจำวัน</span>
-                  <span id="dailyCompletionPct" class="text-xs font-mono px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">0% ของเป้าวันนี้</span>
+                  <span id="dailyCompletionPct" class="text-[13px] leading-[1.55] font-normal tabular-nums text-ink-2">0% ของเป้าวันนี้</span>
                 </h3>
-                <p class="text-xs text-zinc-500 dark:text-zinc-400">รองรับ Streak แบบยืดหยุ่น (รายวัน / รายสัปดาห์) และวันพัก</p>
+                <p class="text-[13px] leading-[1.55] text-ink-2">รองรับ Streak แบบยืดหยุ่น (รายวัน / รายสัปดาห์) และวันพัก</p>
               </div>
               <div class="flex items-center gap-3">
-                <button type="button" id="btnOpenPresetLibrary" class="text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400">คลังหัวข้อแนะนำ</button>
-                <button id="btnAddTrackerFromHub" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">+ เพิ่มหัวข้อเอง</button>
+                <button type="button" id="btnOpenPresetLibrary" class="text-[13px] font-medium text-ink-2 hover:text-focus transition">คลังหัวข้อแนะนำ</button>
+                <button id="btnAddTrackerFromHub" class="text-[13px] font-medium text-focus hover:underline">+ เพิ่มหัวข้อเอง</button>
               </div>
             </div>
 
             <!-- Dynamic Tracker Cards Container -->
-            <div id="dailyTrackersList" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
-
-            <!-- Weekly Review Highlight Card -->
-            <div id="hubWeeklyReviewCard" class="rounded-2xl p-4 sm:p-5 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-900/50"></div>
-
-            <!-- Combined Multi-Habit Matrix Heatmap Preview (Collapsible to keep Hub clean) -->
-            <div class="rounded-2xl p-4 sm:p-5 bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-              <div class="flex items-center justify-between gap-2">
-                <div>
-                  <h4 class="text-sm font-bold">ตาราง Heatmap ภาพรวม 28 วันล่าสุด</h4>
-                  <p class="text-xs text-zinc-500 dark:text-zinc-400">ความเข้มสีแสดงสัดส่วนการทำสำเร็จเทียบกับเป้าหมาย</p>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <button type="button" data-toggle-section="hubMatrixCollapsed" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700">ซ่อน / แสดง</button>
-                  <button id="btnGoFullHeatmaps" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">ดูรายปี →</button>
-                </div>
-              </div>
-              <div id="sectionBody_hubMatrixCollapsed" class="mt-3">
-                <div id="hubMatrixHeatmap" class="overflow-x-auto pb-1"></div>
-              </div>
-            </div>
+            <div id="dailyTrackersList" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
           </div>
 
-          <!-- Right Column (5 cols): Today's Todo List + Recurring Routines -->
-          <div class="lg:col-span-5 space-y-4">
-            <div class="rounded-2xl p-4 sm:p-5 bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 flex flex-col h-full">
-              <div class="flex items-center justify-between mb-3">
+          <!-- Block 2: Today's Todo List + Recurring Routines (Mobile #2, Desktop Right spanning 3 rows) -->
+          <div class="order-2 lg:order-none lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-3">
+            <div class="rounded-2xl p-4 sm:p-6 bg-surface border border-line flex flex-col h-full">
+              <div class="flex items-center justify-between gap-2 mb-4">
                 <div>
-                  <h3 class="text-lg font-bold">To-Do & กิจวัตรของวันนี้</h3>
-                  <p id="todoDaySummaryText" class="text-xs text-zinc-500 dark:text-zinc-400">เรียงตาม Priority P1 → P4 และเวลา</p>
+                  <h3 class="text-[17px] leading-[1.45] font-medium text-ink">To-Do & กิจวัตรของวันนี้</h3>
+                  <p id="todoDaySummaryText" class="text-[13px] leading-[1.55] text-ink-2">เรียงตาม Priority P1 → P4 และเวลา</p>
                 </div>
-                <div class="flex items-center gap-1">
-                  <button id="btnFilterDayTodosAll" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-white dark:bg-white dark:text-zinc-900">ทั้งหมด</button>
-                  <button id="btnFilterDayTodosPending" class="px-2.5 py-1 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800">ยังไม่เสร็จ</button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button id="btnFilterDayTodosAll" class="px-3 py-1 rounded-lg text-[13px] font-medium bg-zinc-200 text-ink dark:bg-zinc-800">ทั้งหมด</button>
+                  <button id="btnFilterDayTodosPending" class="px-3 py-1 rounded-lg text-[13px] font-medium text-ink-2 hover:bg-paper transition">ยังไม่เสร็จ</button>
                 </div>
               </div>
 
               <!-- Quick Inline Add Todo -->
-              <form id="formQuickTodoHub" class="mb-4 space-y-2 bg-zinc-50 dark:bg-zinc-800/60 p-3 rounded-xl border border-zinc-200/70 dark:border-zinc-700/70">
-                <input type="text" id="inputQuickTodoTitle" placeholder="เพิ่มงานของวันนี้ หรือพิมพ์งานซ้ำ..." required class="w-full bg-transparent text-sm font-medium focus:outline-none placeholder:text-zinc-400" />
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-200/60 dark:border-zinc-700/60">
-                  <div class="flex flex-wrap items-center gap-1.5">
-                    <select id="selectQuickTodoPriority" class="text-xs font-mono bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg px-2 py-1">
+              <form id="formQuickTodoHub" class="mb-4 space-y-2 bg-paper p-3 rounded-xl border border-line">
+                <input type="text" id="inputQuickTodoTitle" placeholder="เพิ่มงานของวันนี้ หรือพิมพ์งานซ้ำ..." required class="w-full bg-transparent text-sm font-medium text-ink focus:outline-none placeholder:text-ink-2" />
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <select id="selectQuickTodoPriority" class="text-xs tabular-nums bg-surface text-ink border border-line rounded-lg px-2 py-1">
                       <option value="1">P1 สำคัญมาก</option>
                       <option value="2">P2 สำคัญ</option>
                       <option value="3" selected>P3 ปกติ</option>
                       <option value="4">P4 ทั่วไป</option>
                     </select>
-                    <input type="time" id="inputQuickTodoTime" value="09:00" class="text-xs font-mono bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg px-2 py-1" />
-                    <select id="selectQuickTodoCategory" class="text-xs bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg px-2 py-1">
+                    <input type="time" id="inputQuickTodoTime" value="09:00" class="text-xs tabular-nums bg-surface text-ink border border-line rounded-lg px-2 py-1" />
+                    <select id="selectQuickTodoCategory" class="text-xs bg-surface text-ink border border-line rounded-lg px-2 py-1">
                       <option value="work">งาน</option>
                       <option value="exercise">ออกกำลังกาย</option>
                       <option value="rest">ช่วงพัก</option>
@@ -402,7 +382,7 @@
                       <option value="personal">เรื่องส่วนตัว</option>
                       <option value="anniversary">วันเกิด/วันสำคัญ</option>
                     </select>
-                    <select id="selectQuickTodoRecurrence" class="text-xs bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg px-2 py-1" title="ตั้งค่าการทำซ้ำ">
+                    <select id="selectQuickTodoRecurrence" class="text-xs bg-surface text-ink border border-line rounded-lg px-2 py-1" title="ตั้งค่าการทำซ้ำ">
                       <option value="once">เฉพาะวันนี้</option>
                       <option value="yearly">ทุกปี · วันสำคัญ/วันเกิด</option>
                       <option value="daily">ทุกวัน</option>
@@ -410,7 +390,7 @@
                       <option value="weekends">เสาร์-อาทิตย์</option>
                     </select>
                   </div>
-                  <button type="submit" class="px-3 py-1 rounded-lg text-xs font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:opacity-90">เพิ่ม</button>
+                  <button type="submit" class="px-3 py-1 rounded-lg text-[13px] font-medium bg-focus text-white dark:text-zinc-950 hover:opacity-90 transition">เพิ่ม</button>
                 </div>
               </form>
 
@@ -419,75 +399,93 @@
             </div>
           </div>
 
+          <!-- Block 3: Weekly Review Highlight Card (Mobile #3, Desktop Left Row 2) -->
+          <div id="hubWeeklyReviewCard" class="order-3 lg:order-none lg:col-span-7 lg:col-start-1 lg:row-start-2 rounded-2xl p-4 sm:p-6 bg-surface border border-line"></div>
+
+          <!-- Block 4: Combined Multi-Habit Matrix Heatmap Preview (Mobile #4, Desktop Left Row 3) -->
+          <div class="order-4 lg:order-none lg:col-span-7 lg:col-start-1 lg:row-start-3 lg:self-start rounded-2xl p-4 sm:p-6 bg-surface border border-line">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h4 class="text-[17px] leading-[1.45] font-medium text-ink">ตาราง Heatmap ภาพรวม 28 วันล่าสุด</h4>
+                <p class="text-[13px] leading-[1.55] text-ink-2">ความเข้มสีแสดงสัดส่วนการทำสำเร็จเทียบกับเป้าหมาย</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" data-toggle-section="hubMatrixCollapsed" class="px-3 py-2 rounded-lg text-[13px] font-medium border border-line text-ink bg-surface hover:bg-paper transition">ซ่อน / แสดง</button>
+                <button id="btnGoFullHeatmaps" class="text-[13px] font-medium text-focus hover:underline">ดูรายปี →</button>
+              </div>
+            </div>
+            <div id="sectionBody_hubMatrixCollapsed" class="mt-4">
+              <div id="hubMatrixHeatmap" class="overflow-x-auto pb-1"></div>
+            </div>
+          </div>
+
         </div>
 
         <!-- DAILY PHOTO MEMORIES & VISUAL JOURNAL CARD (Collapsible) -->
-        <div id="dailyPhotoSection" class="rounded-3xl p-5 sm:p-6 bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-4">
+        <div id="dailyPhotoSection" class="rounded-2xl p-4 sm:p-6 bg-surface border border-line space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <div class="flex items-center gap-2">
-                <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold">DAILY PHOTO MEMORIES</span>
-                <span id="badgeDayPhotoCount" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">0 รูป</span>
+              <div class="flex flex-wrap items-baseline gap-2">
+                <h3 class="text-[17px] leading-[1.45] font-medium text-ink">อัลบั้มภาพความทรงจำของวันนี้</h3>
+                <span id="badgeDayPhotoCount" class="text-[13px] leading-[1.55] tabular-nums text-ink-2">0 รูป</span>
               </div>
-              <h3 class="text-base sm:text-lg font-bold mt-0.5">อัลบั้มภาพความทรงจำของวันนี้</h3>
-              <p class="text-xs text-zinc-500 dark:text-zinc-400">จัดเก็บแยกเป็นรายรูปใน Cloud และ IndexedDB ไม่จำกัดพื้นที่เอกสาร</p>
+              <p class="text-[13px] leading-[1.55] text-ink-2 mt-1">จัดเก็บแยกเป็นรายรูปใน Cloud และ IndexedDB ไม่จำกัดพื้นที่เอกสาร</p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <input type="file" id="inputPhotoUpload" accept="image/*" multiple class="hidden" />
-              <input type="text" id="inputPhotoCaptionDraft" placeholder="เขียนคำบรรยายภาพ..." class="text-xs bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-2 w-44 sm:w-52 focus:outline-none" />
-              <button type="button" id="btnTriggerPhotoUpload" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 flex items-center gap-1.5">
+              <input type="text" id="inputPhotoCaptionDraft" placeholder="เขียนคำบรรยายภาพ..." class="text-[13px] bg-paper text-ink border border-line rounded-lg px-3 py-2 w-44 sm:w-52 focus:outline-none placeholder:text-ink-2" />
+              <button type="button" id="btnTriggerPhotoUpload" class="px-4 py-2 rounded-lg text-[13px] font-medium bg-focus text-white dark:text-zinc-950 hover:opacity-90 transition flex items-center gap-2">
                 <span>＋ เลือกรูป</span>
               </button>
-              <button type="button" data-toggle-section="hubPhotosCollapsed" class="px-2.5 py-2 rounded-xl text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">พับ / กาง</button>
+              <button type="button" data-toggle-section="hubPhotosCollapsed" class="px-3 py-2 rounded-lg text-[13px] font-medium border border-line text-ink bg-surface hover:bg-paper transition">พับ / กาง</button>
             </div>
           </div>
 
           <div id="sectionBody_hubPhotosCollapsed">
             <!-- Photo Grid Container for Selected Day -->
-            <div id="dailyPhotoGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5"></div>
+            <div id="dailyPhotoGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></div>
           </div>
         </div>
 
         <!-- DAILY REFLECTION & BIO-FACTORS CARD (Collapsible) -->
-        <div class="rounded-3xl p-5 sm:p-6 bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-4">
+        <div class="rounded-2xl p-4 sm:p-6 bg-surface border border-line space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <span class="text-[11px] font-mono uppercase tracking-wider text-indigo-600 dark:text-indigo-400 font-semibold">DAILY REFLECTION & CONTEXT TAGS</span>
-              <h3 class="text-base sm:text-lg font-bold mt-0.5">ปัจจัยแวดล้อม & บันทึกประจำวัน</h3>
+              <h3 class="text-[17px] leading-[1.45] font-medium text-ink">ปัจจัยแวดล้อม & บันทึกประจำวัน</h3>
             </div>
             <div class="flex items-center gap-2 self-start sm:self-auto">
-              <button type="button" id="btnSaveDailyReflection" class="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900">
+              <button type="button" id="btnSaveDailyReflection" class="px-4 py-2 rounded-lg text-[13px] font-medium bg-focus text-white dark:text-zinc-950 hover:opacity-90 transition">
                 บันทึกปัจจัยของวันนี้
               </button>
-              <button type="button" data-toggle-section="hubReflectionCollapsed" class="px-2.5 py-2 rounded-xl text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">พับ / กาง</button>
+              <button type="button" data-toggle-section="hubReflectionCollapsed" class="px-3 py-2 rounded-lg text-[13px] font-medium border border-line text-ink bg-surface hover:bg-paper transition">พับ / กาง</button>
             </div>
           </div>
           <div id="sectionBody_hubReflectionCollapsed" class="space-y-4">
 
           <!-- Quick Bio & Lifestyle Factor Toggles -->
           <div>
-            <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-2">เลือกปัจจัยที่เกิดขึ้นในวันนี้:</p>
+            <p class="text-[13px] leading-[1.55] text-ink-2 mb-2">เลือกปัจจัยที่เกิดขึ้นในวันนี้:</p>
             <div id="dailyBioFactorsContainer" class="flex flex-wrap gap-2">
-              <button type="button" data-biofactor="☀️ รับแสงแดดเช้า" class="biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">รับแสงแดดเช้า</button>
-              <button type="button" data-biofactor="☕ ดื่มคาเฟอีนหลังบ่าย 2" class="biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">ดื่มคาเฟอีนหลังบ่าย 2</button>
-              <button type="button" data-biofactor="📵 งดจอก่อนนอน 1 ชม." class="biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">งดจอก่อนนอน 1 ชม.</button>
-              <button type="button" data-biofactor="🥗 กินอาหารคลีน/โปรตีนถึง" class="biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">กินอาหารคลีน/โปรตีนถึง</button>
-              <button type="button" data-biofactor="🍰 กินของหวาน/น้ำตาลสูง" class="biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">กินของหวาน/น้ำตาลสูง</button>
-              <button type="button" data-biofactor="🤝 ได้พูดคุยพบปะผู้คน" class="biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">ได้พูดคุยพบปะผู้คน</button>
-              <button type="button" data-biofactor="🌳 ออกไปเดินธรรมชาติ" class="biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">ออกไปเดินธรรมชาติ</button>
-              <button type="button" data-biofactor="💊 ทานวิตามิน/อาหารเสริม" class="biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">ทานวิตามิน/อาหารเสริม</button>
+              <button type="button" data-biofactor="☀️ รับแสงแดดเช้า" class="biofactor-btn px-3 py-2 rounded-lg text-xs font-medium border border-line text-ink bg-surface">รับแสงแดดเช้า</button>
+              <button type="button" data-biofactor="☕ ดื่มคาเฟอีนหลังบ่าย 2" class="biofactor-btn px-3 py-2 rounded-lg text-xs font-medium border border-line text-ink bg-surface">ดื่มคาเฟอีนหลังบ่าย 2</button>
+              <button type="button" data-biofactor="📵 งดจอก่อนนอน 1 ชม." class="biofactor-btn px-3 py-2 rounded-lg text-xs font-medium border border-line text-ink bg-surface">งดจอก่อนนอน 1 ชม.</button>
+              <button type="button" data-biofactor="🥗 กินอาหารคลีน/โปรตีนถึง" class="biofactor-btn px-3 py-2 rounded-lg text-xs font-medium border border-line text-ink bg-surface">กินอาหารคลีน/โปรตีนถึง</button>
+              <button type="button" data-biofactor="🍰 กินของหวาน/น้ำตาลสูง" class="biofactor-btn px-3 py-2 rounded-lg text-xs font-medium border border-line text-ink bg-surface">กินของหวาน/น้ำตาลสูง</button>
+              <button type="button" data-biofactor="🤝 ได้พูดคุยพบปะผู้คน" class="biofactor-btn px-3 py-2 rounded-lg text-xs font-medium border border-line text-ink bg-surface">ได้พูดคุยพบปะผู้คน</button>
+              <button type="button" data-biofactor="🌳 ออกไปเดินธรรมชาติ" class="biofactor-btn px-3 py-2 rounded-lg text-xs font-medium border border-line text-ink bg-surface">ออกไปเดินธรรมชาติ</button>
+              <button type="button" data-biofactor="💊 ทานวิตามิน/อาหารเสริม" class="biofactor-btn px-3 py-2 rounded-lg text-xs font-medium border border-line text-ink bg-surface">ทานวิตามิน/อาหารเสริม</button>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
             <div>
-              <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">เรื่องที่ทำได้ดีในวันนี้</label>
-              <input type="text" id="inputDailyWin" placeholder="เช่น โฟกัสงานสำคัญเสร็จก่อนเที่ยง, วิ่งครบตามเป้า..." class="w-full text-xs sm:text-sm bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2" />
+              <label class="block text-[13px] leading-[1.55] font-medium text-ink mb-1">เรื่องที่ทำได้ดีในวันนี้</label>
+              <input type="text" id="inputDailyWin" placeholder="เช่น โฟกัสงานสำคัญเสร็จก่อนเที่ยง, วิ่งครบตามเป้า..." class="w-full text-[13px] sm:text-sm bg-paper text-ink border border-line rounded-lg px-4 py-2 placeholder:text-ink-2 focus:outline-none" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">สิ่งที่รู้สึกขอบคุณ / บันทึกสั้นๆ</label>
-              <input type="text" id="inputDailyGratitude" placeholder="เช่น ขอบคุณตัวเองที่พักผ่อนตรงเวลา, อากาศดี..." class="w-full text-xs sm:text-sm bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2" />
+              <label class="block text-[13px] leading-[1.55] font-medium text-ink mb-1">สิ่งที่รู้สึกขอบคุณ / บันทึกสั้นๆ</label>
+              <input type="text" id="inputDailyGratitude" placeholder="เช่น ขอบคุณตัวเองที่พักผ่อนตรงเวลา, อากาศดี..." class="w-full text-[13px] sm:text-sm bg-paper text-ink border border-line rounded-lg px-4 py-2 placeholder:text-ink-2 focus:outline-none" />
             </div>
           </div>
           </div>

@@ -24,10 +24,10 @@ export function renderHeaderAndSidebarBadges() {
   const badgeStatus = document.getElementById('badgeSelectedDayStatus');
   if (dStr === getTodayISO()) {
     badgeStatus.textContent = 'วันนี้';
-    badgeStatus.className = 'text-xs font-mono uppercase px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold';
+    badgeStatus.className = 'text-xs px-2 py-1 rounded-full bg-core/15 text-core font-medium';
   } else {
     badgeStatus.textContent = 'ดูข้อมูลย้อนหลัง / ล่วงหน้า';
-    badgeStatus.className = 'text-xs font-mono uppercase px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 font-semibold';
+    badgeStatus.className = 'text-xs px-2 py-1 rounded-full bg-recharge/15 text-recharge-ink font-medium';
   }
 
   const tasks = ctx.getCombinedTasksForDate(dStr);
@@ -83,14 +83,14 @@ export function renderDailyEmotionHero() {
           const yrMd = yr.monthDay || (yr.anchorDate ? yr.anchorDate.slice(5, 10) : '');
           if (yrMd === md) {
             const labelWhen = offset === 0 ? 'วันนี้!' : `อีก ${offset} วัน (${formatShortDayMonth(checkDate)})`;
-            upcomingBadges.push(`<button type="button" data-jumpdate="${checkDate}" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition"><span>${yr.title}</span><span class="font-mono text-[11px] opacity-80">· ${labelWhen}</span></button>`);
+            upcomingBadges.push(`<button type="button" data-jumpdate="${checkDate}" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-paper text-ink border border-line hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"><span>${yr.title}</span><span class="tabular-nums text-[11px] text-ink-2">· ${labelWhen}</span></button>`);
           }
         });
       }
       if (upcomingBadges.length > 0) {
         yearlyBanner.classList.remove('hidden');
         yearlyBanner.classList.add('flex');
-        yearlyBanner.innerHTML = `<span class="text-[11px] font-mono uppercase text-zinc-400">วันสำคัญประจำปีที่ใกล้ถึง:</span>` + upcomingBadges.join('');
+        yearlyBanner.innerHTML = `<span class="text-[13px] leading-[1.55] text-ink-2">วันสำคัญประจำปีที่ใกล้ถึง:</span>` + upcomingBadges.join('');
       } else {
         yearlyBanner.classList.add('hidden');
         yearlyBanner.classList.remove('flex');
@@ -109,9 +109,9 @@ export function renderDailyEmotionHero() {
 
   if (dayMoods.length === 0) {
     orb.textContent = '💭';
-    orb.className = 'w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl bg-zinc-200 dark:bg-zinc-800 text-zinc-600 shrink-0';
+    orb.className = 'w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl bg-paper text-ink-2 border border-line shrink-0';
     quadBadge.textContent = 'ยังไม่มีบันทึกอารมณ์ของวันนี้';
-    quadBadge.className = 'text-xs font-medium px-2.5 py-0.5 rounded-full bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400';
+    quadBadge.className = 'text-xs font-medium px-3 py-1 rounded-full bg-paper text-ink-2';
     mainTitle.textContent = 'วันนี้คุณรู้สึกอย่างไร? กดเช็คอินอารมณ์แรกของวัน';
     noteEl.textContent = 'เลือกอารมณ์ของคุณในวันนี้เพื่อบันทึกความรู้สึกและดูแนวโน้มในระยะยาว';
     timelineEl.innerHTML = '';
@@ -131,7 +131,7 @@ export function renderDailyEmotionHero() {
   orb.className = `w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl shrink-0 ${orbColorMap[emo.color] || orbColorMap.amber}`;
 
   quadBadge.textContent = emo.quadrantTitle;
-  quadBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200';
+  quadBadge.className = 'text-xs font-medium px-3 py-1 rounded-full bg-paper text-ink-2';
   mainTitle.textContent = `${emo.th} · ${emo.en}`;
   const ctxText = primary.contexts && primary.contexts.length ? ` · กิจกรรม: ${primary.contexts.join(', ')}` : '';
   noteEl.textContent = `${primary.note || 'บันทึกความรู้สึกประจำวัน'} (เวลา ${primary.time || '09:30'}${ctxText})`;
@@ -139,11 +139,11 @@ export function renderDailyEmotionHero() {
   // Render all mood logs of that day with individual delete buttons
   timelineEl.innerHTML = dayMoods.map((m, idx) => {
     const info = EMOTION_BY_ID[m.emotionId] || EMOTION_BY_ID.calm;
-    return `<span class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200/80 dark:border-zinc-700">
+    return `<span class="inline-flex items-center gap-2 text-xs px-3 py-1 rounded-full bg-paper border border-line text-ink">
       <span>${info.emoji}</span>
       <span class="font-medium">${info.th}</span>
-      <span class="text-[10px] font-mono text-zinc-400">${m.time || ''}</span>
-      <button type="button" data-del-mood-idx="${idx}" data-del-mood-date="${dStr}" class="ml-0.5 w-4 h-4 rounded-full hover:bg-rose-500/20 text-zinc-400 hover:text-rose-500 flex items-center justify-center text-[10px] transition" title="ลบบันทึกอารมณ์นี้">✕</button>
+      <span class="text-[11px] tabular-nums text-ink-2">${m.time || ''}</span>
+      <button type="button" data-del-mood-idx="${idx}" data-del-mood-date="${dStr}" class="w-4 h-4 rounded-full hover:bg-danger/15 text-ink-2 hover:text-danger flex items-center justify-center text-[10px] transition" title="ลบบันทึกอารมณ์นี้">✕</button>
     </span>`;
   }).join('');
 }
@@ -166,7 +166,6 @@ export function renderDailyTrackersHub() {
     const weeklyGoal = clampWeeklyGoal(tr.weeklyGoal ?? 7);
     const streak = computeFlexibleStreak(tr, ctx.state.logs, restDays, dStr);
     const streakText = formatStreakBadgeText(streak);
-    const streakActive = streak.currentStreak > 0;
 
     // Mini 14-day spark heatmap strip
     let miniStrip = '';
@@ -175,41 +174,39 @@ export function renderDailyTrackersHub() {
       const histVal = ctx.state.logs[histDate] ? Number(ctx.state.logs[histDate][tr.id] || 0) : 0;
       const histLvl = getIntensityLevel(histVal, tr.target);
       const hex = getHeatmapCellHex(tr.color, histLvl);
-      const isSelected = histDate === dStr ? 'ring-1 ring-zinc-900 dark:ring-white' : '';
+      const isSelected = histDate === dStr ? 'ring-1 ring-ink' : '';
       miniStrip += `<button type="button" data-jumpdate="${histDate}" title="${histDate}: ${histVal} ${tr.unit}" style="background-color:${hex}" class="w-3.5 h-3.5 rounded-[4px] heatmap-cell ${isSelected}"></button>`;
     }
 
     return `
-      <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 flex flex-col justify-between gap-3">
+      <div class="p-4 rounded-xl bg-surface border border-line flex flex-col justify-between gap-3">
         <div class="flex items-start justify-between gap-2">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0" style="background-color:${cellHex}22">${tr.icon}</span>
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-10 h-10 rounded-lg flex items-center justify-center text-xl shrink-0" style="background-color:${cellHex}22">${tr.icon}</span>
             <div class="min-w-0">
-              <h4 class="font-bold text-sm leading-snug truncate">${tr.name}</h4>
-              <p class="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">เป้า: ${tr.target} ${tr.unit}${weeklyGoal < 7 ? ` · ${weeklyGoal} วัน/สัปดาห์` : '/วัน'}</p>
+              <h4 class="font-semibold text-sm leading-snug text-ink truncate">${tr.name}</h4>
+              <p class="text-[12px] tabular-nums text-ink-2">เป้า: ${tr.target} ${tr.unit}${weeklyGoal < 7 ? ` · ${weeklyGoal} วัน/สัปดาห์` : '/วัน'}</p>
             </div>
           </div>
-          <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 shrink-0">${pct}%</span>
+          <span class="text-[12px] tabular-nums text-ink-2 shrink-0">${pct}%</span>
         </div>
 
-        <!-- Flexible Streak Badge -->
+        <!-- Flexible Streak Text -->
         <div class="flex items-center justify-between gap-2">
-          <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-lg ${streakActive ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-400'}">
-            ${streakText}
-          </span>
-          ${streak.isProtectedByRestToday && !streakText.includes('วันพัก') ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-300">วันพัก</span>' : ''}
+          <span class="text-[12px] text-ink-2">${streakText}</span>
+          ${streak.isProtectedByRestToday && !streakText.includes('วันพัก') ? '<span class="text-[12px] text-ink-2">วันพัก</span>' : ''}
         </div>
 
         <!-- Ergonomic Value Controls + 1-Tap Target Hit -->
-        <div class="flex items-center justify-between gap-1.5 bg-zinc-50 dark:bg-zinc-800/60 p-2 rounded-2xl border border-zinc-200/60 dark:border-zinc-700/60">
-          <button type="button" data-trk-dec="${tr.id}" aria-label="ลดค่า ${tr.name}" class="w-9 h-9 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 font-mono font-bold text-base hover:bg-zinc-100 dark:hover:bg-zinc-700 shrink-0" title="ลดค่า">−</button>
-          <div class="flex items-baseline justify-center min-w-0">
-            <input type="number" data-trk-input="${tr.id}" aria-label="ค่า ${tr.name}" value="${val}" min="0" step="${tr.step || 1}" class="w-16 text-center font-mono font-bold text-base bg-transparent focus:outline-none" />
-            <span class="text-xs text-zinc-500 truncate">${tr.unit}</span>
+        <div class="flex items-center justify-between gap-2 bg-paper p-2 rounded-xl border border-line">
+          <button type="button" data-trk-dec="${tr.id}" aria-label="ลดค่า ${tr.name}" class="w-9 h-9 rounded-lg bg-surface border border-line text-ink tabular-nums font-medium text-base hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0 transition" title="ลดค่า">−</button>
+          <div class="flex items-baseline justify-center min-w-0 gap-1">
+            <input type="number" data-trk-input="${tr.id}" aria-label="ค่า ${tr.name}" value="${val}" min="0" step="${tr.step || 1}" class="w-16 text-center tabular-nums font-semibold text-base text-ink bg-transparent focus:outline-none" />
+            <span class="text-[12px] text-ink-2 truncate">${tr.unit}</span>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <button type="button" data-trk-inc="${tr.id}" aria-label="เพิ่มค่า ${tr.name}" class="w-9 h-9 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-mono font-bold text-base hover:opacity-90" title="เพิ่มค่า (+${tr.step || 1})">＋</button>
-            <button type="button" data-trk-hit="${tr.id}" aria-label="ทำครบเป้า ${tr.name}" class="h-9 px-2.5 rounded-xl text-[11px] font-bold transition ${val >= tr.target ? 'bg-emerald-600 text-white' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25'}" title="เติมเต็มเป้าหมายทันที (${tr.target} ${tr.unit})">
+            <button type="button" data-trk-inc="${tr.id}" aria-label="เพิ่มค่า ${tr.name}" class="w-9 h-9 rounded-lg bg-focus text-white dark:text-zinc-950 tabular-nums font-medium text-base hover:opacity-90 transition" title="เพิ่มค่า (+${tr.step || 1})">＋</button>
+            <button type="button" data-trk-hit="${tr.id}" aria-label="ทำครบเป้า ${tr.name}" class="h-9 px-3 rounded-lg text-[12px] font-medium transition ${val >= tr.target ? 'bg-core text-white dark:text-zinc-950' : 'border border-line text-core bg-surface hover:bg-paper'}" title="เติมเต็มเป้าหมายทันที (${tr.target} ${tr.unit})">
               ${val >= tr.target ? '✓ ครบ' : 'ครบเป้า'}
             </button>
           </div>
@@ -221,7 +218,7 @@ export function renderDailyTrackersHub() {
             <div class="h-full rounded-full transition-all duration-300" style="width:${Math.min(100, pct)}%; background-color:${getHeatmapCellHex(tr.color, 4)}"></div>
           </div>
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-mono text-zinc-400 whitespace-nowrap shrink-0">14 วันล่าสุด</span>
+            <span class="text-[12px] text-ink-2 whitespace-nowrap shrink-0">14 วันล่าสุด</span>
             <div class="flex items-center gap-[3px] p-0.5 min-w-0">${miniStrip}</div>
           </div>
         </div>
@@ -246,10 +243,10 @@ export function renderRestDayToggleUI() {
   if (!btn || !label) return;
   if (isRest) {
     label.textContent = 'วันพัก (เปิดอยู่)';
-    btn.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white border border-sky-500 transition flex items-center gap-1.5 whitespace-nowrap';
+    btn.className = 'px-3 py-2 rounded-lg text-xs font-semibold bg-core text-white dark:text-zinc-950 border border-core transition flex items-center gap-2 whitespace-nowrap';
   } else {
     label.textContent = 'ตั้งเป็นวันพัก';
-    btn.className = 'px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:bg-sky-50 dark:hover:bg-sky-950/40 transition flex items-center gap-1.5 whitespace-nowrap';
+    btn.className = 'px-3 py-2 rounded-lg text-xs font-medium bg-surface text-ink border border-line hover:bg-paper transition flex items-center gap-2 whitespace-nowrap';
   }
 }
 
@@ -266,22 +263,23 @@ export function renderHubWeeklyReviewCard() {
     positiveEmoIds: POSITIVE_EMO_IDS
   });
   const deltaBadge = review.scoreDelta > 0
-    ? `<span class="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">+${review.scoreDelta}% จากสัปดาห์ก่อน</span>`
+    ? `<span class="tabular-nums font-medium text-core">+${review.scoreDelta}% จากสัปดาห์ก่อน</span>`
     : review.scoreDelta < 0
-      ? `<span class="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400">${review.scoreDelta}% จากสัปดาห์ก่อน</span>`
-      : `<span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">คงที่จากสัปดาห์ก่อน</span>`;
+      ? `<span class="tabular-nums text-ink-2">${review.scoreDelta}% จากสัปดาห์ก่อน</span>`
+      : `<span class="text-ink-2">คงที่จากสัปดาห์ก่อน</span>`;
 
   card.innerHTML = `
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="space-y-1 min-w-0">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-semibold">WEEKLY REVIEW · 7 วันล่าสุด</span>
+        <h4 class="text-[17px] leading-[1.45] font-medium text-ink">คะแนนสมดุลเฉลี่ย <span class="tabular-nums">${review.avgScore}%</span> · บันทึกแล้ว <span class="tabular-nums">${review.activeDays}/7</span> วัน</h4>
+        <div class="flex flex-wrap items-center gap-2 text-[13px] leading-[1.55] text-ink-2">
+          <span>7 วันล่าสุด</span>
+          <span>·</span>
           ${deltaBadge}
         </div>
-        <h4 class="text-sm sm:text-base font-bold">คะแนนสมดุลเฉลี่ย ${review.avgScore}% · บันทึกแล้ว ${review.activeDays}/7 วัน</h4>
-        <p class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">${review.moodCorrelationInsight}</p>
+        <p class="text-[13px] leading-[1.55] text-ink-2">${review.moodCorrelationInsight}</p>
       </div>
-      <button type="button" data-open-weekly-review="1" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition shrink-0 self-start sm:self-center">
+      <button type="button" data-open-weekly-review="1" class="px-4 py-2 rounded-lg text-[13px] font-medium bg-focus text-white dark:text-zinc-950 hover:opacity-90 transition shrink-0 self-start sm:self-center">
         ดูสรุปเต็ม & แชร์ →
       </button>
     </div>
@@ -327,8 +325,8 @@ export function renderHubMatrixHeatmap() {
 
   let headerCells = days.map(d => {
     const dayNum = d.slice(8, 10);
-    const isSel = d === dStr ? 'text-indigo-600 dark:text-indigo-400 font-bold underline' : 'text-zinc-400';
-    return `<button type="button" data-jumpdate="${d}" class="w-5 text-[10px] font-mono text-center ${isSel}" title="คลิกเพื่อดูวันที่ ${d}">${dayNum}</button>`;
+    const isSel = d === dStr ? 'text-focus font-semibold underline' : 'text-ink-2';
+    return `<button type="button" data-jumpdate="${d}" class="w-5 text-[11px] tabular-nums text-center ${isSel}" title="คลิกเพื่อดูวันที่ ${d}">${dayNum}</button>`;
   }).join('');
 
   // Emotion Row first!
@@ -337,7 +335,7 @@ export function renderHubMatrixHeatmap() {
     const latest = mList[mList.length - 1];
     const emo = latest ? EMOTION_BY_ID[latest.emotionId] : null;
     const hex = emo ? emo.hex : (document.documentElement.classList.contains('dark') ? '#27272A' : '#F4F4F5');
-    const isSel = d === dStr ? 'ring-2 ring-zinc-900 dark:ring-white' : '';
+    const isSel = d === dStr ? 'ring-2 ring-ink' : '';
     return `<button type="button" data-jumpdate="${d}" style="background-color:${hex}" class="w-5 h-5 rounded-[5px] heatmap-cell flex items-center justify-center text-[10px] ${isSel}" title="${d}: ${emo ? emo.th : 'ไม่ได้บันทึกอารมณ์'}">${emo ? emo.emoji : ''}</button>`;
   }).join('');
 
@@ -346,12 +344,12 @@ export function renderHubMatrixHeatmap() {
       const val = ctx.state.logs[d] ? Number(ctx.state.logs[d][tr.id] || 0) : 0;
       const lvl = getIntensityLevel(val, tr.target);
       const hex = getHeatmapCellHex(tr.color, lvl);
-      const isSel = d === dStr ? 'ring-2 ring-zinc-900 dark:ring-white' : '';
+      const isSel = d === dStr ? 'ring-2 ring-ink' : '';
       return `<button type="button" data-jumpdate="${d}" style="background-color:${hex}" class="w-5 h-5 rounded-[5px] heatmap-cell ${isSel}" title="${d} · ${tr.name}: ${val}/${tr.target} ${tr.unit}"></button>`;
     }).join('');
     return `
       <div class="flex items-center gap-2 py-1">
-        <div class="w-36 shrink-0 text-xs font-medium truncate">${tr.icon} ${tr.name}</div>
+        <div class="w-36 shrink-0 text-xs font-medium text-ink truncate">${tr.icon} ${tr.name}</div>
         <div class="flex items-center gap-1">${cells}</div>
       </div>
     `;
@@ -360,11 +358,11 @@ export function renderHubMatrixHeatmap() {
   container.innerHTML = `
     <div class="min-w-[740px] space-y-1">
       <div class="flex items-center gap-2 pb-1">
-        <div class="w-36 shrink-0 text-[10px] font-mono uppercase text-zinc-400">หัวข้อ / วันที่</div>
+        <div class="w-36 shrink-0 text-[12px] text-ink-2">หัวข้อ / วันที่</div>
         <div class="flex items-center gap-1">${headerCells}</div>
       </div>
-      <div class="flex items-center gap-2 py-1 border-b border-zinc-100 dark:border-zinc-800">
-        <div class="w-36 shrink-0 text-xs font-semibold text-amber-600 dark:text-amber-400">อารมณ์หลัก</div>
+      <div class="flex items-center gap-2 py-1 border-b border-line">
+        <div class="w-36 shrink-0 text-xs font-medium text-recharge-ink">อารมณ์หลัก</div>
         <div class="flex items-center gap-1">${moodCells}</div>
       </div>
       ${trackerRows}
@@ -385,7 +383,7 @@ export function renderHubTodos() {
   const container = document.getElementById('hubTodoListContainer');
   if (filtered.length === 0) {
     container.innerHTML = `
-      <div class="py-10 text-center text-xs text-zinc-400 border border-dashed border-zinc-200 dark:border-zinc-800 rounded-2xl">
+      <div class="py-10 text-center text-[13px] leading-[1.55] text-ink-2 border border-dashed border-line rounded-xl">
         ไม่มีรายการค้างในมุมมองนี้ กดเพิ่มงานหรือกิจวัตรด้านบนได้เลย
       </div>
     `;
@@ -397,30 +395,30 @@ export function renderHubTodos() {
     const cMeta = CATEGORY_META[item.category] || CATEGORY_META.personal;
     const recBadge = item.isRoutine
       ? (item.recurrence === 'yearly'
-          ? `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 font-semibold">ทุกปี</span>`
-          : `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">กิจวัตรซ้ำ</span>`)
+          ? `<span class="text-[11px] px-2 py-0.5 rounded bg-recharge/15 text-recharge-ink font-medium">ทุกปี</span>`
+          : `<span class="text-[11px] px-2 py-0.5 rounded bg-focus/10 text-focus">กิจวัตรซ้ำ</span>`)
       : '';
 
     return `
-      <div class="group p-3 rounded-xl border border-zinc-200/80 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-800/30 flex items-start justify-between gap-2.5 transition">
+      <div class="group p-3 rounded-xl border border-line hover:border-zinc-300 dark:hover:border-zinc-700 bg-paper flex items-start justify-between gap-3 transition">
         <div class="flex items-start gap-3 min-w-0">
           <button type="button" data-toggle-task="${item.id}" data-is-routine="${item.isRoutine}" data-task-date="${dStr}"
-            class="mt-0.5 w-6 h-6 rounded-lg border-2 ${pMeta.ring} flex items-center justify-center shrink-0 transition ${item.completed ? 'bg-emerald-600 border-emerald-600 text-white' : 'hover:bg-zinc-200/50 dark:hover:bg-zinc-700/50'}">
+            class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${item.completed ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-zinc-300 dark:border-zinc-600 hover:bg-surface'}">
             ${item.completed ? '✓' : ''}
           </button>
           <div class="min-w-0">
-            <p class="text-sm font-semibold leading-snug ${item.completed ? 'line-through text-zinc-400' : ''}">${item.title}</p>
-            <div class="flex flex-wrap items-center gap-1.5 mt-1">
-              <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border ${pMeta.badge}">${pMeta.label}</span>
-              <span class="text-[10px] font-mono text-zinc-500">${item.time} · ${item.duration}น.</span>
-              <span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-700/70 text-zinc-700 dark:text-zinc-300">${cMeta.label}</span>
+            <p class="text-sm font-medium leading-snug ${item.completed ? 'line-through text-ink-2' : 'text-ink'}">${item.title}</p>
+            <div class="flex flex-wrap items-center gap-2 mt-1">
+              <span class="text-[11px] tabular-nums font-medium px-2 py-0.5 rounded border ${pMeta.badge}">${pMeta.label}</span>
+              <span class="text-[11px] tabular-nums text-ink-2">${item.time} · ${item.duration}น.</span>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-surface border border-line text-ink-2">${cMeta.label}</span>
               ${recBadge}
             </div>
           </div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
-          <button type="button" data-edit-task="${item.id}" data-is-routine="${item.isRoutine}" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition" title="แก้ไขรายการ">✎</button>
-          <button type="button" data-del-task="${item.id}" data-is-routine="${item.isRoutine}" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition" title="ลบรายการนี้">✕</button>
+          <button type="button" data-edit-task="${item.id}" data-is-routine="${item.isRoutine}" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs text-ink-2 hover:text-focus hover:bg-surface transition" title="แก้ไขรายการ">✎</button>
+          <button type="button" data-del-task="${item.id}" data-is-routine="${item.isRoutine}" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs text-ink-2 hover:text-danger hover:bg-surface transition" title="ลบรายการนี้">✕</button>
         </div>
       </div>
     `;
@@ -473,14 +471,14 @@ export function bindTodayHubEvents() {
   // Day Todo Filters (All vs Pending)
   document.getElementById('btnFilterDayTodosAll').addEventListener('click', () => {
     ctx.state.dayTodoFilter = 'all';
-    document.getElementById('btnFilterDayTodosAll').className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-white dark:bg-white dark:text-zinc-900';
-    document.getElementById('btnFilterDayTodosPending').className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400';
+    document.getElementById('btnFilterDayTodosAll').className = 'px-3 py-1 rounded-lg text-[13px] font-medium bg-zinc-200 text-ink dark:bg-zinc-800';
+    document.getElementById('btnFilterDayTodosPending').className = 'px-3 py-1 rounded-lg text-[13px] font-medium text-ink-2 hover:bg-paper transition';
     renderHubTodos();
   });
   document.getElementById('btnFilterDayTodosPending').addEventListener('click', () => {
     ctx.state.dayTodoFilter = 'pending';
-    document.getElementById('btnFilterDayTodosPending').className = 'px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-white dark:bg-white dark:text-zinc-900';
-    document.getElementById('btnFilterDayTodosAll').className = 'px-2.5 py-1 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-400';
+    document.getElementById('btnFilterDayTodosPending').className = 'px-3 py-1 rounded-lg text-[13px] font-medium bg-zinc-200 text-ink dark:bg-zinc-800';
+    document.getElementById('btnFilterDayTodosAll').className = 'px-3 py-1 rounded-lg text-[13px] font-medium text-ink-2 hover:bg-paper transition';
     renderHubTodos();
   });
 }
