@@ -14,6 +14,8 @@ export type SaveStateOptions = {
 export interface AppCtx {
   /** Current app state (live; re-read on every use). */
   readonly state: any;
+  /** True while previewing Demo Mode (live). */
+  readonly isDemoMode: boolean;
   saveState(skipCloud?: boolean, syncOpts?: SaveStateOptions): void;
   renderAll(): void;
   showToast(message: string, type?: string, allowUndo?: boolean): void;
