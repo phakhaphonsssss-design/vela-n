@@ -1,48 +1,36 @@
 // @ts-nocheck
 import { cloudSync, type CloudUser, type SyncChangeOptions } from "./services/cloudSync";
 import { loadAllLocalPhotos, saveAllLocalPhotos } from "./services/localMediaDb";
-import { clampWeeklyGoal, sanitizeLifeOsPayload } from "./utils/lifeMetrics";
-import { buildWeeklyReview, computeFlexibleStreak, formatStreakBadgeText } from "./utils/streaksAndReview";
+import { sanitizeLifeOsPayload } from "./utils/lifeMetrics";
 import { mergeCloudPayloads } from "./utils/syncMerge";
 import { buildDemoDataset } from "./utils/demoData";
-import { EMOTION_QUADRANTS, EMOTION_BY_ID, POSITIVE_EMO_IDS } from "./data/emotions";
-import { COLOR_PALETTES, COLOR_PALETTES_DARK, getIntensityLevel, getHeatmapCellHex } from "./ui/heatmapColors";
-import { formatDateISO, parseDateISO, addDaysISO, formatThaiDateReadable, formatShortDayMonth, TODAY_ISO } from "./utils/dates";
-import { PRIORITY_META, CATEGORY_META } from "./data/taskMeta";
-import { CURATED_PRESET_TRACKERS } from "./data/presets";
+import { addDaysISO, TODAY_ISO } from "./utils/dates";
 import { buildDefaultState, loadLocalState, STORAGE_KEY } from "./state/localState";
 import { initToast, showToast, saveUndoSnapshot } from "./ui/toast";
 import { openSafetyConfirm, closeSafetyConfirm, bindConfirmModalEvents } from "./ui/confirmModal";
-import { initTaskActions, getCombinedTasksForDate, toggleTaskCompletion, deleteTaskItem } from "./ui/taskActions";
+import { initTaskActions, getCombinedTasksForDate } from "./ui/taskActions";
 import { initNavigation, switchView, selectDateAndInspect } from "./ui/navigation";
 import { initRender, renderAll, renderTodayHubFast } from "./render";
-import { initOnboarding, bindOnboardingEvents, closeOnboardingModal, handleOnboardToggleClick, handleOnboardChange } from "./ui/onboarding";
-import { initLightbox, bindLightboxEvents, handleOpenLightboxClick } from "./ui/lightbox";
+import { initOnboarding, bindOnboardingEvents, closeOnboardingModal } from "./ui/onboarding";
+import { initLightbox, bindLightboxEvents } from "./ui/lightbox";
 import { initQuickActions, bindRestDayEvents, bindFabEvents } from "./ui/quickActions";
 import { initDelegatedActions, bindDelegatedEvents } from "./ui/delegatedActions";
 import { registerPwaInstallPrompt, setupPwaInstallListeners } from "./ui/pwaInstall";
 import type { AppCtx } from "./appContext";
-import { initCalendarView, renderCalendarView, bindCalendarEvents } from "./views/calendar";
-import { initHabitsView, renderFullHabitHeatmaps, bindHabitsEvents } from "./views/habits";
-import { initMoodView, renderMoodAtlasView, bindMoodEvents } from "./views/mood";
-import { initTodosView, renderTodosView, bindTodosEvents } from "./views/todos";
-import { initAnalyticsView, renderAnalyticsCharts, bindAnalyticsEvents } from "./views/analytics";
-import {
-  initTodayView, bindTodayHubEvents, bindQuickDayEvents,
-  renderHeaderAndSidebarBadges, renderDailyEmotionHero, renderDailyTrackersHub, renderRestDayToggleUI,
-  renderHubWeeklyReviewCard, renderWelcomeAndDemoBanners, applySectionCollapsePrefs, renderHubMatrixHeatmap, renderHubTodos,
-} from "./views/today";
-import {
-  initJournalView, bindReflectionEvents, bindPhotoEvents,
-  renderDailyPhotoMemories, renderDailyReflectionCard, renderPresetLibraryModal,
-} from "./views/journal";
-import { initTheme, bindThemeEvents, toggleDarkMode } from "./ui/theme";
+import { initCalendarView, bindCalendarEvents } from "./views/calendar";
+import { initHabitsView, bindHabitsEvents } from "./views/habits";
+import { initMoodView, bindMoodEvents } from "./views/mood";
+import { initTodosView, bindTodosEvents } from "./views/todos";
+import { initAnalyticsView, bindAnalyticsEvents } from "./views/analytics";
+import { initTodayView, bindTodayHubEvents, bindQuickDayEvents } from "./views/today";
+import { initJournalView, bindReflectionEvents, bindPhotoEvents, renderDailyPhotoMemories, renderPresetLibraryModal } from "./views/journal";
+import { initTheme, bindThemeEvents } from "./ui/theme";
 import { initWellbeingTools, bindFocusTimerEvents, bindBreathingEvents } from "./ui/wellbeing";
-import { initDataExport, bindDataExportEvents, exportCsvReport } from "./ui/dataExport";
+import { initDataExport, bindDataExportEvents } from "./ui/dataExport";
 import { initCommandPalette, bindCommandPaletteEvents, bindCommandPaletteKeyEvents } from "./ui/commandPalette";
-import { initTrackerModal, bindTrackerModalEvents, openTrackerModal, closeTrackerModal } from "./ui/trackerModal";
-import { initTaskModal, bindTaskModalEvents, openTaskModal, closeTaskModal } from "./ui/taskModal";
-import { initWeeklyReview, bindWeeklyReviewEvents, openWeeklyReviewModal, closeWeeklyReviewModal } from "./ui/weeklyReview";
+import { initTrackerModal, bindTrackerModalEvents } from "./ui/trackerModal";
+import { initTaskModal, bindTaskModalEvents } from "./ui/taskModal";
+import { initWeeklyReview, bindWeeklyReviewEvents, closeWeeklyReviewModal } from "./ui/weeklyReview";
 
 export function startApp() {
       // -----------------------------------------------------------
