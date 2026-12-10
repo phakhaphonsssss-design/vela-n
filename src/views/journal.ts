@@ -97,7 +97,6 @@ export function renderDailyPhotoMemories() {
   if (dayPhotos.length === 0) {
     grid.innerHTML = `
       <div id="dropzoneEmptyPhoto" class="col-span-2 sm:col-span-3 md:col-span-4 lg:col-span-5 py-8 px-4 rounded-2xl border-2 border-dashed border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/60 dark:hover:border-emerald-500/60 bg-zinc-50/50 dark:bg-zinc-800/20 text-center cursor-pointer transition flex flex-col items-center justify-center gap-1.5">
-        <span class="text-2xl">📷</span>
         <p class="text-xs font-semibold text-zinc-700 dark:text-zinc-300">ยังไม่มีรูปภาพในวันที่ ${dStr} · คลิกที่นี่เพื่อเลือกรูป หรือลากรูปมาวางได้เลย</p>
         <p class="text-[11px] text-zinc-400">สามารถกด Ctrl+V เพื่อวางภาพหน้าจอหรือรูปที่คัดลอกมาได้ทันที</p>
       </div>
@@ -110,7 +109,7 @@ export function renderDailyPhotoMemories() {
       <img src="${p.dataUrl}" alt="${p.caption || 'Memory'}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
       <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-2.5 text-white">
         <p class="text-xs font-semibold truncate">${p.caption || 'ภาพความทรงจำ'}</p>
-        <p class="text-[10px] font-mono opacity-75">⏰ ${p.time || ''}</p>
+        <p class="text-[10px] font-mono opacity-75">${p.time || ''}</p>
       </div>
       <button type="button" data-del-photo="${p.id}" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/60 text-white text-xs opacity-0 group-hover:opacity-100 hover:bg-rose-600 transition flex items-center justify-center" title="ลบรูปนี้">✕</button>
     </div>

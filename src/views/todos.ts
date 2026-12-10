@@ -58,7 +58,7 @@ export function renderTodosView() {
               <span class="text-xs font-medium leading-tight ${t.completed ? 'line-through text-zinc-400' : ''}">${t.title}</span>
             </div>
             <div class="flex items-center justify-between text-[10px] font-mono text-zinc-400 pl-6">
-              <span>${t.time} ${t.isRoutine ? '🔁' : ''}</span>
+              <span>${t.time}${t.isRoutine ? ' · ซ้ำ' : ''}</span>
               <span class="px-1.5 rounded border ${pMeta.badge}">${pMeta.label}</span>
             </div>
           </div>
@@ -111,9 +111,9 @@ export function renderTodosView() {
                 <div>
                   <p class="text-sm font-semibold ${t.completed ? 'line-through text-zinc-400' : ''}">${t.title}</p>
                   <div class="flex items-center gap-2 mt-1 text-xs text-zinc-500">
-                    <span class="font-mono">⏰ ${t.time} (${t.duration} นาที)</span>
+                    <span class="font-mono">${t.time} (${t.duration} นาที)</span>
                     <span>${cMeta.label}</span>
-                    ${t.isRoutine ? '<span class="text-indigo-500 font-mono">🔁 กิจวัตรซ้ำ</span>' : ''}
+                    ${t.isRoutine ? '<span class="text-indigo-500 font-mono">กิจวัตรซ้ำ</span>' : ''}
                   </div>
                 </div>
               </div>
@@ -129,10 +129,10 @@ export function renderTodosView() {
   } else {
     // Recurring Routines Manager
     const recLabels = {
-      daily: '🔁 ทุกวัน',
-      weekdays: '🔁 จันทร์ - ศุกร์',
-      weekends: '🔁 เสาร์ - อาทิตย์',
-      yearly: '🎂 ทุกปี · วันสำคัญประจำปี'
+      daily: 'ทุกวัน',
+      weekdays: 'จันทร์ - ศุกร์',
+      weekends: 'เสาร์ - อาทิตย์',
+      yearly: 'ทุกปี · วันสำคัญประจำปี'
     };
     routinesEl.innerHTML = `
       <div class="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
@@ -152,10 +152,10 @@ export function renderTodosView() {
               <div class="space-y-1">
                 <div class="flex items-center gap-2">
                   <span class="text-xs font-mono font-bold px-2 py-0.5 rounded border ${pMeta.badge}">${pMeta.label}</span>
-                  <span class="text-xs font-medium ${rt.recurrence === 'yearly' ? 'text-rose-600 dark:text-rose-400 font-bold' : 'text-indigo-600 dark:text-indigo-400'}">${rt.recurrence === 'yearly' ? `🎂 ทุกปีวันที่ ${rt.monthDay || ''}` : (recLabels[rt.recurrence] || rt.recurrence)}</span>
+                  <span class="text-xs font-medium ${rt.recurrence === 'yearly' ? 'text-rose-600 dark:text-rose-400 font-bold' : 'text-indigo-600 dark:text-indigo-400'}">${rt.recurrence === 'yearly' ? `ทุกปีวันที่ ${rt.monthDay || ''}` : (recLabels[rt.recurrence] || rt.recurrence)}</span>
                 </div>
                 <h5 class="text-sm font-bold pt-0.5">${rt.title}</h5>
-                <p class="text-xs text-zinc-500 font-mono">⏰ เวลา ${rt.time} (${rt.duration} นาที) · ${cMeta.label} · เช็คอินแล้ว ${totalDone} ครั้ง</p>
+                <p class="text-xs text-zinc-500 font-mono">เวลา ${rt.time} (${rt.duration} นาที) · ${cMeta.label} · เช็คอินแล้ว ${totalDone} ครั้ง</p>
               </div>
               <button type="button" data-del-task="${rt.id}" data-is-routine="true" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">ลบ</button>
             </div>

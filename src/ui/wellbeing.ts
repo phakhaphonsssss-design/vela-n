@@ -60,7 +60,7 @@ export function bindFocusTimerEvents() {
           ctx.state.logs[ctx.state.selectedDate].mindfulness = curFocus + focusTimerInitialMinutes;
           ctx.saveState();
           ctx.renderAll();
-          ctx.showToast(`🎉 โฟกัสครบ ${focusTimerInitialMinutes} นาที! บันทึกเข้าตารางวันนี้แล้ว`);
+          ctx.showToast(`โฟกัสครบ ${focusTimerInitialMinutes} นาที! บันทึกเข้าตารางวันนี้แล้ว`);
           focusTimerSeconds = focusTimerInitialMinutes * 60;
           updateFocusTimerDisplay();
         }
@@ -108,7 +108,7 @@ export function bindBreathingEvents() {
       ctx.state.logs[ctx.state.selectedDate].mindfulness = Number(ctx.state.logs[ctx.state.selectedDate].mindfulness || 0) + 1;
       ctx.saveState();
       ctx.renderAll();
-      ctx.showToast('🌿 ฝึกหายใจครบ 1 นาทีแล้ว! บันทึกเวลาสมาธิเพิ่มให้เรียบร้อย');
+      ctx.showToast('ฝึกหายใจครบ 1 นาทีแล้ว! บันทึกเวลาสมาธิเพิ่มให้เรียบร้อย');
     }
   }
 

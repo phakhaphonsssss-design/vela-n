@@ -19,7 +19,7 @@ export function toggleRestDayForSelectedDate() {
     ctx.showToast(`ยกเลิกวันพักสำหรับวันที่ ${dStr} แล้ว`);
   } else {
     ctx.state.restDays = [...ctx.state.restDays, dStr].sort();
-    ctx.showToast(`🛌 ตั้งวันที่ ${dStr} เป็นวันพัก (Rest Day) — สถิติ Streak ของคุณปลอดภัย!`);
+    ctx.showToast(`ตั้งวันที่ ${dStr} เป็นวันพัก (Rest Day) — สถิติ Streak ของคุณปลอดภัย!`);
   }
   ctx.saveState(false, { syncRoot: true });
   renderTodayHubFast();

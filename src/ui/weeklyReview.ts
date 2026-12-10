@@ -58,7 +58,7 @@ export function openWeeklyReviewModal() {
       ` : ''}
       <div class="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/70 dark:border-amber-800/60 space-y-1">
         <p class="text-[11px] font-mono uppercase text-amber-700 dark:text-amber-300 font-semibold">MOOD CORRELATION INSIGHT</p>
-        <p class="text-xs sm:text-sm text-zinc-700 dark:text-zinc-200 leading-relaxed">💡 ${review.moodCorrelationInsight}</p>
+        <p class="text-xs sm:text-sm text-zinc-700 dark:text-zinc-200 leading-relaxed">${review.moodCorrelationInsight}</p>
       </div>
     `;
   }
@@ -81,7 +81,7 @@ export function bindWeeklyReviewEvents() {
       if (navigator.clipboard && lastWeeklyReviewShareText) {
         await navigator.clipboard.writeText(lastWeeklyReviewShareText);
       }
-      ctx.showToast('📋 คัดลอกสรุปประจำสัปดาห์เรียบร้อยแล้ว พร้อมส่งต่อหรือแปะในโน้ต!', 'success');
+      ctx.showToast('คัดลอกสรุปประจำสัปดาห์เรียบร้อยแล้ว พร้อมส่งต่อหรือแปะในโน้ต!', 'success');
     } catch (err) {
       ctx.showToast('คัดลอกสรุปประจำสัปดาห์แล้ว', 'info');
     }

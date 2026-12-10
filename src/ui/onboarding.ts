@@ -138,7 +138,7 @@ export function bindOnboardingEvents() {
     ctx.saveState(false, { syncRoot: true });
     closeOnboardingModal();
     ctx.renderAll();
-    ctx.showToast('🎯 ตั้งค่าเป้าหมายเรียบร้อย! เริ่มเช็คอินวันแรกได้เลย', 'success');
+    ctx.showToast('ตั้งค่าเป้าหมายเรียบร้อย! เริ่มเช็คอินวันแรกได้เลย', 'success');
   });
 }
 

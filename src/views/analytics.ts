@@ -158,15 +158,15 @@ export function renderAnalyticsCharts() {
 
       insightsEl.innerHTML = `
         <div class="p-3.5 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200/60 dark:border-indigo-800/60 space-y-1">
-          <span class="text-xs font-bold text-indigo-700 dark:text-indigo-300">😴 ความสัมพันธ์การนอน & อารมณ์</span>
+          <span class="text-xs font-bold text-indigo-700 dark:text-indigo-300">ความสัมพันธ์การนอน & อารมณ์</span>
           <p class="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">${sleepInsightText}</p>
         </div>
         <div class="p-3.5 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/60 space-y-1">
-          <span class="text-xs font-bold text-emerald-700 dark:text-emerald-300">🏆 วันที่สมดุลสูงสุด</span>
+          <span class="text-xs font-bold text-emerald-700 dark:text-emerald-300">วันที่สมดุลสูงสุด</span>
           <p class="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">${bestDayText}</p>
         </div>
         <div class="p-3.5 rounded-2xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/60 space-y-1">
-          <span class="text-xs font-bold text-amber-700 dark:text-amber-300">☀️ ปัจจัยแวดล้อมเด่น</span>
+          <span class="text-xs font-bold text-amber-700 dark:text-amber-300">ปัจจัยแวดล้อมเด่น</span>
           <p class="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">${factorText}</p>
         </div>
       `;
@@ -490,7 +490,7 @@ export function renderAnalyticsCharts() {
     if (chartTodoCats) chartTodoCats.destroy();
     const todoChartType = ((document.getElementById('selectTodoChartType') || {}) as HTMLSelectElement).value || 'bar';
     const cats = ['work', 'exercise', 'rest', 'study', 'personal'];
-    const catLabels = ['💼 งานหลัก', '🏋️ ออกกำลังกาย', '☕ ช่วงพัก', '📚 อ่านหนังสือ', '🌱 ส่วนตัว'];
+    const catLabels = ['งานหลัก', 'ออกกำลังกาย', 'ช่วงพัก', 'อ่านหนังสือ', 'ส่วนตัว'];
 
     const totalByCat = cats.map(c => {
       const routineMatches = ctx.state.routines.filter(r => r.category === c).length;

@@ -38,10 +38,9 @@
       </div>
       <div class="flex items-center gap-1 shrink-0">
         <button type="button" id="btnInstallAppDesktop" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 hover:bg-indigo-500/25 transition flex items-center gap-1 whitespace-nowrap shrink-0" title="ติดตั้งเป็นแอปลงเครื่อง">
-          <span>📲</span>
           <span>ติดตั้งแอป</span>
         </button>
-        <button id="btnThemeDesktop" class="p-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition shrink-0" title="สลับโหมดสี">
+        <button id="btnThemeDesktop" aria-label="สลับโหมดสี" class="p-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition shrink-0" title="สลับโหมดสี">
         <svg id="iconSunDesktop" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
         <svg id="iconMoonDesktop" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
@@ -128,7 +127,7 @@
         <!-- Built-in Focus / Pomodoro Timer Widget -->
         <div class="p-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-mono uppercase text-amber-600 dark:text-amber-400 font-semibold">⏱️ จับเวลาโฟกัส</span>
+            <span class="text-[11px] font-mono uppercase text-amber-600 dark:text-amber-400 font-semibold">จับเวลาโฟกัส</span>
             <div class="flex items-center gap-1">
               <button type="button" data-timer-preset="25" class="timer-preset-btn px-1.5 py-0.5 rounded text-[10px] font-mono bg-zinc-100 dark:bg-zinc-800 font-bold">25m</button>
               <button type="button" data-timer-preset="45" class="timer-preset-btn px-1.5 py-0.5 rounded text-[10px] font-mono text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">45m</button>
@@ -139,7 +138,7 @@
             <span id="focusTimerDisplay" class="text-2xl font-mono font-bold tracking-tight">25:00</span>
             <div class="flex items-center gap-1.5">
               <button type="button" id="btnToggleFocusTimer" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:opacity-90">เริ่ม</button>
-              <button type="button" id="btnResetFocusTimer" class="p-1.5 rounded-xl text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white" title="รีเซ็ตเวลา">↺</button>
+              <button type="button" id="btnResetFocusTimer" aria-label="รีเซ็ตเวลา" class="p-1.5 rounded-xl text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white" title="รีเซ็ตเวลา">↺</button>
             </div>
           </div>
           <button type="button" id="btnLogFocusMinutesNow" class="w-full py-1.5 rounded-xl text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25">
@@ -229,20 +228,16 @@
 
           <div class="flex flex-wrap xl:flex-nowrap items-center gap-2 shrink-0">
             <button type="button" id="btnOpenCommandPalette" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition flex items-center gap-1.5 whitespace-nowrap" title="ค้นหาทุกอย่าง & คำสั่งลัด (Ctrl+K)">
-              <span>🔍</span>
               <span>ค้นหา</span>
               <kbd class="hidden 2xl:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500">Ctrl+K</kbd>
             </button>
             <button type="button" id="btnToggleRestDay" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:bg-sky-50 dark:hover:bg-sky-950/40 transition flex items-center gap-1.5 whitespace-nowrap" title="ตั้งวันนี้เป็นวันพัก (Rest Day) เพื่อรักษา Streak โดยไม่ต้องฝืน">
-              <span>🛌</span>
               <span id="btnToggleRestDayText">ตั้งเป็นวันพัก</span>
             </button>
             <button type="button" id="btnOpenWeeklyReview" class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/25 transition flex items-center gap-1.5 whitespace-nowrap">
-              <span>📊</span>
               <span>สรุปสัปดาห์</span>
             </button>
             <button id="btnQuickNewTracker" class="px-3 py-2 rounded-xl text-xs font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:opacity-95 transition flex items-center gap-1.5 whitespace-nowrap">
-              <span>⚡</span>
               <span>เพิ่มแทร็กเกอร์</span>
             </button>
           </div>
@@ -252,7 +247,6 @@
       <!-- DEMO MODE ACTIVE BANNER -->
       <div id="demoModeBanner" class="hidden rounded-2xl px-4 py-3 bg-indigo-600 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div class="flex items-center gap-2.5 text-xs sm:text-sm font-medium">
-          <span class="text-lg">✨</span>
           <span>กำลังดู <strong>โหมดตัวอย่าง (Demo Mode 14 วัน)</strong> — ข้อมูลจริงของคุณปลอดภัยและไม่ถูกแก้ไข</span>
         </div>
         <button type="button" id="btnExitDemoMode" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-indigo-700 hover:bg-indigo-50 transition self-start sm:self-auto shrink-0">
@@ -285,10 +279,10 @@
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
             <button type="button" id="btnStartOnboarding" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:opacity-95 transition">
-              🎯 ตั้งค่าเป้าหมาย 30 วิ
+              ตั้งค่าเป้าหมาย 30 วิ
             </button>
             <button type="button" id="btnTryDemoMode" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-zinc-800 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition">
-              ✨ ดูตัวอย่างข้อมูล (Demo)
+              ดูตัวอย่างข้อมูล (Demo)
             </button>
             <button type="button" id="btnDismissOnboardingBanner" aria-label="ปิดแถบต้อนรับ" class="p-2 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200" title="ซ่อนคำแนะนำนี้">✕</button>
           </div>
@@ -345,7 +339,7 @@
                 <p class="text-xs text-zinc-500 dark:text-zinc-400">รองรับ Streak แบบยืดหยุ่น (รายวัน / รายสัปดาห์) และวันพัก</p>
               </div>
               <div class="flex items-center gap-3">
-                <button type="button" id="btnOpenPresetLibrary" class="text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400">🧭 คลังหัวข้อแนะนำ</button>
+                <button type="button" id="btnOpenPresetLibrary" class="text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400">คลังหัวข้อแนะนำ</button>
                 <button id="btnAddTrackerFromHub" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">+ เพิ่มหัวข้อเอง</button>
               </div>
             </div>
@@ -394,26 +388,26 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-200/60 dark:border-zinc-700/60">
                   <div class="flex flex-wrap items-center gap-1.5">
                     <select id="selectQuickTodoPriority" class="text-xs font-mono bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg px-2 py-1">
-                      <option value="1">🔴 P1 สำคัญมาก</option>
-                      <option value="2">🟠 P2 สำคัญ</option>
-                      <option value="3" selected>🔵 P3 ปกติ</option>
-                      <option value="4">⚪ P4 ทั่วไป</option>
+                      <option value="1">P1 สำคัญมาก</option>
+                      <option value="2">P2 สำคัญ</option>
+                      <option value="3" selected>P3 ปกติ</option>
+                      <option value="4">P4 ทั่วไป</option>
                     </select>
                     <input type="time" id="inputQuickTodoTime" value="09:00" class="text-xs font-mono bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg px-2 py-1" />
                     <select id="selectQuickTodoCategory" class="text-xs bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg px-2 py-1">
-                      <option value="work">💼 งาน</option>
-                      <option value="exercise">🏋️ ออกกำลังกาย</option>
-                      <option value="rest">☕ ช่วงพัก</option>
-                      <option value="study">📚 อ่านหนังสือ/พัฒนา</option>
-                      <option value="personal">🌱 เรื่องส่วนตัว</option>
-                      <option value="anniversary">🎂 วันเกิด/วันสำคัญ</option>
+                      <option value="work">งาน</option>
+                      <option value="exercise">ออกกำลังกาย</option>
+                      <option value="rest">ช่วงพัก</option>
+                      <option value="study">อ่านหนังสือ/พัฒนา</option>
+                      <option value="personal">เรื่องส่วนตัว</option>
+                      <option value="anniversary">วันเกิด/วันสำคัญ</option>
                     </select>
                     <select id="selectQuickTodoRecurrence" class="text-xs bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg px-2 py-1" title="ตั้งค่าการทำซ้ำ">
                       <option value="once">เฉพาะวันนี้</option>
-                      <option value="yearly">🎂 ทุกปี · วันสำคัญ/วันเกิด</option>
-                      <option value="daily">🔁 ทุกวัน</option>
-                      <option value="weekdays">🔁 จันทร์-ศุกร์</option>
-                      <option value="weekends">🔁 เสาร์-อาทิตย์</option>
+                      <option value="yearly">ทุกปี · วันสำคัญ/วันเกิด</option>
+                      <option value="daily">ทุกวัน</option>
+                      <option value="weekdays">จันทร์-ศุกร์</option>
+                      <option value="weekends">เสาร์-อาทิตย์</option>
                     </select>
                   </div>
                   <button type="submit" class="px-3 py-1 rounded-lg text-xs font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:opacity-90">เพิ่ม</button>
@@ -435,7 +429,7 @@
                 <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold">DAILY PHOTO MEMORIES</span>
                 <span id="badgeDayPhotoCount" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">0 รูป</span>
               </div>
-              <h3 class="text-base sm:text-lg font-bold mt-0.5">📸 อัลบั้มภาพความทรงจำของวันนี้</h3>
+              <h3 class="text-base sm:text-lg font-bold mt-0.5">อัลบั้มภาพความทรงจำของวันนี้</h3>
               <p class="text-xs text-zinc-500 dark:text-zinc-400">จัดเก็บแยกเป็นรายรูปใน Cloud และ IndexedDB ไม่จำกัดพื้นที่เอกสาร</p>
             </div>
 
@@ -475,24 +469,24 @@
           <div>
             <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-2">เลือกปัจจัยที่เกิดขึ้นในวันนี้:</p>
             <div id="dailyBioFactorsContainer" class="flex flex-wrap gap-2">
-              <button type="button" data-biofactor="☀️ รับแสงแดดเช้า" class="biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">☀️ รับแสงแดดเช้า</button>
-              <button type="button" data-biofactor="☕ ดื่มคาเฟอีนหลังบ่าย 2" class="biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">☕ ดื่มคาเฟอีนหลังบ่าย 2</button>
-              <button type="button" data-biofactor="📵 งดจอก่อนนอน 1 ชม." class="biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">📵 งดจอก่อนนอน 1 ชม.</button>
-              <button type="button" data-biofactor="🥗 กินอาหารคลีน/โปรตีนถึง" class="biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">🥗 กินอาหารคลีน/โปรตีนถึง</button>
-              <button type="button" data-biofactor="🍰 กินของหวาน/น้ำตาลสูง" class="biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">🍰 กินของหวาน/น้ำตาลสูง</button>
-              <button type="button" data-biofactor="🤝 ได้พูดคุยพบปะผู้คน" class="biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">🤝 ได้พูดคุยพบปะผู้คน</button>
-              <button type="button" data-biofactor="🌳 ออกไปเดินธรรมชาติ" class="biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">🌳 ออกไปเดินธรรมชาติ</button>
-              <button type="button" data-biofactor="💊 ทานวิตามิน/อาหารเสริม" class="biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">💊 ทานวิตามิน/อาหารเสริม</button>
+              <button type="button" data-biofactor="☀️ รับแสงแดดเช้า" class="biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">รับแสงแดดเช้า</button>
+              <button type="button" data-biofactor="☕ ดื่มคาเฟอีนหลังบ่าย 2" class="biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">ดื่มคาเฟอีนหลังบ่าย 2</button>
+              <button type="button" data-biofactor="📵 งดจอก่อนนอน 1 ชม." class="biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">งดจอก่อนนอน 1 ชม.</button>
+              <button type="button" data-biofactor="🥗 กินอาหารคลีน/โปรตีนถึง" class="biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">กินอาหารคลีน/โปรตีนถึง</button>
+              <button type="button" data-biofactor="🍰 กินของหวาน/น้ำตาลสูง" class="biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">กินของหวาน/น้ำตาลสูง</button>
+              <button type="button" data-biofactor="🤝 ได้พูดคุยพบปะผู้คน" class="biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">ได้พูดคุยพบปะผู้คน</button>
+              <button type="button" data-biofactor="🌳 ออกไปเดินธรรมชาติ" class="biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">ออกไปเดินธรรมชาติ</button>
+              <button type="button" data-biofactor="💊 ทานวิตามิน/อาหารเสริม" class="biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">ทานวิตามิน/อาหารเสริม</button>
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
             <div>
-              <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">🏆 เรื่องที่ทำได้ดีในวันนี้</label>
+              <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">เรื่องที่ทำได้ดีในวันนี้</label>
               <input type="text" id="inputDailyWin" placeholder="เช่น โฟกัสงานสำคัญเสร็จก่อนเที่ยง, วิ่งครบตามเป้า..." class="w-full text-xs sm:text-sm bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">🙏 สิ่งที่รู้สึกขอบคุณ / บันทึกสั้นๆ</label>
+              <label class="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">สิ่งที่รู้สึกขอบคุณ / บันทึกสั้นๆ</label>
               <input type="text" id="inputDailyGratitude" placeholder="เช่น ขอบคุณตัวเองที่พักผ่อนตรงเวลา, อากาศดี..." class="w-full text-xs sm:text-sm bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2" />
             </div>
           </div>
@@ -577,11 +571,11 @@
               <div class="flex items-center gap-2">
                 <label class="text-xs text-zinc-500">ทำอะไรอยู่:</label>
                 <div id="moodContextTags" class="flex flex-wrap gap-1">
-                  <button type="button" data-ctx="ทำงาน" class="ctx-tag px-2 py-0.5 rounded-md text-xs border border-zinc-300 dark:border-zinc-600">💼 ทำงาน</button>
-                  <button type="button" data-ctx="ออกกำลังกาย" class="ctx-tag px-2 py-0.5 rounded-md text-xs border border-zinc-300 dark:border-zinc-600">🏃 ออกกำลังกาย</button>
-                  <button type="button" data-ctx="พักผ่อน" class="ctx-tag px-2 py-0.5 rounded-md text-xs border border-zinc-300 dark:border-zinc-600">🛋️ พักผ่อน</button>
-                  <button type="button" data-ctx="อยู่กับครอบครัว/เพื่อน" class="ctx-tag px-2 py-0.5 rounded-md text-xs border border-zinc-300 dark:border-zinc-600">🤝 คนรอบข้าง</button>
-                  <button type="button" data-ctx="อ่านหนังสือ" class="ctx-tag px-2 py-0.5 rounded-md text-xs border border-zinc-300 dark:border-zinc-600">📖 อ่านหนังสือ</button>
+                  <button type="button" data-ctx="ทำงาน" class="ctx-tag px-2 py-0.5 rounded-md text-xs border border-zinc-300 dark:border-zinc-600">ทำงาน</button>
+                  <button type="button" data-ctx="ออกกำลังกาย" class="ctx-tag px-2 py-0.5 rounded-md text-xs border border-zinc-300 dark:border-zinc-600">ออกกำลังกาย</button>
+                  <button type="button" data-ctx="พักผ่อน" class="ctx-tag px-2 py-0.5 rounded-md text-xs border border-zinc-300 dark:border-zinc-600">พักผ่อน</button>
+                  <button type="button" data-ctx="อยู่กับครอบครัว/เพื่อน" class="ctx-tag px-2 py-0.5 rounded-md text-xs border border-zinc-300 dark:border-zinc-600">คนรอบข้าง</button>
+                  <button type="button" data-ctx="อ่านหนังสือ" class="ctx-tag px-2 py-0.5 rounded-md text-xs border border-zinc-300 dark:border-zinc-600">อ่านหนังสือ</button>
                 </div>
               </div>
             </div>
@@ -617,7 +611,7 @@
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold">REGULATION STATION · ปรับสมดุลอารมณ์</span>
-              <h4 class="text-base sm:text-lg font-bold mt-0.5">🫁 ฝึกหายใจลดความตึงเครียด & รีเซ็ตสมาธิ</h4>
+              <h4 class="text-base sm:text-lg font-bold mt-0.5">ฝึกหายใจลดความตึงเครียด & รีเซ็ตสมาธิ</h4>
               <p id="regulationAdviceText" class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
                 ใช้เทคนิค Box Breathing (หายใจเข้า 4 วินาที · กลั้น 4 วินาที · ผ่อนออก 4 วินาที) เพื่อลดความเครียดและดึงสติกลับมาโฟกัส
               </p>
@@ -657,20 +651,20 @@
           <div class="flex flex-wrap items-center gap-2">
             <select id="filterTodoCategory" class="text-xs bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-1.5">
               <option value="all">ทุกหมวดหมู่</option>
-              <option value="work">💼 งานเดิมๆ / โปรเจกต์</option>
-              <option value="exercise">🏋️ การออกกำลังกาย</option>
-              <option value="rest">☕ ช่วงพัก</option>
-              <option value="anniversary">🎂 วันเกิด / วันสำคัญประจำปี</option>
-              <option value="study">📚 อ่านหนังสือ / พัฒนาตัวเอง</option>
-              <option value="personal">🌱 เรื่องส่วนตัว</option>
-                      <option value="anniversary">🎂 วันเกิด/วันสำคัญ</option>
+              <option value="work">งานเดิมๆ / โปรเจกต์</option>
+              <option value="exercise">การออกกำลังกาย</option>
+              <option value="rest">ช่วงพัก</option>
+              <option value="anniversary">วันเกิด / วันสำคัญประจำปี</option>
+              <option value="study">อ่านหนังสือ / พัฒนาตัวเอง</option>
+              <option value="personal">เรื่องส่วนตัว</option>
+                      <option value="anniversary">วันเกิด/วันสำคัญ</option>
             </select>
             <select id="filterTodoPriority" class="text-xs font-mono bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-1.5">
               <option value="all">ทุกระดับความสำคัญ</option>
-              <option value="1">🔴 เฉพาะ P1</option>
-              <option value="2">🟠 เฉพาะ P2</option>
-              <option value="3">🔵 เฉพาะ P3</option>
-              <option value="4">⚪ เฉพาะ P4</option>
+              <option value="1">เฉพาะ P1</option>
+              <option value="2">เฉพาะ P2</option>
+              <option value="3">เฉพาะ P3</option>
+              <option value="4">เฉพาะ P4</option>
             </select>
             <button id="btnOpenNewTaskModal" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900">
               + สร้างงาน / กิจวัตรซ้ำ
@@ -711,23 +705,23 @@
           <div class="flex flex-wrap items-center gap-2">
             <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 cursor-pointer">
               <input type="checkbox" id="chkCalLayerMood" checked class="rounded text-amber-500" />
-              <span>🎭 อารมณ์รายวัน</span>
+              <span>อารมณ์รายวัน</span>
             </label>
             <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20 cursor-pointer">
               <input type="checkbox" id="chkCalLayerTodos" checked class="rounded text-rose-500" />
-              <span>✅ งานรายวัน</span>
+              <span>งานรายวัน</span>
             </label>
             <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 cursor-pointer">
               <input type="checkbox" id="chkCalLayerRoutines" checked class="rounded text-indigo-500" />
-              <span>🔁 กิจวัตรซ้ำ</span>
+              <span>กิจวัตรซ้ำ</span>
             </label>
             <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 cursor-pointer">
               <input type="checkbox" id="chkCalLayerHabits" checked class="rounded text-emerald-500" />
-              <span>📊 เป้าแทร็กเกอร์</span>
+              <span>เป้าแทร็กเกอร์</span>
             </label>
             <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-violet-500/10 text-violet-700 dark:text-violet-300 border border-violet-500/20 cursor-pointer">
               <input type="checkbox" id="chkCalLayerPhotos" checked class="rounded text-violet-500" />
-              <span>📸 รูปความทรงจำ</span>
+              <span>รูปความทรงจำ</span>
             </label>
 
             <div class="flex items-center bg-zinc-100 dark:bg-zinc-800 p-1 rounded-xl ml-auto">
@@ -773,7 +767,7 @@
               <button type="button" id="btnApplyCustomRange" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900">ดูกราฟ</button>
             </div>
             <button type="button" id="btnExportCsvReport" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition flex items-center gap-1.5" title="ส่งออกข้อมูลเป็นไฟล์ตาราง CSV สำหรับเปิดใน Excel หรือ Google Sheets">
-              <span>📊 ส่งออก CSV</span>
+              <span>ส่งออก CSV</span>
             </button>
           </div>
         </div>
@@ -786,7 +780,7 @@
           <div class="flex items-center justify-between">
             <div>
               <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-semibold">PATTERN DISCOVERY · วิเคราะห์ความสัมพันธ์อัตโนมัติ</span>
-              <h4 class="text-sm sm:text-base font-bold mt-1">💡 ข้อมูลเชิงลึกและความสัมพันธ์จากบันทึกจริงของคุณ</h4>
+              <h4 class="text-sm sm:text-base font-bold mt-1">ข้อมูลเชิงลึกและความสัมพันธ์จากบันทึกจริงของคุณ</h4>
             </div>
           </div>
           <div id="correlationInsightsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
@@ -803,9 +797,9 @@
                 <p class="text-xs text-zinc-500 dark:text-zinc-400">เปรียบเทียบคะแนนสมดุลแต่ละมิติของวันที่เลือก vs ค่าเฉลี่ยช่วงเวลา vs เป้าหมาย 100%</p>
               </div>
               <select id="selectSpiderChartType" class="text-xs font-mono bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-2.5 py-1.5">
-                <option value="radar" selected>🕸️ Spider / Radar</option>
-                <option value="polarArea">🎯 Polar Area</option>
-                <option value="bar">📊 Bar เทียบแกน</option>
+                <option value="radar" selected>Spider / Radar</option>
+                <option value="polarArea">Polar Area</option>
+                <option value="bar">Bar เทียบแกน</option>
               </select>
             </div>
             <div class="relative h-80 w-full my-auto">
@@ -830,9 +824,9 @@
                   <option value="all">แสดงภาพรวมทุกหัวข้อหลัก</option>
                 </select>
                 <select id="selectTrendChartType" class="text-xs font-mono bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-2.5 py-1.5">
-                  <option value="line" selected>📈 กราฟเส้น</option>
-                  <option value="bar">📊 กราฟแท่ง</option>
-                  <option value="radar">🕸️ กราฟใยแมงมุม</option>
+                  <option value="line" selected>กราฟเส้น</option>
+                  <option value="bar">กราฟแท่ง</option>
+                  <option value="radar">กราฟใยแมงมุม</option>
                 </select>
               </div>
             </div>
@@ -856,10 +850,10 @@
                 <p class="text-xs text-zinc-500 dark:text-zinc-400">เทียบกับเป้าหมายในช่วงวันที่เลือก</p>
               </div>
               <select id="selectHabitChartType" class="text-xs font-mono bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-2 py-1">
-                <option value="bar" selected>📊 แท่งแนวตั้ง</option>
-                <option value="horizontalBar">📊 แท่งแนวนอน</option>
-                <option value="radar">🕸️ Spider</option>
-                <option value="polarArea">🎯 Polar</option>
+                <option value="bar" selected>แท่งแนวตั้ง</option>
+                <option value="horizontalBar">แท่งแนวนอน</option>
+                <option value="radar">Spider</option>
+                <option value="polarArea">Polar</option>
               </select>
             </div>
             <div class="relative h-64 w-full">
@@ -875,10 +869,10 @@
                 <p class="text-xs text-zinc-500 dark:text-zinc-400">การกระจายตัวของอารมณ์ที่บันทึกจริง</p>
               </div>
               <select id="selectMoodChartType" class="text-xs font-mono bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-2 py-1">
-                <option value="doughnut" selected>🍩 โดนัท</option>
-                <option value="polarArea">🎯 Polar Area</option>
-                <option value="bar">📊 กราฟแท่ง</option>
-                <option value="radar">🕸️ Spider</option>
+                <option value="doughnut" selected>โดนัท</option>
+                <option value="polarArea">Polar Area</option>
+                <option value="bar">กราฟแท่ง</option>
+                <option value="radar">Spider</option>
               </select>
             </div>
             <div class="relative h-64 w-full">
@@ -894,9 +888,9 @@
                 <p class="text-xs text-zinc-500 dark:text-zinc-400">งานที่เสร็จแล้ว vs งานทั้งหมด</p>
               </div>
               <select id="selectTodoChartType" class="text-xs font-mono bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-2 py-1">
-                <option value="bar" selected>📊 แท่งเปรียบเทียบ</option>
-                <option value="radar">🕸️ Spider</option>
-                <option value="doughnut">🍩 โดนัท</option>
+                <option value="bar" selected>แท่งเปรียบเทียบ</option>
+                <option value="radar">Spider</option>
+                <option value="doughnut">โดนัท</option>
               </select>
             </div>
             <div class="relative h-64 w-full">
@@ -1024,22 +1018,22 @@
           <div>
             <label class="block text-xs font-medium text-zinc-500 mb-1">ระดับความสำคัญ</label>
             <select id="selectModalTaskPriority" class="w-full text-xs font-mono bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-2">
-              <option value="1">🔴 P1 · สำคัญที่สุด</option>
-              <option value="2">🟠 P2 · สำคัญมาก</option>
-              <option value="3" selected>🔵 P3 · ปกติ</option>
-              <option value="4">⚪ P4 · ทั่วไป</option>
+              <option value="1">P1 · สำคัญที่สุด</option>
+              <option value="2">P2 · สำคัญมาก</option>
+              <option value="3" selected>P3 · ปกติ</option>
+              <option value="4">P4 · ทั่วไป</option>
             </select>
           </div>
           <div>
             <label class="block text-xs font-medium text-zinc-500 mb-1">หมวดหมู่</label>
             <select id="selectModalTaskCategory" class="w-full text-xs bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-2">
-              <option value="work">💼 งานเดิมๆ / งานหลัก</option>
-              <option value="exercise">🏋️ การออกกำลังกาย</option>
-              <option value="rest">☕ ช่วงพักผ่อน</option>
-              <option value="anniversary">🎂 วันเกิด / วันสำคัญประจำปี</option>
-              <option value="study">📚 อ่านหนังสือ / พัฒนา</option>
-              <option value="personal">🌱 เรื่องส่วนตัว</option>
-                      <option value="anniversary">🎂 วันเกิด/วันสำคัญ</option>
+              <option value="work">งานเดิมๆ / งานหลัก</option>
+              <option value="exercise">การออกกำลังกาย</option>
+              <option value="rest">ช่วงพักผ่อน</option>
+              <option value="anniversary">วันเกิด / วันสำคัญประจำปี</option>
+              <option value="study">อ่านหนังสือ / พัฒนา</option>
+              <option value="personal">เรื่องส่วนตัว</option>
+                      <option value="anniversary">วันเกิด/วันสำคัญ</option>
             </select>
           </div>
         </div>
@@ -1058,10 +1052,10 @@
             <label class="block text-xs font-medium text-zinc-500 mb-1">รูปแบบการจัดตาราง</label>
             <select id="selectModalTaskRecurrence" class="w-full text-xs bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-2">
               <option value="once">ทำเฉพาะวันที่เลือก</option>
-              <option value="daily">🔁 ทำซ้ำทุกวัน</option>
-              <option value="weekdays">🔁 จันทร์ - ศุกร์</option>
-              <option value="weekends">🔁 เสาร์ - อาทิตย์</option>
-              <option value="yearly">🎂 เกิดขึ้นทุกปี · วันเกิด/วันครบรอบ</option>
+              <option value="daily">ทำซ้ำทุกวัน</option>
+              <option value="weekdays">จันทร์ - ศุกร์</option>
+              <option value="weekends">เสาร์ - อาทิตย์</option>
+              <option value="yearly">เกิดขึ้นทุกปี · วันเกิด/วันครบรอบ</option>
             </select>
           </div>
           <div>
@@ -1136,10 +1130,10 @@
         <p class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">ตั้งค่าแอป & จัดการข้อมูล</p>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="btnInstallAppFromAuth" class="py-2 px-3 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-950/70 transition">
-            📲 ติดตั้งแอป (PWA)
+            ติดตั้งแอป (PWA)
           </button>
           <button type="button" id="btnTryDemoFromAuth" class="py-2 px-3 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition">
-            ✨ โหมดตัวอย่าง (Demo)
+            โหมดตัวอย่าง (Demo)
           </button>
         </div>
         <div class="p-3 rounded-2xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-900/60 flex items-center justify-between gap-3">
@@ -1148,7 +1142,7 @@
             <p class="text-[11px] text-rose-600/80 dark:text-rose-400/80">รีเซ็ตข้อมูลบันทึกทั้งหมดกลับเป็นศูนย์</p>
           </div>
           <button type="button" id="btnClearAllData" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 shrink-0 transition">
-            🗑️ ล้างข้อมูลเป็นศูนย์
+            ล้างข้อมูลเป็นศูนย์
           </button>
         </div>
       </div>
@@ -1189,7 +1183,7 @@
         </div>
         <div class="flex items-center gap-2">
           <button type="button" id="btnDeleteLightboxPhoto" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/40">
-            🗑️ ลบรูปนี้
+            ลบรูปนี้
           </button>
           <button type="button" id="btnClosePhotoLightbox" class="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white flex items-center justify-center">✕</button>
         </div>
@@ -1267,17 +1261,17 @@
 
       <div class="space-y-2.5 text-xs">
         <div class="p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/80 dark:border-zinc-700/80 space-y-1">
-          <p class="font-bold text-zinc-800 dark:text-zinc-100">💻 บนคอมพิวเตอร์ (Chrome / Edge / Brave)</p>
+          <p class="font-bold text-zinc-800 dark:text-zinc-100">บนคอมพิวเตอร์ (Chrome / Edge / Brave)</p>
           <p class="text-zinc-500 dark:text-zinc-400 leading-relaxed">คลิกปุ่มไอคอน <strong>ติดตั้ง VELA</strong> (รูปหน้าจอมีลูกศรลง) ที่ด้านขวาของแถบพิมพ์ URL ด้านบน หรือไปที่เมนู <strong>⋮ → บันทึกและแชร์ → ติดตั้งหน้าเว็บเป็นแอป</strong></p>
         </div>
 
         <div class="p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/80 dark:border-zinc-700/80 space-y-1">
-          <p class="font-bold text-zinc-800 dark:text-zinc-100">🍎 บน iPhone / iPad (Safari)</p>
+          <p class="font-bold text-zinc-800 dark:text-zinc-100">บน iPhone / iPad (Safari)</p>
           <p class="text-zinc-500 dark:text-zinc-400 leading-relaxed">แตะปุ่ม <strong>แชร์ (Share)</strong> ที่แถบด้านล่าง แล้วเลื่อนลงมาเลือก <strong>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</strong></p>
         </div>
 
         <div class="p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/80 dark:border-zinc-700/80 space-y-1">
-          <p class="font-bold text-zinc-800 dark:text-zinc-100">🤖 บนมือถือ Android (Chrome)</p>
+          <p class="font-bold text-zinc-800 dark:text-zinc-100">บนมือถือ Android (Chrome)</p>
           <p class="text-zinc-500 dark:text-zinc-400 leading-relaxed">แตะปุ่มเมนู <strong>⋮</strong> มุมขวาบน แล้วเลือก <strong>"ติดตั้งแอป" (Install app)</strong> หรือ <strong>"เพิ่มลงในหน้าจอหลัก"</strong></p>
         </div>
       </div>
@@ -1294,7 +1288,6 @@
   <div id="modalCommandPalette" class="fixed inset-0 z-50 hidden items-start justify-center bg-black/65 pt-16 sm:pt-24 p-4">
     <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl">
       <div class="p-3.5 border-b border-zinc-200/80 dark:border-zinc-800 flex items-center gap-2.5">
-        <span class="text-lg pl-1">🔍</span>
         <input type="text" id="inputCommandSearch" placeholder="ค้นหางาน, บันทึกประจำวัน, คำบรรยายรูป, หรือพิมพ์คำสั่งลัด..." class="flex-1 text-sm bg-transparent focus:outline-none" />
         <button type="button" id="btnCloseCommandPalette" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white">ESC</button>
       </div>
@@ -1335,8 +1328,8 @@
           <p id="onboardingSummaryText" class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">ระบบเตรียมแทร็กเกอร์และเป้าหมายรายสัปดาห์ให้คุณเรียบร้อยแล้ว</p>
         </div>
         <div class="p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/80 dark:border-zinc-700/80 text-xs text-left space-y-1.5 text-zinc-600 dark:text-zinc-300">
-          <p>• กดปุ่ม <strong>🛌 ตั้งเป็นวันพัก</strong> ได้ทุกเมื่อในวันที่เหนื่อย เพื่อรักษา Streak ไว้</p>
-          <p>• กด <strong>📊 สรุปสัปดาห์</strong> เพื่อดูภาพรวมและนิสัยที่ช่วยให้อารมณ์ดีที่สุด</p>
+          <p>• กดปุ่ม <strong>ตั้งเป็นวันพัก</strong> ได้ทุกเมื่อในวันที่เหนื่อย เพื่อรักษา Streak ไว้</p>
+          <p>• กด <strong>สรุปสัปดาห์</strong> เพื่อดูภาพรวมและนิสัยที่ช่วยให้อารมณ์ดีที่สุด</p>
           <p>• ใช้งานออฟไลน์ได้เต็มรูปแบบและซิงค์อัตโนมัติเมื่อต่ออินเทอร์เน็ต</p>
         </div>
       </div>
@@ -1369,7 +1362,7 @@
 
       <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
         <button type="button" id="btnCopyWeeklyReview" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition">
-          📋 คัดลอกสรุปแชร์ / เก็บไว้ดู
+          คัดลอกสรุปแชร์ / เก็บไว้ดู
         </button>
         <button type="button" id="btnCloseWeeklyReviewBottom" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200">ปิด</button>
       </div>
@@ -1382,19 +1375,15 @@
   <div id="mobileFabWrap" class="lg:hidden fixed bottom-20 right-4 z-40 flex flex-col items-end gap-2">
     <div id="mobileFabMenu" class="hidden flex-col items-end gap-2 mb-1">
       <button type="button" id="btnFabMood" class="px-3.5 py-2 rounded-2xl text-xs font-bold bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 shadow-lg flex items-center gap-2">
-        <span>✨</span>
         <span>เช็คอินอารมณ์ด่วน</span>
       </button>
       <button type="button" id="btnFabTask" class="px-3.5 py-2 rounded-2xl text-xs font-bold bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 shadow-lg flex items-center gap-2">
-        <span>✅</span>
         <span>เพิ่มงาน To-Do</span>
       </button>
       <button type="button" id="btnFabPhoto" class="px-3.5 py-2 rounded-2xl text-xs font-bold bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 shadow-lg flex items-center gap-2">
-        <span>📸</span>
         <span>เพิ่มรูปความทรงจำ</span>
       </button>
       <button type="button" id="btnFabRestDay" class="px-3.5 py-2 rounded-2xl text-xs font-bold bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 shadow-lg flex items-center gap-2">
-        <span>🛌</span>
         <span>สลับวันพัก (Rest Day)</span>
       </button>
     </div>
@@ -1405,7 +1394,6 @@
 
   <!-- OFFLINE STATUS INDICATOR (Hidden while online) -->
   <div id="offlineStatusBanner" role="status" class="hidden fixed bottom-20 lg:bottom-6 left-4 z-40 px-3.5 py-2 rounded-2xl bg-amber-400 text-zinc-900 text-xs font-bold shadow-lg flex items-center gap-2">
-    <span>📡</span>
     <span>โหมดออฟไลน์ · บันทึกลงเครื่องและซิงค์ให้อัตโนมัติเมื่อมีเน็ต</span>
   </div>
 

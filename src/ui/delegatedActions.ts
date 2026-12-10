@@ -69,7 +69,7 @@ export function bindDelegatedEvents() {
         ctx.saveState(false, { dirtyDate: ctx.state.selectedDate, syncRoot: false });
         renderTodayHubFast();
         if (ctx.state.logs[ctx.state.selectedDate][trId] >= tr.target) {
-          ctx.showToast(`🎉 ทำเป้าหมาย "${tr.name}" ครบ ${tr.target} ${tr.unit} แล้ว!`);
+          ctx.showToast(`ทำเป้าหมาย "${tr.name}" ครบ ${tr.target} ${tr.unit} แล้ว!`);
         }
       }
       return;

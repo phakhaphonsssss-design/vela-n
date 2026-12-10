@@ -64,7 +64,7 @@ export function renderCalendarView() {
           if ((ctx.state.logs[dStr][tr.id] || 0) >= tr.target * 0.8) hits++;
         });
         if (hits > 0) {
-          habitBadge = `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">⚡ ${hits}/${ctx.state.trackers.length}</span>`;
+          habitBadge = `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">${hits}/${ctx.state.trackers.length}</span>`;
         }
       }
 
@@ -75,7 +75,7 @@ export function renderCalendarView() {
         return `
           <div class="flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded ${pillBg} truncate ${t.completed ? 'opacity-50 line-through' : ''}">
             <span class="w-1.5 h-1.5 rounded-full ${pDot} shrink-0"></span>
-            <span class="font-mono text-[10px] opacity-75">${isYearly ? '🎂' : t.time}</span>
+            <span class="font-mono text-[10px] opacity-75">${isYearly ? 'ทุกปี' : t.time}</span>
             <span class="truncate">${t.title}</span>
           </div>
         `;
@@ -86,7 +86,7 @@ export function renderCalendarView() {
           <div class="flex items-center justify-between">
             <span class="text-xs font-mono ${isToday ? 'w-6 h-6 rounded-full bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 flex items-center justify-center font-bold' : 'text-zinc-600 dark:text-zinc-400'}">${cellDate.getDate()}</span>
             <div class="flex items-center gap-1">
-              ${showPhotos && ctx.state.photos && ctx.state.photos[dStr] && ctx.state.photos[dStr].length ? `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-600 dark:text-violet-300">📸 ${ctx.state.photos[dStr].length}</span>` : ''}
+              ${showPhotos && ctx.state.photos && ctx.state.photos[dStr] && ctx.state.photos[dStr].length ? `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-600 dark:text-violet-300">${ctx.state.photos[dStr].length} รูป</span>` : ''}
               ${habitBadge}
               ${showMood && topMood ? `<span class="text-sm" title="${topMood.th}">${topMood.emoji}</span>` : ''}
             </div>
@@ -201,7 +201,7 @@ export function renderCalendarView() {
                 <div class="w-20 font-mono text-xs font-bold text-zinc-500">${t.time}</div>
                 <div class="flex-1">
                   <p class="text-sm font-bold ${t.completed ? 'line-through text-zinc-400' : ''}">${t.title}</p>
-                  <p class="text-xs text-zinc-500">${cMeta.label} · ระยะเวลา ${t.duration} นาที ${t.isRoutine ? '· 🔁 กิจวัตรซ้ำ' : ''}</p>
+                  <p class="text-xs text-zinc-500">${cMeta.label} · ระยะเวลา ${t.duration} นาที ${t.isRoutine ? '· กิจวัตรซ้ำ' : ''}</p>
                 </div>
                 <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg border ${pMeta.badge}">${pMeta.label}</span>
               </div>
