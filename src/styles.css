@@ -49,8 +49,17 @@
 }
 
 @theme {
-  --font-sans: "Inter", "Noto Sans Thai", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  /* Plex Sans first so digits and Latin use it; Thai falls through to Plex Sans Thai Looped. */
+  --font-sans: "IBM Plex Sans", "IBM Plex Sans Thai Looped", ui-sans-serif, system-ui, sans-serif;
+  /* Bridge (P2): no monospace in the design system. Existing font-mono labels get the
+     same stack with tabular figures (see .font-mono below) until each page is restyled. */
+  --font-mono: "IBM Plex Sans", "IBM Plex Sans Thai Looped", ui-sans-serif, system-ui, sans-serif;
+
+  /* Only 400/500/600 are loaded; map heavier/lighter weights onto them instead of faux bold. */
+  --font-weight-light: 400;
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
+  --font-weight-black: 600;
 
   /*
    * Bridge (P2): the app's ~1,600 existing palette classes are retinted to the
@@ -126,8 +135,13 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.font-mono,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
 body {
-  font-family: "Inter", "Noto Sans Thai", sans-serif;
+  font-family: var(--font-sans);
   background-color: var(--vela-paper);
   color: var(--vela-ink);
   overflow-x: hidden;
