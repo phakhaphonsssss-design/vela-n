@@ -596,34 +596,9 @@ export function startApp() {
       }
 
       // -----------------------------------------------------------
-      // 10. RENDERING: DAILY HUB (EMOTION FIRST + HABITS + TODOS)
+      // 10-15. VIEW RENDERING lives in src/views/* (today, journal, habits, mood, todos, calendar, analytics)
       // -----------------------------------------------------------
-
-      // -----------------------------------------------------------
-      // 11. RENDERING: VIEW 2 - FULL FORTE HABIT HEATMAPS
-      // -----------------------------------------------------------
-
-      // -----------------------------------------------------------
-      // 12. RENDERING: VIEW 3 - HOW WE FEEL EMOTION ATLAS & HEATMAP
-      // -----------------------------------------------------------
-
-      // -----------------------------------------------------------
-      // 13. RENDERING: VIEW 4 - TODOIST TASKS, WEEKLY & ROUTINES
-      // -----------------------------------------------------------
-
-      // -----------------------------------------------------------
-      // 14. RENDERING: VIEW 5 - NOTION CALENDAR MINIMALIST
-      // -----------------------------------------------------------
-
-      // -----------------------------------------------------------
-      // 14B. RENDERING: DAILY REFLECTION & PRESET LIBRARY
-      // -----------------------------------------------------------
-      let activeLightboxPhotoId = null;
-
-
-      // -----------------------------------------------------------
-      // 15. RENDERING: VIEW 6 - ANALYTICS, SPIDER GRAPH & CHARTS
-      // -----------------------------------------------------------
+      let activeLightboxPhotoId = null; // photo lightbox, used by the lightbox listeners in setupEventListeners
 
       // -----------------------------------------------------------
       // 16. MASTER & SCOPED RENDER ORCHESTRATORS
