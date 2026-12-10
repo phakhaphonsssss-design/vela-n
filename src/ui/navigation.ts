@@ -1,0 +1,69 @@
+// View switching (nav buttons + title) and selecting a day to inspect.
+import type { AppCtx } from '../appContext';
+import { renderFullHabitHeatmaps } from '../views/habits';
+import { renderMoodAtlasView } from '../views/mood';
+import { renderTodosView } from '../views/todos';
+import { renderCalendarView } from '../views/calendar';
+import { renderAnalyticsCharts } from '../views/analytics';
+
+let ctx: AppCtx;
+
+export function initNavigation(appCtx: AppCtx) {
+  ctx = appCtx;
+}
+
+const VIEW_TITLES: Record<string, string> = {
+  today: 'ภาพรวมชีวิตประจำวัน',
+  habits: 'แทร็กเกอร์ & ตาราง Heatmap',
+  mood: 'บันทึกอารมณ์ & ตารางความรู้สึก',
+  todos: 'รายการสิ่งที่ต้องทำ & วันสำคัญ',
+  calendar: 'ปฏิทิน & ตารางเวลา',
+  analytics: 'สถิติ & กราฟสมดุลชีวิต'
+};
+
+export function switchView(viewName) {
+  ctx.state.activeView = viewName;
+  document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+  const target = document.getElementById(`view-${viewName}`);
+  if (target) target.classList.remove('hidden');
+
+  // Highlight active nav buttons
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    const isMatch = btn.getAttribute('data-nav') === viewName;
+    btn.className = isMatch
+      ? 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-sm transition-all'
+      : 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition-all';
+  });
+
+  document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+    const isMatch = btn.getAttribute('data-nav') === viewName;
+    btn.className = isMatch
+      ? 'nav-btn-mobile flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-950/50'
+      : 'nav-btn-mobile flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-medium text-zinc-500 dark:text-zinc-400';
+  });
+
+  document.getElementById('mainViewTitle').textContent = VIEW_TITLES[viewName] || 'VELA';
+
+  // Scoped tab rendering so hidden tabs don't slow down Today Hub clicks
+  if (viewName === 'habits') {
+    renderFullHabitHeatmaps();
+  } else if (viewName === 'mood') {
+    renderMoodAtlasView();
+  } else if (viewName === 'todos') {
+    renderTodosView();
+  } else if (viewName === 'calendar') {
+    renderCalendarView();
+  } else if (viewName === 'analytics') {
+    setTimeout(renderAnalyticsCharts, 40);
+  }
+}
+
+export function selectDateAndInspect(dateStr, switchToHub = false) {
+  ctx.state.selectedDate = dateStr;
+  ctx.state.calendarFocusDate = dateStr;
+  ctx.saveState(true);
+  if (switchToHub) {
+    switchView('today');
+  }
+  ctx.renderAll();
+}

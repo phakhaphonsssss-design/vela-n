@@ -14,6 +14,8 @@ import { buildDefaultState, loadLocalState, STORAGE_KEY } from "./state/localSta
 import { initToast, showToast, saveUndoSnapshot } from "./ui/toast";
 import { openSafetyConfirm, closeSafetyConfirm, bindConfirmModalEvents } from "./ui/confirmModal";
 import { initTaskActions, getCombinedTasksForDate, toggleTaskCompletion, deleteTaskItem } from "./ui/taskActions";
+import { initNavigation, switchView, selectDateAndInspect } from "./ui/navigation";
+import { initRender, renderAll, renderTodayHubFast } from "./render";
 import type { AppCtx } from "./appContext";
 import { initCalendarView, renderCalendarView, bindCalendarEvents } from "./views/calendar";
 import { initHabitsView, renderFullHabitHeatmaps, bindHabitsEvents } from "./views/habits";
@@ -71,6 +73,8 @@ export function startApp() {
       };
       initToast(ctx);
       initTaskActions(ctx);
+      initNavigation(ctx);
+      initRender(ctx);
       initCalendarView(ctx);
       initHabitsView(ctx);
       initMoodView(ctx);
@@ -278,96 +282,12 @@ export function startApp() {
       // Toast + undo live in src/ui/toast.ts, the safety confirm modal in src/ui/confirmModal.ts
       // Routine/to-do helpers live in src/utils/routines.ts and src/ui/taskActions.ts
 
-      // -----------------------------------------------------------
-      // 9. RENDERING: NAVIGATION & TOP HEADER
-      // -----------------------------------------------------------
-      const VIEW_TITLES = {
-        today: 'ภาพรวมชีวิตประจำวัน',
-        habits: 'แทร็กเกอร์ & ตาราง Heatmap',
-        mood: 'บันทึกอารมณ์ & ตารางความรู้สึก',
-        todos: 'รายการสิ่งที่ต้องทำ & วันสำคัญ',
-        calendar: 'ปฏิทิน & ตารางเวลา',
-        analytics: 'สถิติ & กราฟสมดุลชีวิต'
-      };
-
-      function switchView(viewName) {
-        state.activeView = viewName;
-        document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
-        const target = document.getElementById(`view-${viewName}`);
-        if (target) target.classList.remove('hidden');
-
-        // Highlight active nav buttons
-        document.querySelectorAll('.nav-btn').forEach(btn => {
-          const isMatch = btn.getAttribute('data-nav') === viewName;
-          btn.className = isMatch
-            ? 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-sm transition-all'
-            : 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition-all';
-        });
-
-        document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
-          const isMatch = btn.getAttribute('data-nav') === viewName;
-          btn.className = isMatch
-            ? 'nav-btn-mobile flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-950/50'
-            : 'nav-btn-mobile flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-medium text-zinc-500 dark:text-zinc-400';
-        });
-
-        document.getElementById('mainViewTitle').textContent = VIEW_TITLES[viewName] || 'VELA';
-
-        // Scoped tab rendering so hidden tabs don't slow down Today Hub clicks
-        if (viewName === 'habits') {
-          renderFullHabitHeatmaps();
-        } else if (viewName === 'mood') {
-          renderMoodAtlasView();
-        } else if (viewName === 'todos') {
-          renderTodosView();
-        } else if (viewName === 'calendar') {
-          renderCalendarView();
-        } else if (viewName === 'analytics') {
-          setTimeout(renderAnalyticsCharts, 40);
-        }
-      }
-
-      function selectDateAndInspect(dateStr, switchToHub = false) {
-        state.selectedDate = dateStr;
-        state.calendarFocusDate = dateStr;
-        saveState(true);
-        if (switchToHub) {
-          switchView('today');
-        }
-        renderAll();
-      }
-
+      // View switching lives in src/ui/navigation.ts, renderAll/renderTodayHubFast in src/render.ts
       // -----------------------------------------------------------
       // 10-15. VIEW RENDERING lives in src/views/* (today, journal, habits, mood, todos, calendar, analytics)
       // -----------------------------------------------------------
       let activeLightboxPhotoId = null; // photo lightbox, used by the lightbox listeners in setupEventListeners
 
-      // -----------------------------------------------------------
-      // 16. MASTER & SCOPED RENDER ORCHESTRATORS
-      // -----------------------------------------------------------
-      function renderTodayHubFast() {
-        renderHeaderAndSidebarBadges();
-        renderWelcomeAndDemoBanners();
-        applySectionCollapsePrefs();
-        renderDailyTrackersHub();
-      }
-
-      function renderAll() {
-        renderHeaderAndSidebarBadges();
-        renderWelcomeAndDemoBanners();
-        applySectionCollapsePrefs();
-        renderDailyEmotionHero();
-        renderDailyTrackersHub();
-        renderHubTodos();
-        renderDailyPhotoMemories();
-        renderDailyReflectionCard();
-        renderPresetLibraryModal();
-        if (state.activeView === 'habits') renderFullHabitHeatmaps();
-        if (state.activeView === 'mood') renderMoodAtlasView();
-        if (state.activeView === 'todos') renderTodosView();
-        if (state.activeView === 'calendar') renderCalendarView();
-        if (state.activeView === 'analytics') renderAnalyticsCharts();
-      }
 
       // -----------------------------------------------------------
       // 17. EVENT LISTENERS & INTERACTIONS
