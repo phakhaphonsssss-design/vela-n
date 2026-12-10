@@ -17,6 +17,7 @@ import { initTaskActions, getCombinedTasksForDate, toggleTaskCompletion, deleteT
 import { initNavigation, switchView, selectDateAndInspect } from "./ui/navigation";
 import { initRender, renderAll, renderTodayHubFast } from "./render";
 import { initOnboarding, bindOnboardingEvents, closeOnboardingModal, handleOnboardToggleClick, handleOnboardChange } from "./ui/onboarding";
+import { initLightbox, bindLightboxEvents, handleOpenLightboxClick } from "./ui/lightbox";
 import type { AppCtx } from "./appContext";
 import { initCalendarView, renderCalendarView, bindCalendarEvents } from "./views/calendar";
 import { initHabitsView, renderFullHabitHeatmaps, bindHabitsEvents } from "./views/habits";
@@ -77,6 +78,7 @@ export function startApp() {
       initNavigation(ctx);
       initRender(ctx);
       initOnboarding(ctx);
+      initLightbox(ctx);
       initCalendarView(ctx);
       initHabitsView(ctx);
       initMoodView(ctx);
@@ -288,7 +290,6 @@ export function startApp() {
       // -----------------------------------------------------------
       // 10-15. VIEW RENDERING lives in src/views/* (today, journal, habits, mood, todos, calendar, analytics)
       // -----------------------------------------------------------
-      let activeLightboxPhotoId = null; // photo lightbox, used by the lightbox listeners in setupEventListeners
 
 
       // -----------------------------------------------------------
@@ -496,26 +497,7 @@ export function startApp() {
         bindPhotoEvents();
 
         // Lightbox Modal Controls
-        const lightboxModal = document.getElementById('modalPhotoLightbox');
-        function closePhotoLightbox() {
-          lightboxModal.classList.add('hidden');
-          lightboxModal.classList.remove('flex');
-          activeLightboxPhotoId = null;
-        }
-        document.getElementById('btnClosePhotoLightbox').addEventListener('click', closePhotoLightbox);
-
-        document.getElementById('btnSaveLightboxCaption').addEventListener('click', () => {
-          const dStr = state.selectedDate;
-          const list = (state.photos && state.photos[dStr]) || [];
-          const found = list.find(p => p.id === activeLightboxPhotoId);
-          if (found) {
-            found.caption = document.getElementById('inputLightboxCaption').value.trim();
-            saveState(false, { changedPhotos: [{ dateKey: dStr, photo: found }], photosChanged: true, syncRoot: false });
-            renderDailyPhotoMemories();
-            closePhotoLightbox();
-            showToast('บันทึกคำบรรยายภาพเรียบร้อยแล้ว');
-          }
-        });
+        bindLightboxEvents();
 
         // Safety Confirmation Modal Buttons
         bindConfirmModalEvents();
@@ -526,27 +508,6 @@ export function startApp() {
             closeSafetyConfirm();
             closeWeeklyReviewModal();
             closeOnboardingModal();
-          }
-        });
-
-        document.getElementById('btnDeleteLightboxPhoto').addEventListener('click', () => {
-          const dStr = state.selectedDate;
-          if (state.photos && state.photos[dStr] && activeLightboxPhotoId) {
-            const targetId = activeLightboxPhotoId;
-            openSafetyConfirm({
-              title: 'ยืนยันการลบรูปภาพนี้?',
-              message: `รูปภาพนี้จะถูกลบออกจากอัลบั้มของวันที่ ${dStr}`,
-              confirmText: 'ลบรูปภาพ',
-              requireCheckbox: false,
-              onConfirm: () => {
-                saveUndoSnapshot();
-                state.photos[dStr] = state.photos[dStr].filter(p => p.id !== targetId);
-                saveState(false, { deletedPhotoId: targetId, photosChanged: true, syncRoot: false });
-                renderDailyPhotoMemories();
-                closePhotoLightbox();
-                showToast('ลบรูปภาพเรียบร้อยแล้ว', 'info', true);
-              }
-            });
           }
         });
 
@@ -774,24 +735,7 @@ export function startApp() {
             return;
           }
 
-          const openLbBtn = e.target.closest('[data-open-lightbox]');
-          if (openLbBtn) {
-            const pId = openLbBtn.getAttribute('data-open-lightbox');
-            const dStr = state.selectedDate;
-            const list = (state.photos && state.photos[dStr]) || [];
-            const found = list.find(p => p.id === pId);
-            if (found) {
-              activeLightboxPhotoId = found.id;
-              document.getElementById('lightboxDateBadge').textContent = `${dStr} · เวลา ${found.time || ''}`;
-              document.getElementById('lightboxTitle').textContent = found.caption || 'ภาพความทรงจำประจำวัน';
-              document.getElementById('lightboxImageEl').src = found.dataUrl;
-              document.getElementById('inputLightboxCaption').value = found.caption || '';
-              const lb = document.getElementById('modalPhotoLightbox');
-              lb.classList.remove('hidden');
-              lb.classList.add('flex');
-            }
-            return;
-          }
+          if (handleOpenLightboxClick(e.target)) return;
 
           const presetBtn = e.target.closest('[data-add-preset]');
           if (presetBtn) {
