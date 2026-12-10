@@ -1,0 +1,65 @@
+import { test, expect, type Page } from '@playwright/test';
+
+async function expectCleanDemoState(page: Page, errors: string[]) {
+  const stored = await page.evaluate(() => localStorage.getItem('vela_life_os_v1'));
+  expect(stored).toBeNull();
+  expect(errors).toEqual([]);
+}
+
+function isoDaysBetween(start: string, end: string) {
+  return Math.round((Date.parse(end) - Date.parse(start)) / 86_400_000) + 1;
+}
+
+test.describe('Demo mode analytics date range', () => {
+  let errors: string[] = [];
+
+  test.beforeEach(async ({ page }) => {
+    errors = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(msg.text());
+    });
+
+    await page.goto('/?demo=1');
+    await expect(page.locator('#demoModeBanner')).toBeVisible();
+
+    const nav = page.locator('[data-nav="analytics"]').filter({ visible: true });
+    await expect(nav).toHaveCount(1);
+    await nav.click();
+    await expect(page.locator('#view-analytics')).toBeVisible();
+    await expect(page.locator('#chartSpiderCanvas')).toBeVisible();
+  });
+
+  test('เลือกช่วง 7 วัน / 30 วัน แล้วช่วงวันที่และหัวกราฟเปลี่ยน', async ({ page }) => {
+    const start = page.locator('#inputAnalyticsStartDate');
+    const end = page.locator('#inputAnalyticsEndDate');
+    const subtitle = page.locator('#trendRangeSubtitle');
+
+    for (const days of [7, 30]) {
+      await page.locator(`.analytics-preset-btn[data-analytics-preset="${days}"]`).click();
+      await expect(subtitle).toContainText(`(รวม ${days}`);
+      const s = await start.inputValue();
+      const e = await end.inputValue();
+      expect(isoDaysBetween(s, e)).toBe(days);
+      await expect(page.locator(`.analytics-preset-btn[data-analytics-preset="${days}"]`)).toHaveClass(/font-bold/);
+    }
+
+    await expectCleanDemoState(page, errors);
+  });
+
+  test('กำหนดช่วงเอง (สลับวันเริ่ม/จบให้อัตโนมัติ)', async ({ page }) => {
+    const end = await page.locator('#inputAnalyticsEndDate').inputValue();
+    const endMs = Date.parse(end);
+    const tenBefore = new Date(endMs - 9 * 86_400_000).toISOString().slice(0, 10);
+
+    // Enter the range backwards: the app swaps start/end.
+    await page.locator('#inputAnalyticsStartDate').fill(end);
+    await page.locator('#inputAnalyticsEndDate').fill(tenBefore);
+    await page.locator('#btnApplyCustomRange').click();
+
+    await expect(page.locator('#trendRangeSubtitle')).toContainText(`ช่วงวันที่ ${tenBefore} ถึง ${end} (รวม 10`);
+    await expect(page.locator('#inputAnalyticsStartDate')).toHaveValue(tenBefore);
+
+    await expectCleanDemoState(page, errors);
+  });
+});
