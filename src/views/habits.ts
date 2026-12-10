@@ -56,7 +56,7 @@ export function renderFullHabitHeatmaps() {
     }).join('');
 
     return `
-      <div class="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-4 shadow-sm">
+      <div class="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <span class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl" style="background-color:${getHeatmapCellHex(tr.color, 2)}">${tr.icon}</span>
@@ -75,9 +75,9 @@ export function renderFullHabitHeatmaps() {
           <div class="flex flex-wrap items-center gap-2">
             <div class="flex items-center gap-1.5 bg-zinc-100 dark:bg-zinc-800 p-1.5 rounded-xl">
               <span class="text-[11px] font-mono text-zinc-500 pl-1.5">${ctx.state.selectedDate}:</span>
-              <button type="button" data-trk-dec="${tr.id}" class="w-7 h-7 rounded-lg bg-white dark:bg-zinc-700 font-mono text-xs font-bold shadow-sm">−</button>
+              <button type="button" data-trk-dec="${tr.id}" class="w-7 h-7 rounded-lg bg-white dark:bg-zinc-700 font-mono text-xs font-bold">−</button>
               <span class="font-mono text-xs font-bold px-1.5">${curDayVal} ${tr.unit}</span>
-              <button type="button" data-trk-inc="${tr.id}" class="w-7 h-7 rounded-lg bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 font-mono text-xs font-bold shadow-sm">＋</button>
+              <button type="button" data-trk-inc="${tr.id}" class="w-7 h-7 rounded-lg bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 font-mono text-xs font-bold">＋</button>
               <button type="button" data-trk-hit="${tr.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${curDayVal >= tr.target ? 'bg-emerald-600 text-white' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'}">ครบเป้า</button>
             </div>
             <button type="button" data-edit-tracker="${tr.id}" class="px-2.5 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800">ตั้งค่าเป้า/สี</button>

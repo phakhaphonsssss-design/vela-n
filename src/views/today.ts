@@ -121,14 +121,14 @@ export function renderDailyEmotionHero() {
   const primary = dayMoods[dayMoods.length - 1];
   const emo = EMOTION_BY_ID[primary.emotionId] || EMOTION_BY_ID.inspired;
 
-  const orbGradientMap = {
-    amber: 'from-amber-400 to-orange-500 text-white',
-    emerald: 'from-emerald-400 to-teal-600 text-white',
-    rose: 'from-rose-500 to-red-600 text-white',
-    indigo: 'from-indigo-500 to-slate-700 text-white'
+  const orbColorMap = {
+    amber: 'bg-amber-400 text-zinc-900',
+    emerald: 'bg-emerald-600 text-white',
+    rose: 'bg-rose-600 text-white',
+    indigo: 'bg-indigo-600 text-white'
   };
   orb.textContent = emo.emoji;
-  orb.className = `w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl shadow-md shrink-0 bg-gradient-to-br ${orbGradientMap[emo.color] || orbGradientMap.amber}`;
+  orb.className = `w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl shrink-0 ${orbColorMap[emo.color] || orbColorMap.amber}`;
 
   quadBadge.textContent = emo.quadrantTitle;
   quadBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200';
@@ -180,7 +180,7 @@ export function renderDailyTrackersHub() {
     }
 
     return `
-      <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 flex flex-col justify-between gap-3 shadow-sm">
+      <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 flex flex-col justify-between gap-3">
         <div class="flex items-start justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0" style="background-color:${cellHex}22">${tr.icon}</span>
@@ -202,14 +202,14 @@ export function renderDailyTrackersHub() {
 
         <!-- Ergonomic Value Controls + 1-Tap Target Hit -->
         <div class="flex items-center justify-between gap-1.5 bg-zinc-50 dark:bg-zinc-800/60 p-2 rounded-2xl border border-zinc-200/60 dark:border-zinc-700/60">
-          <button type="button" data-trk-dec="${tr.id}" aria-label="ลดค่า ${tr.name}" class="w-9 h-9 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 font-mono font-bold text-base hover:bg-zinc-100 dark:hover:bg-zinc-700 shadow-sm shrink-0" title="ลดค่า">−</button>
+          <button type="button" data-trk-dec="${tr.id}" aria-label="ลดค่า ${tr.name}" class="w-9 h-9 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 font-mono font-bold text-base hover:bg-zinc-100 dark:hover:bg-zinc-700 shrink-0" title="ลดค่า">−</button>
           <div class="flex items-baseline justify-center min-w-0">
             <input type="number" data-trk-input="${tr.id}" aria-label="ค่า ${tr.name}" value="${val}" min="0" step="${tr.step || 1}" class="w-16 text-center font-mono font-bold text-base bg-transparent focus:outline-none" />
             <span class="text-xs text-zinc-500 truncate">${tr.unit}</span>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <button type="button" data-trk-inc="${tr.id}" aria-label="เพิ่มค่า ${tr.name}" class="w-9 h-9 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-mono font-bold text-base hover:opacity-90 shadow-sm" title="เพิ่มค่า (+${tr.step || 1})">＋</button>
-            <button type="button" data-trk-hit="${tr.id}" aria-label="ทำครบเป้า ${tr.name}" class="h-9 px-2.5 rounded-xl text-[11px] font-bold transition ${val >= tr.target ? 'bg-emerald-600 text-white shadow-sm' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25'}" title="เติมเต็มเป้าหมายทันที (${tr.target} ${tr.unit})">
+            <button type="button" data-trk-inc="${tr.id}" aria-label="เพิ่มค่า ${tr.name}" class="w-9 h-9 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-mono font-bold text-base hover:opacity-90" title="เพิ่มค่า (+${tr.step || 1})">＋</button>
+            <button type="button" data-trk-hit="${tr.id}" aria-label="ทำครบเป้า ${tr.name}" class="h-9 px-2.5 rounded-xl text-[11px] font-bold transition ${val >= tr.target ? 'bg-emerald-600 text-white' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25'}" title="เติมเต็มเป้าหมายทันที (${tr.target} ${tr.unit})">
               ${val >= tr.target ? '✓ ครบ' : 'ครบเป้า'}
             </button>
           </div>
@@ -246,10 +246,10 @@ export function renderRestDayToggleUI() {
   if (!btn || !label) return;
   if (isRest) {
     label.textContent = 'วันพัก (เปิดอยู่)';
-    btn.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white border border-sky-500 shadow-sm transition flex items-center gap-1.5 whitespace-nowrap';
+    btn.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-sky-500 text-white border border-sky-500 transition flex items-center gap-1.5 whitespace-nowrap';
   } else {
     label.textContent = 'ตั้งเป็นวันพัก';
-    btn.className = 'px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:bg-sky-50 dark:hover:bg-sky-950/40 shadow-sm transition flex items-center gap-1.5 whitespace-nowrap';
+    btn.className = 'px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:bg-sky-50 dark:hover:bg-sky-950/40 transition flex items-center gap-1.5 whitespace-nowrap';
   }
 }
 
@@ -281,7 +281,7 @@ export function renderHubWeeklyReviewCard() {
         <h4 class="text-sm sm:text-base font-bold">คะแนนสมดุลเฉลี่ย ${review.avgScore}% · บันทึกแล้ว ${review.activeDays}/7 วัน</h4>
         <p class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">💡 ${review.moodCorrelationInsight}</p>
       </div>
-      <button type="button" data-open-weekly-review="1" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition shrink-0 self-start sm:self-center">
+      <button type="button" data-open-weekly-review="1" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition shrink-0 self-start sm:self-center">
         ดูสรุปเต็ม & แชร์ →
       </button>
     </div>
@@ -405,7 +405,7 @@ export function renderHubTodos() {
       <div class="group p-3 rounded-xl border border-zinc-200/80 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-800/30 flex items-start justify-between gap-2.5 transition">
         <div class="flex items-start gap-3 min-w-0">
           <button type="button" data-toggle-task="${item.id}" data-is-routine="${item.isRoutine}" data-task-date="${dStr}"
-            class="mt-0.5 w-6 h-6 rounded-lg border-2 ${pMeta.ring} flex items-center justify-center shrink-0 transition ${item.completed ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm' : 'hover:bg-zinc-200/50 dark:hover:bg-zinc-700/50'}">
+            class="mt-0.5 w-6 h-6 rounded-lg border-2 ${pMeta.ring} flex items-center justify-center shrink-0 transition ${item.completed ? 'bg-emerald-600 border-emerald-600 text-white' : 'hover:bg-zinc-200/50 dark:hover:bg-zinc-700/50'}">
             ${item.completed ? '✓' : ''}
           </button>
           <div class="min-w-0">

@@ -182,11 +182,6 @@ body {
   transform: translateY(-2px);
 }
 
-.glass-bar {
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-
 @keyframes pulseSubtle {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.65; }
@@ -207,14 +202,6 @@ button:active:not(:disabled) {
 button:focus-visible, input:focus-visible, select:focus-visible {
   outline: 2px solid var(--vela-focus);
   outline-offset: 2px;
-}
-
-.btn-primary-elevated {
-  box-shadow: 0 4px 12px -2px rgba(24, 24, 27, 0.22);
-}
-
-.dark .btn-primary-elevated {
-  box-shadow: 0 4px 14px -2px rgba(255, 255, 255, 0.16);
 }
 
 @supports (padding-bottom: env(safe-area-inset-bottom)) {

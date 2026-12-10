@@ -106,7 +106,7 @@ export function renderDailyPhotoMemories() {
   }
 
   grid.innerHTML = dayPhotos.map(p => `
-    <div class="group relative rounded-2xl overflow-hidden border border-zinc-200/80 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-800 aspect-square shadow-sm cursor-pointer" data-open-lightbox="${p.id}">
+    <div class="group relative rounded-2xl overflow-hidden border border-zinc-200/80 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-800 aspect-square cursor-pointer" data-open-lightbox="${p.id}">
       <img src="${p.dataUrl}" alt="${p.caption || 'Memory'}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
       <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-2.5 text-white">
         <p class="text-xs font-semibold truncate">${p.caption || 'ภาพความทรงจำ'}</p>
@@ -136,7 +136,7 @@ export function renderDailyReflectionCard() {
     const factor = btn.getAttribute('data-biofactor');
     const isActive = Array.isArray(ref.factors) && ref.factors.includes(factor);
     btn.className = isActive
-      ? 'biofactor-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white border border-indigo-600 shadow-sm'
+      ? 'biofactor-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white border border-indigo-600'
       : 'biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800';
   });
 }

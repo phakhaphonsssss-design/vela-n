@@ -23,7 +23,7 @@ export function renderCalendarView() {
   document.querySelectorAll('.calmode-btn').forEach(btn => {
     const isMatch = btn.getAttribute('data-calmode') === mode;
     btn.className = isMatch
-      ? 'calmode-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-zinc-900 shadow-sm text-zinc-900 dark:text-white'
+      ? 'calmode-btn px-3 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white'
       : 'calmode-btn px-3 py-1 rounded-lg text-xs font-semibold text-zinc-600 dark:text-zinc-400';
   });
 

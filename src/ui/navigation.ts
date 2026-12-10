@@ -32,7 +32,7 @@ export function switchView(viewName) {
   document.querySelectorAll('.nav-btn').forEach(btn => {
     const isMatch = btn.getAttribute('data-nav') === viewName;
     btn.className = isMatch
-      ? 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 shadow-sm transition-all'
+      ? 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 transition-all'
       : 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition-all';
   });
 

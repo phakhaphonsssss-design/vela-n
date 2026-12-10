@@ -18,7 +18,7 @@ export function renderTodosView() {
   document.querySelectorAll('.todotab-btn').forEach(btn => {
     const isMatch = btn.getAttribute('data-todotab') === subTab;
     btn.className = isMatch
-      ? 'todotab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-zinc-900 shadow-sm text-zinc-900 dark:text-white'
+      ? 'todotab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white'
       : 'todotab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-600 dark:text-zinc-400';
   });
 

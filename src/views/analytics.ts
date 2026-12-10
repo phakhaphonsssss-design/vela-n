@@ -49,7 +49,7 @@ export function renderAnalyticsCharts() {
   document.querySelectorAll('.analytics-preset-btn').forEach(btn => {
     const isMatch = btn.getAttribute('data-analytics-preset') === String(ctx.state.analyticsPreset || '');
     btn.className = isMatch
-      ? 'analytics-preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white shadow-sm'
+      ? 'analytics-preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white'
       : 'analytics-preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-500 dark:text-zinc-400';
   });
 
@@ -173,22 +173,22 @@ export function renderAnalyticsCharts() {
     }
 
     kpiContainer.innerHTML = `
-      <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-sm">
+      <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
         <span class="text-[11px] font-mono uppercase text-zinc-400">ค่าเฉลี่ยการนอน</span>
         <p class="text-2xl font-bold font-mono mt-1">${avgSleep} ชม./วัน</p>
         <p class="text-xs text-indigo-600 dark:text-indigo-400 mt-1">บันทึกการนอนแล้ว ${sleepLoggedDays}/${numDays} วัน</p>
       </div>
-      <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-sm">
+      <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
         <span class="text-[11px] font-mono uppercase text-zinc-400">คะแนนสมดุลชีวิตเฉลี่ย (${numDays} วัน)</span>
         <p class="text-2xl font-bold font-mono mt-1">${avgConsistency}%</p>
         <p class="text-xs text-emerald-600 dark:text-emerald-400 mt-1">คำนวณจาก ${ctx.state.trackers.length} มิติบน Spider Graph</p>
       </div>
-      <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-sm">
+      <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
         <span class="text-[11px] font-mono uppercase text-zinc-400">เช็คอินอารมณ์ในช่วงเวลา</span>
         <p class="text-2xl font-bold font-mono mt-1">${moodLoggedDays}/${numDays} วัน</p>
         <p class="text-xs text-amber-600 dark:text-amber-400 mt-1">ระบบ 4 โซน How We Feel</p>
       </div>
-      <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-sm">
+      <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
         <span class="text-[11px] font-mono uppercase text-zinc-400">To-Do ของวันที่เลือก (${ctx.state.selectedDate})</span>
         <p class="text-2xl font-bold font-mono mt-1">${todayDone}/${todayTasks.length} เสร็จ</p>
         <p class="text-xs text-rose-600 dark:text-rose-400 mt-1">รวมงานรายวันและกิจวัตรซ้ำ</p>
