@@ -111,8 +111,8 @@ export const EMOTION_QUADRANTS = {
 };
 
 // Lookup map for all emotions + positive set for Weekly Review correlations
-export const EMOTION_BY_ID = {};
-export const POSITIVE_EMO_IDS = new Set();
+export const EMOTION_BY_ID: Record<string, any> = {};
+export const POSITIVE_EMO_IDS = new Set<string>();
 Object.values(EMOTION_QUADRANTS).forEach(q => {
   q.emotions.forEach(e => {
     EMOTION_BY_ID[e.id] = { ...e, quadrant: q.id, quadrantTitle: q.title, color: q.color, hex: q.hex };
