@@ -7,11 +7,13 @@ import { buildDemoDataset } from "./utils/demoData";
 import { addDaysISO, TODAY_ISO } from "./utils/dates";
 import { buildDefaultState, loadLocalState, STORAGE_KEY } from "./state/localState";
 import { initToast, showToast, saveUndoSnapshot } from "./ui/toast";
-import { openSafetyConfirm, closeSafetyConfirm, bindConfirmModalEvents } from "./ui/confirmModal";
+import { openSafetyConfirm, bindConfirmModalEvents } from "./ui/confirmModal";
 import { initTaskActions, getCombinedTasksForDate } from "./ui/taskActions";
-import { initNavigation, switchView, selectDateAndInspect } from "./ui/navigation";
+import { initNavigation, switchView, selectDateAndInspect, bindNavEvents, bindDateAndShortcutEvents } from "./ui/navigation";
+import { bindPresetLibraryEvents } from "./ui/presetLibrary";
+import { bindEscapeToClose, bindBackdropClose } from "./ui/modals";
 import { initRender, renderAll, renderTodayHubFast } from "./render";
-import { initOnboarding, bindOnboardingEvents, closeOnboardingModal } from "./ui/onboarding";
+import { initOnboarding, bindOnboardingEvents } from "./ui/onboarding";
 import { initLightbox, bindLightboxEvents } from "./ui/lightbox";
 import { initQuickActions, bindRestDayEvents, bindFabEvents } from "./ui/quickActions";
 import { initDelegatedActions, bindDelegatedEvents } from "./ui/delegatedActions";
@@ -23,14 +25,14 @@ import { initMoodView, bindMoodEvents } from "./views/mood";
 import { initTodosView, bindTodosEvents } from "./views/todos";
 import { initAnalyticsView, bindAnalyticsEvents } from "./views/analytics";
 import { initTodayView, bindTodayHubEvents, bindQuickDayEvents } from "./views/today";
-import { initJournalView, bindReflectionEvents, bindPhotoEvents, renderDailyPhotoMemories, renderPresetLibraryModal } from "./views/journal";
+import { initJournalView, bindReflectionEvents, bindPhotoEvents, renderDailyPhotoMemories } from "./views/journal";
 import { initTheme, bindThemeEvents } from "./ui/theme";
 import { initWellbeingTools, bindFocusTimerEvents, bindBreathingEvents } from "./ui/wellbeing";
 import { initDataExport, bindDataExportEvents } from "./ui/dataExport";
 import { initCommandPalette, bindCommandPaletteEvents, bindCommandPaletteKeyEvents } from "./ui/commandPalette";
 import { initTrackerModal, bindTrackerModalEvents } from "./ui/trackerModal";
 import { initTaskModal, bindTaskModalEvents } from "./ui/taskModal";
-import { initWeeklyReview, bindWeeklyReviewEvents, closeWeeklyReviewModal } from "./ui/weeklyReview";
+import { initWeeklyReview, bindWeeklyReviewEvents } from "./ui/weeklyReview";
 
 export function startApp() {
       // -----------------------------------------------------------
@@ -290,42 +292,13 @@ export function startApp() {
       // -----------------------------------------------------------
       function setupEventListeners() {
         // Navigation clicks
-        document.querySelectorAll('[data-nav]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            switchView(btn.getAttribute('data-nav'));
-          });
-        });
+        bindNavEvents();
 
         // Theme toggles with persistence
         bindThemeEvents();
 
-        // Date selectors
-        document.getElementById('inputGlobalDate').addEventListener('change', e => {
-          if (e.target.value) selectDateAndInspect(e.target.value, false);
-        });
-        document.getElementById('inputMobileDate').addEventListener('change', e => {
-          if (e.target.value) selectDateAndInspect(e.target.value, false);
-        });
-        document.getElementById('btnPrevDaySidebar').addEventListener('click', () => {
-          selectDateAndInspect(addDaysISO(state.selectedDate, -1), false);
-        });
-        document.getElementById('btnNextDaySidebar').addEventListener('click', () => {
-          selectDateAndInspect(addDaysISO(state.selectedDate, 1), false);
-        });
-        document.getElementById('btnJumpTodaySidebar').addEventListener('click', () => {
-          selectDateAndInspect(TODAY_ISO, false);
-          showToast('กลับมาที่ข้อมูลของวันนี้แล้ว');
-        });
-
-        // Quick Action Header Buttons (optional chaining keeps removed clutter buttons safe)
-        document.getElementById('btnQuickCheckinMood')?.addEventListener('click', () => switchView('mood'));
-        document.getElementById('btnSidebarLogMood')?.addEventListener('click', () => switchView('mood'));
-        document.getElementById('btnHeroChangeMood')?.addEventListener('click', () => switchView('mood'));
-        document.getElementById('btnHeroViewMoodHeatmap')?.addEventListener('click', () => {
-          switchView('mood');
-          document.getElementById('moodYearHeatmapContainer')?.scrollIntoView({ behavior: 'smooth' });
-        });
-        document.getElementById('btnGoFullHeatmaps')?.addEventListener('click', () => switchView('habits'));
+        // Date selectors + quick action header buttons
+        bindDateAndShortcutEvents();
 
         // Rest Day Toggle (Protects Streaks!)
         bindRestDayEvents();
@@ -424,19 +397,7 @@ export function startApp() {
         bindReflectionEvents();
 
         // Preset Tracker Library Modal
-        const modalPreset = document.getElementById('modalPresetLibrary');
-        function openPresetModal() {
-          renderPresetLibraryModal();
-          modalPreset.classList.remove('hidden');
-          modalPreset.classList.add('flex');
-        }
-        function closePresetModal() {
-          modalPreset.classList.add('hidden');
-          modalPreset.classList.remove('flex');
-        }
-        document.getElementById('btnOpenPresetLibrary')?.addEventListener('click', openPresetModal);
-        document.getElementById('btnClosePresetLibrary')?.addEventListener('click', closePresetModal);
-        document.getElementById('btnClosePresetLibraryBottom')?.addEventListener('click', closePresetModal);
+        bindPresetLibraryEvents();
 
         // Photo Memories Upload, Paste, Drag-and-Drop
         bindPhotoEvents();
@@ -448,13 +409,7 @@ export function startApp() {
         bindConfirmModalEvents();
 
         // Close any open modal when pressing Escape
-        window.addEventListener('keydown', e => {
-          if (e.key === 'Escape') {
-            closeSafetyConfirm();
-            closeWeeklyReviewModal();
-            closeOnboardingModal();
-          }
-        });
+        bindEscapeToClose();
 
         // Clear All Data to Zero Button (Safely inside Account/Settings Danger Zone + 2-step checkbox confirmation + Undo)
         document.getElementById('btnClearAllData')?.addEventListener('click', () => {
@@ -583,17 +538,7 @@ export function startApp() {
         bindCommandPaletteEvents();
 
         // Backdrop click-to-close on all modals
-        ['modalTrackerBuilder', 'modalTaskBuilder', 'modalAuth', 'modalPresetLibrary', 'modalPhotoLightbox', 'modalConfirmAction', 'modalInstallApp', 'modalCommandPalette'].forEach(mId => {
-          const mEl = document.getElementById(mId);
-          if (mEl) {
-            mEl.addEventListener('click', ev => {
-              if (ev.target === mEl) {
-                mEl.classList.add('hidden');
-                mEl.classList.remove('flex');
-              }
-            });
-          }
-        });
+        bindBackdropClose();
         bindCommandPaletteKeyEvents();
 
         // Interactive Box Breathing Exercise

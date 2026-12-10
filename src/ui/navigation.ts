@@ -5,6 +5,7 @@ import { renderMoodAtlasView } from '../views/mood';
 import { renderTodosView } from '../views/todos';
 import { renderCalendarView } from '../views/calendar';
 import { renderAnalyticsCharts } from '../views/analytics';
+import { addDaysISO, TODAY_ISO } from '../utils/dates';
 
 let ctx: AppCtx;
 
@@ -66,4 +67,43 @@ export function selectDateAndInspect(dateStr, switchToHub = false) {
     switchView('today');
   }
   ctx.renderAll();
+}
+
+export function bindNavEvents() {
+  // Navigation clicks
+  document.querySelectorAll('[data-nav]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      switchView(btn.getAttribute('data-nav'));
+    });
+  });
+}
+
+export function bindDateAndShortcutEvents() {
+  // Date selectors
+  document.getElementById('inputGlobalDate').addEventListener('change', (e: Event & { target: HTMLInputElement }) => {
+    if (e.target.value) selectDateAndInspect(e.target.value, false);
+  });
+  document.getElementById('inputMobileDate').addEventListener('change', (e: Event & { target: HTMLInputElement }) => {
+    if (e.target.value) selectDateAndInspect(e.target.value, false);
+  });
+  document.getElementById('btnPrevDaySidebar').addEventListener('click', () => {
+    selectDateAndInspect(addDaysISO(ctx.state.selectedDate, -1), false);
+  });
+  document.getElementById('btnNextDaySidebar').addEventListener('click', () => {
+    selectDateAndInspect(addDaysISO(ctx.state.selectedDate, 1), false);
+  });
+  document.getElementById('btnJumpTodaySidebar').addEventListener('click', () => {
+    selectDateAndInspect(TODAY_ISO, false);
+    ctx.showToast('กลับมาที่ข้อมูลของวันนี้แล้ว');
+  });
+
+  // Quick Action Header Buttons (optional chaining keeps removed clutter buttons safe)
+  document.getElementById('btnQuickCheckinMood')?.addEventListener('click', () => switchView('mood'));
+  document.getElementById('btnSidebarLogMood')?.addEventListener('click', () => switchView('mood'));
+  document.getElementById('btnHeroChangeMood')?.addEventListener('click', () => switchView('mood'));
+  document.getElementById('btnHeroViewMoodHeatmap')?.addEventListener('click', () => {
+    switchView('mood');
+    document.getElementById('moodYearHeatmapContainer')?.scrollIntoView({ behavior: 'smooth' });
+  });
+  document.getElementById('btnGoFullHeatmaps')?.addEventListener('click', () => switchView('habits'));
 }
