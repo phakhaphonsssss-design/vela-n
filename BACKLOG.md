@@ -17,3 +17,4 @@
 - [ ] เปิด GitHub Secret Scanning + Push Protection หลังสร้าง repo public (จาก agy Neon pre-push P0)
 - [ ] จำกัด HTTP referrer ของ Firebase Web API key ใน Google Cloud Console ให้เหลือแค่โดเมน Vercel + localhost (จาก agy Neon pre-push P0)
 - [ ] เอา `// @ts-nocheck` ออกจาก `src/app.ts` ทีละโมดูลตอนแยกไฟล์ใน P1 และพิจารณาเปิด `strict` (จาก agy Neon review P0)
+- [ ] **(ความเสี่ยงสูง, sync)** กด "ล้างข้อมูลทั้งหมด" ขณะอยู่ในโหมดตัวอย่าง: `src/app.ts` ตั้ง `isDemoMode=false` แล้ว `saveState(false, { fullSync: true })` ด้วย state ว่าง → ข้อมูลจริงในเครื่องและบน cloud ถูกล้าง ทั้งที่ผู้ใช้คิดว่ากำลังเล่นแค่ข้อมูลตัวอย่าง ควรล้างแค่ข้อมูลตัวอย่าง หรือซ่อนปุ่มนี้ในโหมดตัวอย่าง (ต้องให้เจ้าของอนุมัติ) (เจอตอนทำ `?demo=1` ใน P1)

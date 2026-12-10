@@ -2667,11 +2667,23 @@ export function startApp() {
             }
             realStateSnapshot = null;
           }
+          // Drop `?demo=1` so a reload stays on real data
+          try {
+            const url = new URL(window.location.href);
+            if (url.searchParams.has('demo')) {
+              url.searchParams.delete('demo');
+              history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+            }
+          } catch (e) {}
           renderAll();
           showToast('กลับสู่ข้อมูลจริงของคุณเรียบร้อยแล้ว', 'info');
         }
         document.getElementById('btnTryDemoMode')?.addEventListener('click', enterDemoMode);
         document.getElementById('btnExitDemoMode')?.addEventListener('click', exitDemoMode);
+        // `/?demo=1` opens Demo Mode before init() does its first render (no sign-in, real data untouched)
+        if (new URLSearchParams(window.location.search).get('demo') === '1') {
+          enterDemoMode();
+        }
         document.getElementById('btnDismissOnboardingBanner')?.addEventListener('click', () => {
           try { sessionStorage.setItem('vela_welcome_dismissed', '1'); } catch (e) {}
           document.getElementById('welcomeOnboardingBanner')?.classList.add('hidden');
