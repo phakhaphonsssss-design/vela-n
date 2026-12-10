@@ -29,6 +29,8 @@ import { initTheme, bindThemeEvents, toggleDarkMode } from "./ui/theme";
 import { initWellbeingTools, bindFocusTimerEvents, bindBreathingEvents } from "./ui/wellbeing";
 import { initDataExport, bindDataExportEvents, exportCsvReport } from "./ui/dataExport";
 import { initCommandPalette, bindCommandPaletteEvents, bindCommandPaletteKeyEvents } from "./ui/commandPalette";
+import { initTrackerModal, bindTrackerModalEvents, openTrackerModal, closeTrackerModal } from "./ui/trackerModal";
+import { initTaskModal, bindTaskModalEvents, openTaskModal, closeTaskModal } from "./ui/taskModal";
 import { initWeeklyReview, bindWeeklyReviewEvents, openWeeklyReviewModal, closeWeeklyReviewModal } from "./ui/weeklyReview";
 
 export function startApp() {
@@ -122,6 +124,8 @@ export function startApp() {
       initWellbeingTools(ctx);
       initDataExport(ctx);
       initCommandPalette(ctx);
+      initTrackerModal(ctx);
+      initTaskModal(ctx);
 
       function loadLocalState() {
         try {
@@ -924,179 +928,13 @@ export function startApp() {
         });
 
         // Modal 1: Custom Tracker Builder
-        const modalTracker = document.getElementById('modalTrackerBuilder');
-        function openTrackerModal(editTrackerId = '') {
-          const editInput = document.getElementById('inputTrackerEditId');
-          const titleEl = document.getElementById('modalTrackerTitle');
-          const weeklySelect = document.getElementById('selectTrackerWeeklyGoal');
-          if (editTrackerId) {
-            const tr = state.trackers.find(t => t.id === editTrackerId);
-            if (tr) {
-              editInput.value = tr.id;
-              titleEl.textContent = `แก้ไขหัวข้อ: ${tr.name}`;
-              document.getElementById('inputTrackerName').value = tr.name;
-              document.getElementById('inputTrackerIcon').value = tr.icon;
-              document.getElementById('inputTrackerUnit').value = tr.unit;
-              document.getElementById('inputTrackerTarget').value = tr.target;
-              document.getElementById('inputTrackerStep').value = tr.step || 1;
-              if (weeklySelect) weeklySelect.value = String(clampWeeklyGoal(tr.weeklyGoal ?? 7));
-              state.selectedColorModal = tr.color || 'emerald';
-            }
-          } else {
-            editInput.value = '';
-            titleEl.textContent = 'สร้างหัวข้อแทร็กชีวิตใหม่';
-            document.getElementById('formCustomTracker').reset();
-            if (weeklySelect) weeklySelect.value = '7';
-            state.selectedColorModal = 'emerald';
-          }
-          modalTracker.classList.remove('hidden');
-          modalTracker.classList.add('flex');
-        }
-        function closeTrackerModal() {
-          modalTracker.classList.add('hidden');
-          modalTracker.classList.remove('flex');
-        }
-        document.getElementById('btnQuickNewTracker')?.addEventListener('click', () => openTrackerModal(''));
-        document.getElementById('btnAddTrackerFromHub')?.addEventListener('click', () => openTrackerModal(''));
-        document.getElementById('btnCreateTrackerModalOpen')?.addEventListener('click', () => openTrackerModal(''));
-        document.getElementById('btnCloseTrackerModal')?.addEventListener('click', closeTrackerModal);
-        document.getElementById('btnCancelTrackerModal')?.addEventListener('click', closeTrackerModal);
-
-        // Color picker inside Tracker Modal
-        document.querySelectorAll('#trackerColorPicker .color-choice').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.selectedColorModal = btn.getAttribute('data-color');
-            document.querySelectorAll('#trackerColorPicker .color-choice').forEach(b => {
-              b.classList.remove('ring-2', 'ring-offset-2', 'ring-zinc-900', 'dark:ring-white');
-            });
-            btn.classList.add('ring-2', 'ring-offset-2', 'ring-zinc-900', 'dark:ring-white');
-          });
-        });
-
-        document.getElementById('formCustomTracker').addEventListener('submit', e => {
-          e.preventDefault();
-          const editId = document.getElementById('inputTrackerEditId').value;
-          const name = document.getElementById('inputTrackerName').value.trim();
-          const icon = document.getElementById('inputTrackerIcon').value.trim() || '🌱';
-          const unit = document.getElementById('inputTrackerUnit').value.trim() || 'ครั้ง';
-          const target = Number(document.getElementById('inputTrackerTarget').value) || 1;
-          const step = Number(document.getElementById('inputTrackerStep').value) || 1;
-          const weeklyGoal = clampWeeklyGoal(document.getElementById('selectTrackerWeeklyGoal')?.value ?? 7);
-          const color = state.selectedColorModal || 'emerald';
-
-          if (editId) {
-            const tr = state.trackers.find(t => t.id === editId);
-            if (tr) {
-              tr.name = name;
-              tr.icon = icon;
-              tr.unit = unit;
-              tr.target = target;
-              tr.step = step;
-              tr.weeklyGoal = weeklyGoal;
-              tr.color = color;
-            }
-            showToast(`อัปเดตหัวข้อ "${name}" เรียบร้อยแล้ว`);
-          } else {
-            const newId = 'trk_' + Date.now();
-            state.trackers.push({ id: newId, name, icon, unit, target, step, weeklyGoal, color });
-            showToast(`เพิ่มหัวข้อ "${name}" พร้อมสร้างตาราง Heatmap แล้ว`);
-          }
-          saveState(false, { syncRoot: true });
-          closeTrackerModal();
-          renderAll();
-        });
+        bindTrackerModalEvents();
 
         // Quick Add Todo in Daily Hub + Day Todo Filters (All vs Pending)
         bindTodayHubEvents();
 
         // Modal 2: Task / Routine Builder Modal (Supports Create & Edit)
-        const modalTask = document.getElementById('modalTaskBuilder');
-        function openTaskModal(defaultDate = state.selectedDate, defaultRecurrence = 'once', editTaskObj = null) {
-          const editIdInput = document.getElementById('inputModalTaskEditId');
-          const editIsRoutineInput = document.getElementById('inputModalTaskEditIsRoutine');
-          if (editTaskObj) {
-            editIdInput.value = editTaskObj.id;
-            editIsRoutineInput.value = editTaskObj.isRoutine ? 'true' : 'false';
-            document.getElementById('inputModalTaskTitle').value = editTaskObj.title || '';
-            document.getElementById('selectModalTaskPriority').value = String(editTaskObj.priority || 3);
-            document.getElementById('selectModalTaskCategory').value = editTaskObj.category || 'work';
-            document.getElementById('inputModalTaskTime').value = editTaskObj.time || '10:00';
-            document.getElementById('inputModalTaskDuration').value = editTaskObj.duration || 45;
-            document.getElementById('selectModalTaskRecurrence').value = editTaskObj.isRoutine ? (editTaskObj.recurrence || 'daily') : 'once';
-            document.getElementById('inputModalTaskDate').value = editTaskObj.date || editTaskObj.anchorDate || state.selectedDate;
-          } else {
-            editIdInput.value = '';
-            editIsRoutineInput.value = 'false';
-            document.getElementById('formModalTask').reset();
-            document.getElementById('inputModalTaskDate').value = defaultDate;
-            document.getElementById('selectModalTaskRecurrence').value = defaultRecurrence;
-          }
-          modalTask.classList.remove('hidden');
-          modalTask.classList.add('flex');
-        }
-        function closeTaskModal() {
-          modalTask.classList.add('hidden');
-          modalTask.classList.remove('flex');
-        }
-        document.getElementById('btnQuickAddTask')?.addEventListener('click', () => openTaskModal(state.selectedDate, 'once'));
-        document.getElementById('btnOpenNewTaskModal')?.addEventListener('click', () => openTaskModal(state.selectedDate, 'once'));
-        document.getElementById('btnCloseTaskModal')?.addEventListener('click', closeTaskModal);
-        document.getElementById('btnCancelTaskModal')?.addEventListener('click', closeTaskModal);
-
-        document.getElementById('formModalTask').addEventListener('submit', e => {
-          e.preventDefault();
-          const editId = document.getElementById('inputModalTaskEditId').value;
-          const wasRoutine = document.getElementById('inputModalTaskEditIsRoutine').value === 'true';
-          const title = document.getElementById('inputModalTaskTitle').value.trim();
-          if (!title) return;
-          const priority = Number(document.getElementById('selectModalTaskPriority').value) || 3;
-          const category = document.getElementById('selectModalTaskCategory').value || 'work';
-          const time = document.getElementById('inputModalTaskTime').value || '10:00';
-          const duration = Number(document.getElementById('inputModalTaskDuration').value) || 45;
-          const recurrence = document.getElementById('selectModalTaskRecurrence').value || 'once';
-          const date = document.getElementById('inputModalTaskDate').value || state.selectedDate;
-
-          // If editing an existing item, remove old entry first
-          if (editId) {
-            if (wasRoutine) {
-              state.routines = state.routines.filter(r => r.id !== editId);
-            } else {
-              state.todos = state.todos.filter(t => t.id !== editId);
-            }
-          }
-
-          if (recurrence === 'once') {
-            state.todos.push({
-              id: editId || ('td_' + Date.now()),
-              title,
-              priority,
-              category,
-              time,
-              duration,
-              date,
-              completed: false
-            });
-            showToast(editId ? `อัปเดตงาน "${title}" เรียบร้อยแล้ว` : `บันทึกงาน "${title}" ลงวันที่ ${date} แล้ว`);
-          } else {
-            state.routines.push({
-              id: editId || ('rt_' + Date.now()),
-              title,
-              priority: recurrence === 'yearly' ? 1 : priority,
-              category: recurrence === 'yearly' ? 'anniversary' : category,
-              time,
-              duration,
-              recurrence,
-              anchorDate: date,
-              monthDay: date.slice(5, 10),
-              completedDates: {}
-            });
-            showToast(recurrence === 'yearly' ? `บันทึกวันสำคัญประจำปี "${title}" แล้ว!` : `บันทึกกิจวัตร "${title}" เรียบร้อยแล้ว`);
-          }
-          document.getElementById('formModalTask').reset();
-          saveState();
-          closeTaskModal();
-          renderAll();
-        });
+        bindTaskModalEvents();
 
         // Heatmap range change
         bindHabitsEvents();
