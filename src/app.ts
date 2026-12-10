@@ -18,6 +18,7 @@ import { initNavigation, switchView, selectDateAndInspect } from "./ui/navigatio
 import { initRender, renderAll, renderTodayHubFast } from "./render";
 import { initOnboarding, bindOnboardingEvents, closeOnboardingModal, handleOnboardToggleClick, handleOnboardChange } from "./ui/onboarding";
 import { initLightbox, bindLightboxEvents, handleOpenLightboxClick } from "./ui/lightbox";
+import { initQuickActions, bindRestDayEvents, bindFabEvents } from "./ui/quickActions";
 import type { AppCtx } from "./appContext";
 import { initCalendarView, renderCalendarView, bindCalendarEvents } from "./views/calendar";
 import { initHabitsView, renderFullHabitHeatmaps, bindHabitsEvents } from "./views/habits";
@@ -79,6 +80,7 @@ export function startApp() {
       initRender(ctx);
       initOnboarding(ctx);
       initLightbox(ctx);
+      initQuickActions(ctx);
       initCalendarView(ctx);
       initHabitsView(ctx);
       initMoodView(ctx);
@@ -335,21 +337,7 @@ export function startApp() {
         document.getElementById('btnGoFullHeatmaps')?.addEventListener('click', () => switchView('habits'));
 
         // Rest Day Toggle (Protects Streaks!)
-        function toggleRestDayForSelectedDate() {
-          const dStr = state.selectedDate;
-          if (!Array.isArray(state.restDays)) state.restDays = [];
-          const exists = state.restDays.includes(dStr);
-          if (exists) {
-            state.restDays = state.restDays.filter((d) => d !== dStr);
-            showToast(`ยกเลิกวันพักสำหรับวันที่ ${dStr} แล้ว`);
-          } else {
-            state.restDays = [...state.restDays, dStr].sort();
-            showToast(`🛌 ตั้งวันที่ ${dStr} เป็นวันพัก (Rest Day) — สถิติ Streak ของคุณปลอดภัย!`);
-          }
-          saveState(false, { syncRoot: true });
-          renderTodayHubFast();
-        }
-        document.getElementById('btnToggleRestDay')?.addEventListener('click', toggleRestDayForSelectedDate);
+        bindRestDayEvents();
 
         // Weekly Review Modal
         bindWeeklyReviewEvents();
@@ -412,41 +400,7 @@ export function startApp() {
         bindOnboardingEvents();
 
         // Mobile Quick-Add Floating Action Button (FAB)
-        const fabMenu = document.getElementById('mobileFabMenu');
-        const fabMainBtn = document.getElementById('btnMobileFabMain');
-        function setFabOpen(open) {
-          if (!fabMenu || !fabMainBtn) return;
-          fabMenu.classList.toggle('hidden', !open);
-          fabMenu.classList.toggle('flex', open);
-          fabMainBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-          fabMainBtn.textContent = open ? '✕' : '＋';
-        }
-        fabMainBtn?.addEventListener('click', () => {
-          const isOpen = fabMainBtn.getAttribute('aria-expanded') === 'true';
-          setFabOpen(!isOpen);
-        });
-        document.getElementById('btnFabMood')?.addEventListener('click', () => {
-          setFabOpen(false);
-          switchView('mood');
-        });
-        document.getElementById('btnFabTask')?.addEventListener('click', () => {
-          setFabOpen(false);
-          openTaskModal(state.selectedDate, 'once');
-        });
-        document.getElementById('btnFabPhoto')?.addEventListener('click', () => {
-          setFabOpen(false);
-          switchView('today');
-          if (state.sectionPrefs?.hubPhotosCollapsed) {
-            state.sectionPrefs.hubPhotosCollapsed = false;
-            applySectionCollapsePrefs();
-          }
-          document.getElementById('dailyPhotoSection')?.scrollIntoView({ behavior: 'smooth' });
-          setTimeout(() => document.getElementById('inputPhotoUpload')?.click(), 200);
-        });
-        document.getElementById('btnFabRestDay')?.addEventListener('click', () => {
-          setFabOpen(false);
-          toggleRestDayForSelectedDate();
-        });
+        bindFabEvents();
 
         // Modal 1: Custom Tracker Builder
         bindTrackerModalEvents();
