@@ -13,6 +13,7 @@ import { CURATED_PRESET_TRACKERS } from "./data/presets";
 import { buildDefaultState, loadLocalState, STORAGE_KEY } from "./state/localState";
 import { initToast, showToast, saveUndoSnapshot } from "./ui/toast";
 import { openSafetyConfirm, closeSafetyConfirm, bindConfirmModalEvents } from "./ui/confirmModal";
+import { initTaskActions, getCombinedTasksForDate, toggleTaskCompletion, deleteTaskItem } from "./ui/taskActions";
 import type { AppCtx } from "./appContext";
 import { initCalendarView, renderCalendarView, bindCalendarEvents } from "./views/calendar";
 import { initHabitsView, renderFullHabitHeatmaps, bindHabitsEvents } from "./views/habits";
@@ -69,6 +70,7 @@ export function startApp() {
         getCombinedTasksForDate,
       };
       initToast(ctx);
+      initTaskActions(ctx);
       initCalendarView(ctx);
       initHabitsView(ctx);
       initMoodView(ctx);
@@ -274,108 +276,7 @@ export function startApp() {
       }
 
       // Toast + undo live in src/ui/toast.ts, the safety confirm modal in src/ui/confirmModal.ts
-      // -----------------------------------------------------------
-      // 8. ROUTINE & TODO HELPER FUNCTIONS
-      // -----------------------------------------------------------
-      function doesRoutineApplyOnDate(routine, dateStr) {
-        const dt = parseDateISO(dateStr);
-        const dayOfWeek = dt.getDay(); // 0 Sun .. 6 Sat
-        if (routine.recurrence === 'daily') return true;
-        if (routine.recurrence === 'weekdays') return dayOfWeek >= 1 && dayOfWeek <= 5;
-        if (routine.recurrence === 'weekends') return dayOfWeek === 0 || dayOfWeek === 6;
-        if (routine.recurrence === 'yearly') {
-          const targetMonthDay = routine.monthDay || (routine.anchorDate ? routine.anchorDate.slice(5, 10) : '');
-          return targetMonthDay === dateStr.slice(5, 10);
-        }
-        return true;
-      }
-
-      function getCombinedTasksForDate(dateStr) {
-        const list = [];
-        // 1. Recurring routines applicable to this day
-        state.routines.forEach(rt => {
-          if (doesRoutineApplyOnDate(rt, dateStr)) {
-            list.push({
-              id: rt.id,
-              isRoutine: true,
-              title: rt.title,
-              priority: Number(rt.priority) || 3,
-              category: rt.category || 'personal',
-              time: rt.time || '09:00',
-              duration: rt.duration || 30,
-              recurrence: rt.recurrence,
-              completed: Boolean(rt.completedDates && rt.completedDates[dateStr])
-            });
-          }
-        });
-        // 2. Date-specific todos
-        state.todos.forEach(td => {
-          if (td.date === dateStr) {
-            list.push({
-              id: td.id,
-              isRoutine: false,
-              title: td.title,
-              priority: Number(td.priority) || 3,
-              category: td.category || 'personal',
-              time: td.time || '10:00',
-              duration: td.duration || 30,
-              recurrence: 'once',
-              completed: Boolean(td.completed)
-            });
-          }
-        });
-
-        // Sort by Priority (P1 -> P4) then by Time
-        list.sort((a, b) => {
-          if (a.completed !== b.completed) return a.completed ? 1 : -1;
-          if (a.priority !== b.priority) return a.priority - b.priority;
-          return (a.time || '').localeCompare(b.time || '');
-        });
-        return list;
-      }
-
-      function toggleTaskCompletion(taskId, isRoutine, dateStr) {
-        if (isRoutine) {
-          const rt = state.routines.find(r => r.id === taskId);
-          if (rt) {
-            if (!rt.completedDates) rt.completedDates = {};
-            rt.completedDates[dateStr] = !rt.completedDates[dateStr];
-          }
-        } else {
-          const td = state.todos.find(t => t.id === taskId);
-          if (td) td.completed = !td.completed;
-        }
-        saveState();
-        renderAll();
-      }
-
-      function deleteTaskItem(taskId, isRoutine) {
-        const itemObj = isRoutine
-          ? state.routines.find(r => r.id === taskId)
-          : state.todos.find(t => t.id === taskId);
-        const itemTitle = itemObj ? itemObj.title : 'รายการนี้';
-
-        openSafetyConfirm({
-          title: isRoutine ? `ลบกิจวัตร / วันสำคัญ "${itemTitle}"?` : `ลบงาน "${itemTitle}"?`,
-          message: isRoutine
-            ? 'รายการที่ทำซ้ำนี้จะถูกลบออกจากตารางทุกวัน (คุณสามารถกดเรียกคืนได้ทันทีหากลบผิด)'
-            : 'รายการนี้จะถูกลบออกจากรายการของวันดังกล่าว',
-          confirmText: 'ลบรายการ',
-          requireCheckbox: false,
-          onConfirm: () => {
-            saveUndoSnapshot();
-            if (isRoutine) {
-              state.routines = state.routines.filter(r => r.id !== taskId);
-            } else {
-              state.todos = state.todos.filter(t => t.id !== taskId);
-            }
-            saveState();
-            renderAll();
-            showToast(`ลบ "${itemTitle}" แล้ว`, 'info', true);
-          }
-        });
-      }
-
+      // Routine/to-do helpers live in src/utils/routines.ts and src/ui/taskActions.ts
 
       // -----------------------------------------------------------
       // 9. RENDERING: NAVIGATION & TOP HEADER

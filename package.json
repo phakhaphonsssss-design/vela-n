@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview --port=3000 --host=0.0.0.0",
     "lint": "tsc --noEmit && eslint .",
-    "test": "tsx --test src/utils/lifeMetrics.test.ts src/utils/streaksAndReview.test.ts src/utils/syncMerge.test.ts firestore.rules.test.ts",
+    "test": "tsx --test src/utils/lifeMetrics.test.ts src/utils/streaksAndReview.test.ts src/utils/syncMerge.test.ts src/utils/routines.test.ts firestore.rules.test.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
