@@ -2,16 +2,124 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Design tokens ("สมุดจังหวะ", see CLAUDE.md / VELA-Plan 02 Design System).
+ * Semantic tokens flip with .dark; use these in new markup:
+ *   bg-paper bg-surface text-ink text-ink-2 border-line
+ *   text-core/bg-core (ฐานชีวิต) text-focus/bg-focus (อนาคต)
+ *   bg-recharge + text-recharge-ink (เติมพลัง) text-danger/bg-danger (error only)
+ */
+:root {
+  --vela-paper: #F6F7F5;
+  --vela-surface: #FFFFFF;
+  --vela-ink: #1E2B2F;
+  --vela-ink-2: #5B686C;
+  --vela-line: #DCE1DE;
+  --vela-core: #2F6E5B;
+  --vela-focus: #3557A6;
+  --vela-recharge: #C98A1C;
+  --vela-recharge-ink: #8A5D0E;
+  --vela-danger: #B4463C;
+}
+
+.dark {
+  --vela-paper: #151B1E;
+  --vela-surface: #1D2529;
+  --vela-ink: #E7ECEA;
+  --vela-ink-2: #9AA6A9;
+  --vela-line: #2C3639;
+  --vela-core: #5FAE93;
+  --vela-focus: #7C9BE0;
+  --vela-recharge: #E0B04F;
+  --vela-recharge-ink: #E0B04F;
+  --vela-danger: #E08A80;
+}
+
+@theme inline {
+  --color-paper: var(--vela-paper);
+  --color-surface: var(--vela-surface);
+  --color-ink: var(--vela-ink);
+  --color-ink-2: var(--vela-ink-2);
+  --color-line: var(--vela-line);
+  --color-core: var(--vela-core);
+  --color-focus: var(--vela-focus);
+  --color-recharge: var(--vela-recharge);
+  --color-recharge-ink: var(--vela-recharge-ink);
+  --color-danger: var(--vela-danger);
+}
+
 @theme {
   --font-sans: "Inter", "Noto Sans Thai", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-surface-50: #FAFAF9;
-  --color-surface-100: #F4F4F2;
-  --color-surface-200: #E6E6E3;
-  --color-surface-800: #1C1C1E;
-  --color-surface-900: #121214;
-  --color-surface-950: #0B0B0D;
+  /*
+   * Bridge (P2): the app's ~1,600 existing palette classes are retinted to the
+   * design-system ramps here, so zinc-* reads as paper/ink and indigo/emerald/
+   * amber/rose read as the three piles + error. Pages move to the semantic
+   * tokens above as each one is restyled. Generated in OKLab from the anchors
+   * in 02 Design System; 50/100/200 and 900/950 land on the light/dark paper,
+   * surface and line colours because one ramp serves both modes.
+   */
+  /* neutral: paper/ink ramp */
+  --color-zinc-50: #F6F7F5;
+  --color-zinc-100: #EEF1EF;
+  --color-zinc-200: #DCE1DE;
+  --color-zinc-300: #BAC3C3;
+  --color-zinc-400: #9AA6A9;
+  --color-zinc-500: #5B686C;
+  --color-zinc-600: #4A565A;
+  --color-zinc-700: #3A4549;
+  --color-zinc-800: #2C3639;
+  --color-zinc-900: #1D2529;
+  --color-zinc-950: #151B1E;
+  /* อนาคต (lapis) — Focus pile, primary action */
+  --color-indigo-50: #EEF2FA;
+  --color-indigo-100: #DDE5F5;
+  --color-indigo-200: #BCCCEF;
+  --color-indigo-300: #9BB4E8;
+  --color-indigo-400: #7C9BE0;
+  --color-indigo-500: #5879C3;
+  --color-indigo-600: #3557A6;
+  --color-indigo-700: #2B4888;
+  --color-indigo-800: #23396B;
+  --color-indigo-900: #1B2B50;
+  --color-indigo-950: #131D36;
+  /* ฐานชีวิต (pine) — Core pile */
+  --color-emerald-50: #EDF6F2;
+  --color-emerald-100: #D6EBE2;
+  --color-emerald-200: #B0D7C7;
+  --color-emerald-300: #89C2AD;
+  --color-emerald-400: #5FAE93;
+  --color-emerald-500: #478D76;
+  --color-emerald-600: #2F6E5B;
+  --color-emerald-700: #265A4A;
+  --color-emerald-800: #1E4A3D;
+  --color-emerald-900: #173A30;
+  --color-emerald-950: #102821;
+  /* เติมพลัง (ochre) — Recharge pile; text uses 600+ */
+  --color-amber-50: #FBF5E8;
+  --color-amber-100: #F5E7C6;
+  --color-amber-200: #EED5A1;
+  --color-amber-300: #E7C37B;
+  --color-amber-400: #E0B04F;
+  --color-amber-500: #C98A1C;
+  --color-amber-600: #8A5D0E;
+  --color-amber-700: #75500C;
+  --color-amber-800: #593D0A;
+  --color-amber-900: #3F2B07;
+  --color-amber-950: #2B1D05;
+  /* error / destructive only (never for "not done") */
+  --color-rose-50: #FAF0EE;
+  --color-rose-100: #F3DCD8;
+  --color-rose-200: #EEC1BA;
+  --color-rose-300: #E8A69D;
+  --color-rose-400: #E08A80;
+  --color-rose-500: #CA695E;
+  --color-rose-600: #B4463C;
+  --color-rose-700: #933A32;
+  --color-rose-800: #702D27;
+  --color-rose-900: #4F211D;
+  --color-rose-950: #361613;
 }
 
 * {
@@ -20,14 +128,9 @@
 
 body {
   font-family: "Inter", "Noto Sans Thai", sans-serif;
-  background-color: #FAFAF9;
-  color: #18181B;
+  background-color: var(--vela-paper);
+  color: var(--vela-ink);
   overflow-x: hidden;
-}
-
-.dark body {
-  background-color: #0E0E11;
-  color: #F4F4F5;
 }
 
 ::-webkit-scrollbar {
@@ -88,7 +191,7 @@ button:active:not(:disabled) {
 }
 
 button:focus-visible, input:focus-visible, select:focus-visible {
-  outline: 2px solid #6366F1;
+  outline: 2px solid var(--vela-focus);
   outline-offset: 2px;
 }
 

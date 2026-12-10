@@ -209,7 +209,7 @@ export function renderDailyTrackersHub() {
           </div>
           <div class="flex items-center gap-1 shrink-0">
             <button type="button" data-trk-inc="${tr.id}" aria-label="เพิ่มค่า ${tr.name}" class="w-9 h-9 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-mono font-bold text-base hover:opacity-90 shadow-sm" title="เพิ่มค่า (+${tr.step || 1})">＋</button>
-            <button type="button" data-trk-hit="${tr.id}" aria-label="ทำครบเป้า ${tr.name}" class="h-9 px-2.5 rounded-xl text-[11px] font-bold transition ${val >= tr.target ? 'bg-emerald-500 text-white shadow-sm' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25'}" title="เติมเต็มเป้าหมายทันที (${tr.target} ${tr.unit})">
+            <button type="button" data-trk-hit="${tr.id}" aria-label="ทำครบเป้า ${tr.name}" class="h-9 px-2.5 rounded-xl text-[11px] font-bold transition ${val >= tr.target ? 'bg-emerald-600 text-white shadow-sm' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25'}" title="เติมเต็มเป้าหมายทันที (${tr.target} ${tr.unit})">
               ${val >= tr.target ? '✓ ครบ' : 'ครบเป้า'}
             </button>
           </div>
