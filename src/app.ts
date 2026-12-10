@@ -2456,6 +2456,16 @@ export function startApp() {
         }
         function exitDemoMode() {
           if (!isDemoMode) return;
+          // Opened from `?demo=1`: the first cloud pull was skipped, so reload without the flag
+          // to run the normal startup (local load + cloud pull) instead of restoring a stale snapshot
+          try {
+            const url = new URL(window.location.href);
+            if (url.searchParams.has('demo')) {
+              url.searchParams.delete('demo');
+              window.location.replace(url.pathname + url.search + url.hash);
+              return;
+            }
+          } catch (e) {}
           isDemoMode = false;
           if (realStateSnapshot) {
             try {
@@ -2465,14 +2475,6 @@ export function startApp() {
             }
             realStateSnapshot = null;
           }
-          // Drop `?demo=1` so a reload stays on real data
-          try {
-            const url = new URL(window.location.href);
-            if (url.searchParams.has('demo')) {
-              url.searchParams.delete('demo');
-              history.replaceState(history.state, '', url.pathname + url.search + url.hash);
-            }
-          } catch (e) {}
           renderAll();
           showToast('กลับสู่ข้อมูลจริงของคุณเรียบร้อยแล้ว', 'info');
         }

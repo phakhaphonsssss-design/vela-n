@@ -13,3 +13,11 @@ test('/?demo=1 opens Demo Mode without sign-in', async ({ page }) => {
   expect(stored).toBeNull();
   expect(errors).toEqual([]);
 });
+
+test('leaving a ?demo=1 session reloads real data without the flag', async ({ page }) => {
+  await page.goto('/?demo=1');
+  await expect(page.locator('#demoModeBanner')).toBeVisible();
+  await page.locator('#btnExitDemoMode').filter({ visible: true }).click();
+  await expect(page).toHaveURL((url) => !url.searchParams.has('demo'));
+  await expect(page.locator('#demoModeBanner')).toBeHidden();
+});
