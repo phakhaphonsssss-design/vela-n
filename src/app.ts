@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { cloudSync, type CloudUser, type SyncChangeOptions } from "./services/cloudSync";
-import { loadAllLocalPhotos, saveAllLocalPhotos } from "./services/localMediaDb";
+import { saveAllLocalPhotos } from "./services/localMediaDb";
 import { sanitizeLifeOsPayload } from "./utils/lifeMetrics";
 import { mergeCloudPayloads } from "./utils/syncMerge";
 import { buildDemoDataset } from "./utils/demoData";
@@ -12,7 +12,7 @@ import { initTaskActions, getCombinedTasksForDate } from "./ui/taskActions";
 import { initNavigation, switchView, selectDateAndInspect, bindNavEvents, bindDateAndShortcutEvents } from "./ui/navigation";
 import { bindPresetLibraryEvents } from "./ui/presetLibrary";
 import { bindEscapeToClose, bindBackdropClose } from "./ui/modals";
-import { initRender, renderAll, renderTodayHubFast } from "./render";
+import { initRender, renderAll } from "./render";
 import { initOnboarding, bindOnboardingEvents } from "./ui/onboarding";
 import { initLightbox, bindLightboxEvents } from "./ui/lightbox";
 import { initQuickActions, bindRestDayEvents, bindFabEvents } from "./ui/quickActions";
@@ -25,7 +25,7 @@ import { initMoodView, bindMoodEvents } from "./views/mood";
 import { initTodosView, bindTodosEvents } from "./views/todos";
 import { initAnalyticsView, bindAnalyticsEvents } from "./views/analytics";
 import { initTodayView, bindTodayHubEvents, bindQuickDayEvents } from "./views/today";
-import { initJournalView, bindReflectionEvents, bindPhotoEvents, renderDailyPhotoMemories } from "./views/journal";
+import { initJournalView, bindReflectionEvents, bindPhotoEvents, hydrateLocalPhotos } from "./views/journal";
 import { initTheme, bindThemeEvents } from "./ui/theme";
 import { initWellbeingTools, bindFocusTimerEvents, bindBreathingEvents } from "./ui/wellbeing";
 import { initDataExport, bindDataExportEvents } from "./ui/dataExport";
@@ -50,8 +50,6 @@ export function startApp() {
       let pendingFullSync = false;
       let cloudPushDebounceTimer = null;
 
-
-      // Default state + localStorage load live in src/state/localState.ts
       let state = loadLocalState();
 
       // Shared context for view modules. `state` is a live getter because `state` is reassigned above/below.
@@ -88,7 +86,6 @@ export function startApp() {
       initCommandPalette(ctx);
       initTrackerModal(ctx);
       initTaskModal(ctx);
-
 
       function saveState(skipCloud = false, syncOpts: {
         dirtyDate?: string;
@@ -277,15 +274,6 @@ export function startApp() {
           }
         }
       }
-
-      // Toast + undo live in src/ui/toast.ts, the safety confirm modal in src/ui/confirmModal.ts
-      // Routine/to-do helpers live in src/utils/routines.ts and src/ui/taskActions.ts
-
-      // View switching lives in src/ui/navigation.ts, renderAll/renderTodayHubFast in src/render.ts
-      // -----------------------------------------------------------
-      // 10-15. VIEW RENDERING lives in src/views/* (today, journal, habits, mood, todos, calendar, analytics)
-      // -----------------------------------------------------------
-
 
       // -----------------------------------------------------------
       // 17. EVENT LISTENERS & INTERACTIONS
@@ -562,21 +550,7 @@ export function startApp() {
         updateAuthUI();
 
         // Hydrate local photos from IndexedDB (never bloats localStorage 5MB quota)
-        loadAllLocalPhotos()
-          .then((idbPhotos) => {
-            if (!isDemoMode && idbPhotos && Object.keys(idbPhotos).length > 0) {
-              const mergedPhotos = { ...(state.photos || {}) };
-              for (const [dateKey, list] of Object.entries(idbPhotos)) {
-                const byId = new Map();
-                for (const p of mergedPhotos[dateKey] || []) byId.set(p.id, p);
-                for (const p of list || []) byId.set(p.id, p);
-                mergedPhotos[dateKey] = Array.from(byId.values());
-              }
-              state.photos = mergedPhotos;
-              renderDailyPhotoMemories();
-            }
-          })
-          .catch(() => {});
+        hydrateLocalPhotos();
 
         cloudSync.onAuthChange(async (user) => {
           if (unsubscribeCloudState) {

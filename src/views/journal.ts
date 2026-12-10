@@ -2,6 +2,7 @@
 // and the preset tracker library grid.
 import type { AppCtx } from '../appContext';
 import { CURATED_PRESET_TRACKERS } from '../data/presets';
+import { loadAllLocalPhotos } from '../services/localMediaDb';
 
 let ctx: AppCtx;
 
@@ -238,4 +239,23 @@ export function bindPhotoEvents() {
       handleFilesUpload(e.clipboardData.files);
     }
   });
+}
+
+export function hydrateLocalPhotos() {
+  // Hydrate local photos from IndexedDB (never bloats localStorage 5MB quota)
+  loadAllLocalPhotos()
+    .then((idbPhotos) => {
+      if (!ctx.isDemoMode && idbPhotos && Object.keys(idbPhotos).length > 0) {
+        const mergedPhotos = { ...(ctx.state.photos || {}) };
+        for (const [dateKey, list] of Object.entries(idbPhotos)) {
+          const byId = new Map();
+          for (const p of mergedPhotos[dateKey] || []) byId.set(p.id, p);
+          for (const p of (list as any[]) || []) byId.set(p.id, p);
+          mergedPhotos[dateKey] = Array.from(byId.values());
+        }
+        ctx.state.photos = mergedPhotos;
+        renderDailyPhotoMemories();
+      }
+    })
+    .catch(() => {});
 }
