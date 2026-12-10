@@ -201,8 +201,8 @@ export function renderDailyTrackersHub() {
         <div class="flex items-center justify-between gap-2 bg-paper p-2 rounded-xl border border-line">
           <button type="button" data-trk-dec="${tr.id}" aria-label="ลดค่า ${tr.name}" class="w-9 h-9 rounded-lg bg-surface border border-line text-ink tabular-nums font-medium text-base hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0 transition" title="ลดค่า">−</button>
           <div class="flex items-baseline justify-center min-w-0 gap-1">
-            <input type="number" data-trk-input="${tr.id}" aria-label="ค่า ${tr.name}" value="${val}" min="0" step="${tr.step || 1}" class="w-16 text-center tabular-nums font-semibold text-base text-ink bg-transparent focus:outline-none" />
-            <span class="text-[12px] text-ink-2 truncate">${tr.unit}</span>
+            <input type="number" data-trk-input="${tr.id}" aria-label="ค่า ${tr.name}" value="${val}" min="0" step="${tr.step || 1}" class="w-12 min-w-0 text-center tabular-nums font-semibold text-base text-ink bg-transparent focus:outline-none" />
+            <span class="text-[12px] text-ink-2 whitespace-nowrap shrink-0">${tr.unit}</span>
           </div>
           <div class="flex items-center gap-1 shrink-0">
             <button type="button" data-trk-inc="${tr.id}" aria-label="เพิ่มค่า ${tr.name}" class="w-9 h-9 rounded-lg bg-focus text-white dark:text-zinc-950 tabular-nums font-medium text-base hover:opacity-90 transition" title="เพิ่มค่า (+${tr.step || 1})">＋</button>
