@@ -13,23 +13,24 @@ VELA คือ PWA แทร็กชีวิตส่วนตัว ("จั�
 |---|---|
 | `npm ci` | ติดตั้งตาม lockfile |
 | `npm run dev` | dev server ที่ http://localhost:3000 |
-| `npm test` | unit test (`tsx --test`) ไฟล์ที่ระบุชื่อใน `scripts.test` ของ `package.json` (ตอนนี้ 3 ไฟล์ใน `src/utils/` + `firestore.rules.test.ts`) **เพิ่มไฟล์เทสต์ใหม่ต้องเพิ่มชื่อใน `package.json` ด้วย ไม่งั้นจะไม่ถูกรัน** |
+| `npm test` | unit test (`tsx --test`) ไฟล์ที่ระบุชื่อใน `scripts.test` ของ `package.json` (ตอนนี้ 4 ไฟล์ใน `src/utils/` + `firestore.rules.test.ts`) **เพิ่มไฟล์เทสต์ใหม่ต้องเพิ่มชื่อใน `package.json` ด้วย ไม่งั้นจะไม่ถูกรัน** |
 | `npm run lint` | `tsc --noEmit` (ตรวจเฉพาะ `src/` แบบ non-strict และ **ไม่ตรวจ `src/app.ts`** เพราะมี `// @ts-nocheck`) + `eslint .` (ตอนนี้ ESLint ตรวจแค่ `firestore.rules`) |
 | `npm run build` | build ลง `dist/` |
-| `npm run test:e2e` | E2E (Playwright, `e2e/*.spec.ts`) กับ build จริงที่พอร์ต 4173 มือถือ 390px + คอม 1440px **ต้อง `npm run build` ก่อน** · ใช้ `/?demo=1` เข้าโหมดตัวอย่างโดยไม่ล็อกอิน · ครั้งแรกในเครื่อง: `npx playwright install chromium` |
+| `npm run test:e2e` | E2E (Playwright, `e2e/*.spec.ts`) กับ build จริงที่พอร์ต 4173 มือถือ 390px + คอม 1440px **ต้อง `npm run build` ก่อน** · ส่วนใหญ่ใช้ `/?demo=1` เข้าโหมดตัวอย่างโดยไม่ล็อกอิน (`saveState()` ไม่ทำงานในโหมดนี้) ส่วน `e2e/persistence.spec.ts` รันแบบข้อมูลจริงไม่ล็อกอิน ครอบการบันทึก/โหลดในเครื่อง · ครั้งแรกในเครื่อง: `npx playwright install chromium` |
 
 ด่านก่อนส่งงานทุกครั้ง: `npm test`, `npm run lint`, `npm run build`, `npm run test:e2e` ต้องผ่าน (CI รันชุดเดียวกันใน `.github/workflows/ci.yml`)
 
 ## โครงสร้าง
-- `index.html` (markup หลักทั้งหมด) + `src/main.ts` → `src/app.ts` (~1,600 บรรทัด, ยัง `// @ts-nocheck`): state, load/save, sync กับ cloud, auth, onboarding, demo mode, lightbox, delegated click handler, `setupEventListeners`, `init`
-- `src/appContext.ts`: `AppCtx` ที่ app.ts ส่งให้ทุกโมดูล (`get state()` / `get isDemoMode()` แบบสด + `saveState`, `renderAll`, `showToast`, `switchView`, `selectDateAndInspect`, `getCombinedTasksForDate`) **อ่าน `ctx.state` ทุกครั้ง ห้ามเก็บสำเนา** เพราะ app.ts กำหนด `state = ...` ใหม่ (undo, demo, import, reset)
+- `index.html` (markup หลักทั้งหมด) + `src/main.ts` → `src/app.ts` (~575 บรรทัด, ยัง `// @ts-nocheck`): ตัวแปร `state`, `saveState` + sync กับ cloud, auth (modal/sign-in/out/`onAuthChange`), demo mode, นำเข้า JSON, ล้างข้อมูล, สร้าง `ctx` + `setupEventListeners` (เรียก `bindX()` ตามลำดับเดิม) + `init` · ส่วนที่เหลือนี้แตะ sync **ย้ายต้องให้เจ้าของอนุมัติ**
+- `src/appContext.ts`: `AppCtx` ที่ app.ts ส่งให้ทุกโมดูล (`get state()` / `get isDemoMode()` แบบสด + `replaceState`, `saveState`, `renderAll`, `showToast`, `switchView`, `selectDateAndInspect`, `getCombinedTasksForDate`) **อ่าน `ctx.state` ทุกครั้ง ห้ามเก็บสำเนา** เพราะ app.ts กำหนด `state = ...` ใหม่ (undo, demo, import, reset) โมดูลห้ามกำหนด state เอง ให้ใช้ `ctx.replaceState(next)`
 - `src/views/`: แต่ละหน้า (`today`, `journal`, `habits`, `mood`, `todos`, `calendar`, `analytics`) มี `initXView(ctx)` + `renderX()` + `bindXEvents()` ที่ app.ts เรียก ณ ตำแหน่งเดิมใน `setupEventListeners` (ลำดับ listener สำคัญ)
-- `src/ui/`: `theme`, `weeklyReview`, `wellbeing` (focus timer + หายใจ), `dataExport`, `commandPalette`, `trackerModal`, `taskModal`, `heatmapColors`
+- `src/ui/`: `toast` (+ undo), `confirmModal`, `modals` (Escape/คลิกฉากหลัง), `navigation` (`switchView`, เลือกวัน, ปุ่มลัด), `taskActions`, `onboarding`, `lightbox`, `quickActions` (วันพัก + FAB มือถือ), `presetLibrary`, `delegatedActions` (click/change บน `document.body` ลำดับ if-chain สำคัญ), `pwaInstall`, `theme`, `weeklyReview`, `wellbeing` (focus timer + หายใจ), `dataExport`, `commandPalette`, `trackerModal`, `taskModal`, `heatmapColors`
+- `src/render.ts`: `renderAll` / `renderTodayHubFast` · `src/state/localState.ts`: state เริ่มต้น + โหลดจาก localStorage
 - `src/data/`: ข้อมูลล้วน (`emotions`, `taskMeta`, `presets`)
-- โมดูลใน `views/` `ui/` `data/` **ถูก tsc ตรวจ** (ห้ามใส่ `// @ts-nocheck`) ย้ายโค้ดจาก app.ts ให้แก้ได้แค่ type cast ห้ามเปลี่ยนนิพจน์ runtime
+- โมดูลใน `views/` `ui/` `data/` `state/` และ `render.ts` **ถูก tsc ตรวจ** (ห้ามใส่ `// @ts-nocheck`) ย้ายโค้ดจาก app.ts ให้แก้ได้แค่ type cast ห้ามเปลี่ยนนิพจน์ runtime
 - `src/firebase.ts`: เชื่อม Firebase + Auth
 - `src/services/cloudSync.ts`: sync กับ Firestore · `src/services/localMediaDb.ts`: รูปในเครื่อง (IndexedDB)
-- `src/utils/`: logic ที่ทดสอบได้ (`lifeMetrics`, `streaksAndReview`, `syncMerge`, `demoData`)
+- `src/utils/`: logic ที่ทดสอบได้ (`lifeMetrics`, `streaksAndReview`, `syncMerge`, `demoData`, `routines`, `dates`)
 - `firestore.rules` + `firestore.rules.test.ts` + `firebase-blueprint.json` + `security_spec.md`: ความปลอดภัยและ schema
 
 ## ห้ามแตะโดยไม่ได้รับอนุมัติจากเจ้าของ (ความเสี่ยงสูง)

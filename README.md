@@ -4,7 +4,7 @@ Personal Life OS สำหรับบันทึกเวลา อารม�
 
 ## โครงสร้างโปรเจกต์
 - `index.html` + `src/` — แอปพลิเคชัน Vite + TypeScript + Tailwind CSS v4 + Chart.js
-  - `src/app.ts` state, sync, auth และการประกอบชิ้นส่วน · `src/views/` แต่ละหน้า · `src/ui/` modal และเครื่องมือ · `src/data/` ข้อมูลคงที่ · `src/utils/` logic ที่มี unit test
+  - `src/app.ts` state, sync, auth, demo และการประกอบชิ้นส่วน · `src/state/` state เริ่มต้น + โหลดในเครื่อง · `src/render.ts` สั่งวาดใหม่ · `src/views/` แต่ละหน้า · `src/ui/` modal และเครื่องมือ · `src/data/` ข้อมูลคงที่ · `src/utils/` logic ที่มี unit test
 - `src/firebase.ts` & `src/services/cloudSync.ts` — การเชื่อมต่อ Firebase Auth (Google Sign-In) และ Firestore Real-time Sync
 - `firebase-applet-config.json` — ค่าการเชื่อมต่อ Firebase (สามารถ Override ด้วย Environment Variables บน Vercel ได้)
 - `firestore.rules` & `firebase-blueprint.json` — Security Rules และ Schema ของ Firestore
