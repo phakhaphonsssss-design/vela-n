@@ -172,7 +172,7 @@ export function renderCalendarView() {
     }).join('');
 
     viewport.innerHTML = `
-      <div class="overflow-x-auto">
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="ตารางรายสัปดาห์ เลื่อนซ้ายขวาได้">
         <div class="min-w-[820px]">
           <div class="grid grid-cols-8">
             <div class="p-3 text-center text-xs tabular-nums text-ink-2 border-b border-line">GMT+7</div>

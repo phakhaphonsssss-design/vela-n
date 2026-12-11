@@ -17,12 +17,12 @@ let resultsCmd: HTMLElement | null = null;
 export function renderCommandPaletteResults(query = '') {
   const q = query.trim().toLowerCase();
   const items = [
-    { title: 'ไปที่หน้า ภาพรวมรายวัน', sub: 'ทางลัดเมนู', action: () => ctx.switchView('today') },
-    { title: 'ไปที่หน้า แทร็กเกอร์ & Heatmap', sub: 'ทางลัดเมนู', action: () => ctx.switchView('habits') },
-    { title: 'ไปที่หน้า บันทึกอารมณ์', sub: 'ทางลัดเมนู', action: () => ctx.switchView('mood') },
-    { title: 'ไปที่หน้า งาน & กิจวัตร', sub: 'ทางลัดเมนู', action: () => ctx.switchView('todos') },
-    { title: 'ไปที่หน้า ปฏิทิน', sub: 'ทางลัดเมนู', action: () => ctx.switchView('calendar') },
-    { title: 'ไปที่หน้า สถิติ & กราฟใยแมงมุม', sub: 'ทางลัดเมนู', action: () => ctx.switchView('analytics') },
+    { title: 'ไปหน้าวันนี้', sub: 'ทางลัดเมนู', action: () => ctx.switchView('today') },
+    { title: 'ไปหน้านิสัย', sub: 'ทางลัดเมนู', action: () => ctx.switchView('habits') },
+    { title: 'ไปหน้าอารมณ์', sub: 'ทางลัดเมนู', action: () => ctx.switchView('mood') },
+    { title: 'ไปหน้างาน', sub: 'ทางลัดเมนู', action: () => ctx.switchView('todos') },
+    { title: 'ไปหน้าปฏิทิน', sub: 'ทางลัดเมนู', action: () => ctx.switchView('calendar') },
+    { title: 'ไปหน้าสรุป', sub: 'ทางลัดเมนู', action: () => ctx.switchView('analytics') },
     { title: 'สลับโหมดสี สว่าง / มืด', sub: 'การแสดงผล', action: toggleDarkMode },
     { title: 'ส่งออกรายงานตาราง CSV', sub: 'ส่งออกข้อมูล', action: exportCsvReport }
   ];

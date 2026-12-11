@@ -66,9 +66,9 @@ function renderOnboardingStep() {
             <span class="text-xs font-bold">${tr.name}</span>
           </div>
           <div class="flex items-center gap-2">
-            <input type="number" data-onboard-target="${tr.id}" value="${tr.target}" min="1" step="${tr.step || 1}" class="w-16 text-xs tabular-nums text-center bg-surface border border-line rounded-lg px-2 py-1" />
+            <input type="number" data-onboard-target="${tr.id}" aria-label="เป้าต่อวันของ${tr.name}" value="${tr.target}" min="1" step="${tr.step || 1}" class="w-16 text-xs tabular-nums text-center bg-surface border border-line rounded-lg px-2 py-1" />
             <span class="text-xs text-ink-2">${tr.unit}</span>
-            <select data-onboard-weekly="${tr.id}" class="text-xs bg-surface border border-line rounded-lg px-2 py-1">
+            <select data-onboard-weekly="${tr.id}" aria-label="จำนวนวันต่อสัปดาห์ของ${tr.name}" class="text-xs bg-surface border border-line rounded-lg px-2 py-1">
               ${[7, 6, 5, 4, 3, 2, 1].map((d) => `<option value="${d}" ${clampWeeklyGoal(tr.weeklyGoal ?? 7) === d ? 'selected' : ''}>${d === 7 ? 'ทุกวัน (7)' : `${d} วัน/สัปดาห์`}</option>`).join('')}
             </select>
           </div>
