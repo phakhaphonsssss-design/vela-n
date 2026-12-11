@@ -23,6 +23,7 @@
 }
 
 .dark {
+  color-scheme: dark; /* native date/time icons, selects and scrollbars */
   --vela-paper: #151B1E;
   --vela-surface: #1D2529;
   --vela-ink: #E7ECEA;

@@ -14,7 +14,7 @@ export function initNavigation(appCtx: AppCtx) {
 }
 
 const VIEW_TITLES: Record<string, string> = {
-  today: 'ภาพรวมชีวิตประจำวัน',
+  today: 'วันนี้',
   habits: 'นิสัย',
   mood: 'อารมณ์',
   todos: 'งาน',
