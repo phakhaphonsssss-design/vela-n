@@ -13,3 +13,4 @@ dev-dist
 # Playwright output
 test-results/
 playwright-report/
+screenshots/
