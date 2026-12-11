@@ -360,17 +360,17 @@
 
               <!-- Quick Inline Add Todo -->
               <form id="formQuickTodoHub" class="mb-4 space-y-2 bg-paper p-3 rounded-xl border border-line">
-                <input type="text" id="inputQuickTodoTitle" placeholder="เพิ่มงานของวันนี้ หรือพิมพ์งานซ้ำ..." required class="w-full bg-transparent text-sm font-medium text-ink focus:outline-none placeholder:text-ink-2" />
+                <input type="text" id="inputQuickTodoTitle" aria-label="งานใหม่" placeholder="เพิ่มงานของวันนี้ หรือพิมพ์งานซ้ำ..." required class="w-full bg-transparent text-sm font-medium text-ink placeholder:text-ink-2" />
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line">
                   <div class="flex flex-wrap items-center gap-2">
-                    <select id="selectQuickTodoPriority" class="text-xs tabular-nums bg-surface text-ink border border-line rounded-lg px-2 py-1">
+                    <select id="selectQuickTodoPriority" aria-label="ความสำคัญ" class="text-xs tabular-nums bg-surface text-ink border border-line rounded-lg px-2 py-1">
                       <option value="1">P1 สำคัญมาก</option>
                       <option value="2">P2 สำคัญ</option>
                       <option value="3" selected>P3 ปกติ</option>
                       <option value="4">P4 ทั่วไป</option>
                     </select>
-                    <input type="time" id="inputQuickTodoTime" value="09:00" class="text-xs tabular-nums bg-surface text-ink border border-line rounded-lg px-2 py-1" />
-                    <select id="selectQuickTodoCategory" class="text-xs bg-surface text-ink border border-line rounded-lg px-2 py-1">
+                    <input type="time" id="inputQuickTodoTime" aria-label="เวลา" value="09:00" class="text-xs tabular-nums bg-surface text-ink border border-line rounded-lg px-2 py-1" />
+                    <select id="selectQuickTodoCategory" aria-label="หมวดหมู่" class="text-xs bg-surface text-ink border border-line rounded-lg px-2 py-1">
                       <option value="work">งาน</option>
                       <option value="exercise">ออกกำลังกาย</option>
                       <option value="rest">ช่วงพัก</option>
@@ -378,7 +378,7 @@
                       <option value="personal">เรื่องส่วนตัว</option>
                       <option value="anniversary">วันเกิด/วันสำคัญ</option>
                     </select>
-                    <select id="selectQuickTodoRecurrence" class="text-xs bg-surface text-ink border border-line rounded-lg px-2 py-1" title="ตั้งค่าการทำซ้ำ">
+                    <select id="selectQuickTodoRecurrence" aria-label="การทำซ้ำ" class="text-xs bg-surface text-ink border border-line rounded-lg px-2 py-1" title="ตั้งค่าการทำซ้ำ">
                       <option value="once">เฉพาะวันนี้</option>
                       <option value="yearly">ทุกปี · วันสำคัญ/วันเกิด</option>
                       <option value="daily">ทุกวัน</option>
@@ -430,7 +430,7 @@
 
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <input type="file" id="inputPhotoUpload" accept="image/*" multiple class="hidden" />
-              <input type="text" id="inputPhotoCaptionDraft" placeholder="เขียนคำบรรยายภาพ..." class="text-[13px] bg-paper text-ink border border-line rounded-lg px-3 py-2 w-44 sm:w-52 focus:outline-none placeholder:text-ink-2" />
+              <input type="text" id="inputPhotoCaptionDraft" aria-label="คำบรรยายภาพ" placeholder="เขียนคำบรรยายภาพ..." class="text-[13px] bg-paper text-ink border border-line rounded-lg px-3 py-2 w-44 sm:w-52 placeholder:text-ink-2" />
               <button type="button" id="btnTriggerPhotoUpload" class="px-4 py-2 rounded-lg text-[13px] font-medium bg-focus text-white dark:text-zinc-950 hover:opacity-90 transition flex items-center gap-2">
                 <span>＋ เลือกรูป</span>
               </button>
@@ -476,12 +476,12 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
             <div>
-              <label class="block text-[13px] leading-[1.55] font-medium text-ink mb-1">เรื่องที่ทำได้ดีในวันนี้</label>
-              <input type="text" id="inputDailyWin" placeholder="เช่น โฟกัสงานสำคัญเสร็จก่อนเที่ยง, วิ่งครบตามเป้า..." class="w-full text-[13px] sm:text-sm bg-paper text-ink border border-line rounded-lg px-4 py-2 placeholder:text-ink-2 focus:outline-none" />
+              <label for="inputDailyWin" class="block text-[13px] leading-[1.55] font-medium text-ink mb-1">เรื่องที่ทำได้ดีในวันนี้</label>
+              <input type="text" id="inputDailyWin" placeholder="เช่น โฟกัสงานสำคัญเสร็จก่อนเที่ยง, วิ่งครบตามเป้า..." class="w-full text-[13px] sm:text-sm bg-paper text-ink border border-line rounded-lg px-4 py-2 placeholder:text-ink-2" />
             </div>
             <div>
-              <label class="block text-[13px] leading-[1.55] font-medium text-ink mb-1">สิ่งที่รู้สึกขอบคุณ / บันทึกสั้นๆ</label>
-              <input type="text" id="inputDailyGratitude" placeholder="เช่น ขอบคุณตัวเองที่พักผ่อนตรงเวลา, อากาศดี..." class="w-full text-[13px] sm:text-sm bg-paper text-ink border border-line rounded-lg px-4 py-2 placeholder:text-ink-2 focus:outline-none" />
+              <label for="inputDailyGratitude" class="block text-[13px] leading-[1.55] font-medium text-ink mb-1">สิ่งที่รู้สึกขอบคุณ / บันทึกสั้นๆ</label>
+              <input type="text" id="inputDailyGratitude" placeholder="เช่น ขอบคุณตัวเองที่พักผ่อนตรงเวลา, อากาศดี..." class="w-full text-[13px] sm:text-sm bg-paper text-ink border border-line rounded-lg px-4 py-2 placeholder:text-ink-2" />
             </div>
           </div>
           </div>
@@ -761,9 +761,9 @@
             <!-- Custom Start & End Date Pickers -->
             <div class="flex items-center gap-1.5 bg-zinc-50 dark:bg-zinc-800/70 border border-zinc-200 dark:border-zinc-700 rounded-xl px-2.5 py-1.5">
               <span class="text-[11px] font-mono text-zinc-400">ตั้งแต่</span>
-              <input type="date" id="inputAnalyticsStartDate" class="text-xs font-mono bg-transparent focus:outline-none" />
+              <input type="date" id="inputAnalyticsStartDate" class="text-xs font-mono bg-transparent" />
               <span class="text-[11px] font-mono text-zinc-400">ถึง</span>
-              <input type="date" id="inputAnalyticsEndDate" class="text-xs font-mono bg-transparent focus:outline-none" />
+              <input type="date" id="inputAnalyticsEndDate" class="text-xs font-mono bg-transparent" />
               <button type="button" id="btnApplyCustomRange" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900">ดูกราฟ</button>
             </div>
             <button type="button" id="btnExportCsvReport" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition flex items-center gap-1.5" title="ส่งออกข้อมูลเป็นไฟล์ตาราง CSV สำหรับเปิดใน Excel หรือ Google Sheets">
@@ -930,41 +930,41 @@
   <!-- ========================================================= -->
   <!-- MODAL 1: CUSTOM HABIT TRACKER BUILDER (Forte Customization) -->
   <!-- ========================================================= -->
-  <div id="modalTrackerBuilder" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
-    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+  <div id="modalTrackerBuilder" role="dialog" aria-modal="true" aria-labelledby="modalTrackerTitle" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
+    <div class="bg-surface border border-line rounded-2xl max-w-md w-full p-6 space-y-4 shadow-lg">
       <div class="flex items-center justify-between">
-        <h3 id="modalTrackerTitle" class="text-lg font-bold">สร้างหัวข้อแทร็กชีวิตใหม่</h3>
-        <button id="btnCloseTrackerModal" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200">✕</button>
+        <h3 id="modalTrackerTitle" class="text-[17px] leading-[1.45] font-semibold text-ink">สร้างหัวข้อแทร็กชีวิตใหม่</h3>
+        <button type="button" id="btnCloseTrackerModal" aria-label="ปิด" class="w-11 h-11 -mr-2 shrink-0 rounded-lg text-ink-2 hover:bg-paper hover:text-ink flex items-center justify-center">✕</button>
       </div>
       <form id="formCustomTracker" class="space-y-3.5">
         <input type="hidden" id="inputTrackerEditId" value="" />
         <div>
-          <label class="block text-xs font-medium text-zinc-500 mb-1">ชื่อหัวข้อที่ต้องการแทร็ก</label>
-          <input type="text" id="inputTrackerName" placeholder="เช่น นั่งสมาธิ, วิ่งโซน 2, ลดน้ำตาล, เขียนโค้ด" required class="w-full text-sm bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2" />
+          <label for="inputTrackerName" class="block text-xs font-medium text-ink-2 mb-1">ชื่อหัวข้อที่ต้องการแทร็ก</label>
+          <input type="text" id="inputTrackerName" placeholder="เช่น นั่งสมาธิ, วิ่งโซน 2, ลดน้ำตาล, เขียนโค้ด" required class="w-full text-sm bg-paper border border-line rounded-lg px-3.5 py-2" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-zinc-500 mb-1">ไอคอน</label>
-            <input type="text" id="inputTrackerIcon" value="🌱" maxlength="4" required class="w-full text-sm bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2 text-center" />
+            <label for="inputTrackerIcon" class="block text-xs font-medium text-ink-2 mb-1">ไอคอน</label>
+            <input type="text" id="inputTrackerIcon" value="🌱" maxlength="4" required class="w-full text-sm bg-paper border border-line rounded-lg px-3.5 py-2 text-center" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-zinc-500 mb-1">หน่วยนับ</label>
-            <input type="text" id="inputTrackerUnit" placeholder="ชม. / นาที / แก้ว / ครั้ง" value="นาที" required class="w-full text-sm bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2" />
+            <label for="inputTrackerUnit" class="block text-xs font-medium text-ink-2 mb-1">หน่วยนับ</label>
+            <input type="text" id="inputTrackerUnit" placeholder="ชม. / นาที / แก้ว / ครั้ง" value="นาที" required class="w-full text-sm bg-paper border border-line rounded-lg px-3.5 py-2" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-zinc-500 mb-1">เป้าหมายต่อวัน</label>
-            <input type="number" id="inputTrackerTarget" value="30" min="1" step="0.5" required class="w-full text-sm font-mono bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2" />
+            <label for="inputTrackerTarget" class="block text-xs font-medium text-ink-2 mb-1">เป้าหมายต่อวัน</label>
+            <input type="number" id="inputTrackerTarget" value="30" min="1" step="0.5" required class="w-full text-sm tabular-nums bg-paper border border-line rounded-lg px-3.5 py-2" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-zinc-500 mb-1">ค่าที่เพิ่มต่อการกด</label>
-            <input type="number" id="inputTrackerStep" value="5" min="0.5" step="0.5" required class="w-full text-sm font-mono bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2" />
+            <label for="inputTrackerStep" class="block text-xs font-medium text-ink-2 mb-1">ค่าที่เพิ่มต่อการกด</label>
+            <input type="number" id="inputTrackerStep" value="5" min="0.5" step="0.5" required class="w-full text-sm tabular-nums bg-paper border border-line rounded-lg px-3.5 py-2" />
           </div>
         </div>
         <div>
-          <label for="selectTrackerWeeklyGoal" class="block text-xs font-medium text-zinc-500 mb-1">ความถี่เป้าหมายรายสัปดาห์ (Flexible Streak)</label>
-          <select id="selectTrackerWeeklyGoal" class="w-full text-xs sm:text-sm bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2">
+          <label for="selectTrackerWeeklyGoal" class="block text-xs font-medium text-ink-2 mb-1">ความถี่เป้าหมายต่อสัปดาห์</label>
+          <select id="selectTrackerWeeklyGoal" class="w-full text-xs sm:text-sm bg-paper border border-line rounded-lg px-3.5 py-2">
             <option value="7" selected>ทำทุกวัน (7 วัน/สัปดาห์ · นับวันติด)</option>
             <option value="6">6 วัน/สัปดาห์ (มีวันพักได้ 1 วัน)</option>
             <option value="5">5 วัน/สัปดาห์ (เช่น จันทร์–ศุกร์)</option>
@@ -975,7 +975,7 @@
           </select>
         </div>
         <div>
-          <label class="block text-xs font-medium text-zinc-500 mb-1.5">สีของหัวข้อนี้</label>
+          <p class="block text-xs font-medium text-ink-2 mb-1.5">สีของหัวข้อนี้</p>
           <div id="trackerColorPicker" class="grid grid-cols-3 gap-2">
             <button type="button" data-color="emerald" aria-pressed="false" class="color-choice min-h-11 rounded-lg border border-line flex items-center justify-center gap-2 text-[13px] text-ink"><span class="w-4 h-4 rounded-full bg-core"></span>ฐานชีวิต</button>
             <button type="button" data-color="indigo" aria-pressed="false" class="color-choice min-h-11 rounded-lg border border-line flex items-center justify-center gap-2 text-[13px] text-ink"><span class="w-4 h-4 rounded-full bg-focus"></span>อนาคต</button>
@@ -983,8 +983,8 @@
           </div>
         </div>
         <div class="pt-2 flex items-center justify-end gap-2">
-          <button type="button" id="btnCancelTrackerModal" class="px-4 py-2 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">ยกเลิก</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900">บันทึกหัวข้อแทร็ก</button>
+          <button type="button" id="btnCancelTrackerModal" class="px-4 py-2 rounded-lg text-xs font-medium border border-line">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 rounded-lg text-xs font-semibold bg-focus text-white dark:text-zinc-950">บันทึกหัวข้อแทร็ก</button>
         </div>
       </form>
     </div>
@@ -993,23 +993,23 @@
   <!-- ========================================================= -->
   <!-- MODAL 2: NEW TASK / RECURRING ROUTINE MODAL (Todoist)     -->
   <!-- ========================================================= -->
-  <div id="modalTaskBuilder" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
-    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+  <div id="modalTaskBuilder" role="dialog" aria-modal="true" aria-label="เพิ่มงานหรือกิจวัตร" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
+    <div class="bg-surface border border-line rounded-2xl max-w-md w-full p-6 space-y-4 shadow-lg">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold">เพิ่ม To-Do หรือกิจวัตรที่ทำซ้ำๆ</h3>
-        <button id="btnCloseTaskModal" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200">✕</button>
+        <h3 class="text-[17px] leading-[1.45] font-semibold text-ink">เพิ่มงานหรือกิจวัตร</h3>
+        <button type="button" id="btnCloseTaskModal" aria-label="ปิด" class="w-11 h-11 -mr-2 shrink-0 rounded-lg text-ink-2 hover:bg-paper hover:text-ink flex items-center justify-center">✕</button>
       </div>
       <form id="formModalTask" class="space-y-3.5">
         <input type="hidden" id="inputModalTaskEditId" value="" />
         <input type="hidden" id="inputModalTaskEditIsRoutine" value="false" />
         <div>
-          <label class="block text-xs font-medium text-zinc-500 mb-1">ชื่องาน / กิจวัตร</label>
-          <input type="text" id="inputModalTaskTitle" placeholder="เช่น วิ่ง 5 กม., ประชุมทีม, พักสายตา 15 นาที" required class="w-full text-sm bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2" />
+          <label for="inputModalTaskTitle" class="block text-xs font-medium text-ink-2 mb-1">ชื่องาน / กิจวัตร</label>
+          <input type="text" id="inputModalTaskTitle" placeholder="เช่น วิ่ง 5 กม., ประชุมทีม, พักสายตา 15 นาที" required class="w-full text-sm bg-paper border border-line rounded-lg px-3.5 py-2" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-zinc-500 mb-1">ระดับความสำคัญ</label>
-            <select id="selectModalTaskPriority" class="w-full text-xs font-mono bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-2">
+            <label for="selectModalTaskPriority" class="block text-xs font-medium text-ink-2 mb-1">ระดับความสำคัญ</label>
+            <select id="selectModalTaskPriority" class="w-full text-xs tabular-nums bg-paper border border-line rounded-lg px-3 py-2">
               <option value="1">P1 · สำคัญที่สุด</option>
               <option value="2">P2 · สำคัญมาก</option>
               <option value="3" selected>P3 · ปกติ</option>
@@ -1017,8 +1017,8 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-zinc-500 mb-1">หมวดหมู่</label>
-            <select id="selectModalTaskCategory" class="w-full text-xs bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-2">
+            <label for="selectModalTaskCategory" class="block text-xs font-medium text-ink-2 mb-1">หมวดหมู่</label>
+            <select id="selectModalTaskCategory" class="w-full text-xs bg-paper border border-line rounded-lg px-3 py-2">
               <option value="work">งานเดิมๆ / งานหลัก</option>
               <option value="exercise">การออกกำลังกาย</option>
               <option value="rest">ช่วงพักผ่อน</option>
@@ -1031,18 +1031,18 @@
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-zinc-500 mb-1">เวลาเริ่ม</label>
-            <input type="time" id="inputModalTaskTime" value="10:00" class="w-full text-xs font-mono bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-2" />
+            <label for="inputModalTaskTime" class="block text-xs font-medium text-ink-2 mb-1">เวลาเริ่ม</label>
+            <input type="time" id="inputModalTaskTime" value="10:00" class="w-full text-xs tabular-nums bg-paper border border-line rounded-lg px-3 py-2" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-zinc-500 mb-1">ระยะเวลานาที</label>
-            <input type="number" id="inputModalTaskDuration" value="45" min="5" step="5" class="w-full text-xs font-mono bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-2" />
+            <label for="inputModalTaskDuration" class="block text-xs font-medium text-ink-2 mb-1">ระยะเวลานาที</label>
+            <input type="number" id="inputModalTaskDuration" value="45" min="5" step="5" class="w-full text-xs tabular-nums bg-paper border border-line rounded-lg px-3 py-2" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-zinc-500 mb-1">รูปแบบการจัดตาราง</label>
-            <select id="selectModalTaskRecurrence" class="w-full text-xs bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-2">
+            <label for="selectModalTaskRecurrence" class="block text-xs font-medium text-ink-2 mb-1">รูปแบบการจัดตาราง</label>
+            <select id="selectModalTaskRecurrence" class="w-full text-xs bg-paper border border-line rounded-lg px-3 py-2">
               <option value="once">ทำเฉพาะวันที่เลือก</option>
               <option value="daily">ทำซ้ำทุกวัน</option>
               <option value="weekdays">จันทร์ - ศุกร์</option>
@@ -1051,13 +1051,13 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-zinc-500 mb-1">วันที่ตรงกับเหตุการณ์</label>
-            <input type="date" id="inputModalTaskDate" class="w-full text-xs font-mono bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-2" />
+            <label for="inputModalTaskDate" class="block text-xs font-medium text-ink-2 mb-1">วันที่ตรงกับเหตุการณ์</label>
+            <input type="date" id="inputModalTaskDate" class="w-full text-xs tabular-nums bg-paper border border-line rounded-lg px-3 py-2" />
           </div>
         </div>
         <div class="pt-2 flex items-center justify-end gap-2">
-          <button type="button" id="btnCancelTaskModal" class="px-4 py-2 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700">ยกเลิก</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900">บันทึกงาน</button>
+          <button type="button" id="btnCancelTaskModal" class="px-4 py-2 rounded-lg text-xs font-medium border border-line">ยกเลิก</button>
+          <button type="submit" class="px-5 py-2 rounded-lg text-xs font-semibold bg-focus text-white dark:text-zinc-950">บันทึกงาน</button>
         </div>
       </form>
     </div>
@@ -1066,41 +1066,41 @@
   <!-- ========================================================= -->
   <!-- MODAL 3: FIREBASE GOOGLE AUTHENTICATION & CLOUD SYNC      -->
   <!-- ========================================================= -->
-  <div id="modalAuth" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4">
-    <div class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-5 shadow-2xl">
+  <div id="modalAuth" role="dialog" aria-modal="true" aria-label="บัญชีและการตั้งค่า" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4">
+    <div class="bg-surface border border-line rounded-2xl max-w-md w-full p-6 sm:p-7 space-y-5 shadow-lg">
       <!-- Top Brand & Close -->
       <div class="flex items-start justify-between">
         <div class="flex items-center gap-3">
           <img src="/icon-192.png" alt="VELA Logo" class="w-11 h-11 rounded-2xl object-cover shrink-0" />
           <div>
-            <h3 class="text-lg font-bold tracking-tight">เข้าสู่ระบบ VELA</h3>
-            <p class="text-xs text-zinc-500 dark:text-zinc-400">ซิงค์ข้อมูลตารางชีวิตและอารมณ์ข้ามทุกอุปกรณ์ผ่าน Firebase</p>
+            <h3 class="text-[17px] leading-[1.45] font-semibold text-ink">เข้าสู่ระบบ VELA</h3>
+            <p class="text-xs text-ink-2">ซิงค์ข้อมูลตารางชีวิตและอารมณ์ข้ามทุกอุปกรณ์ผ่าน Firebase</p>
           </div>
         </div>
-        <button id="btnCloseAuthModal" aria-label="ปิดหน้าต่างเข้าสู่ระบบ" class="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white flex items-center justify-center">✕</button>
+        <button type="button" id="btnCloseAuthModal" aria-label="ปิดหน้าต่างเข้าสู่ระบบ" class="w-11 h-11 -mr-2 shrink-0 rounded-lg text-ink-2 hover:bg-paper hover:text-ink flex items-center justify-center">✕</button>
       </div>
 
       <!-- Logged-in Active Profile Card -->
-      <div id="authLoggedInPanel" class="hidden p-4 rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/80 space-y-3.5">
+      <div id="authLoggedInPanel" class="hidden p-4 rounded-2xl bg-paper border border-line space-y-3.5">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-sm">✓</div>
+            <div class="w-9 h-9 rounded-xl bg-core text-white dark:text-zinc-950 flex items-center justify-center font-bold text-sm">✓</div>
             <div>
-              <p class="text-xs text-emerald-700 dark:text-emerald-300 font-semibold">เชื่อมต่อ Firebase เรียบร้อยแล้ว</p>
-              <p id="authCurrentUserEmail" class="text-sm font-mono font-bold mt-0.5">user@example.com</p>
+              <p class="text-xs text-core font-semibold">เชื่อมต่อ Firebase เรียบร้อยแล้ว</p>
+              <p id="authCurrentUserEmail" class="text-sm tabular-nums font-bold mt-0.5">user@example.com</p>
             </div>
           </div>
-          <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold bg-emerald-600 text-white">ซิงค์อัตโนมัติ</span>
+          <span class="px-2.5 py-1 rounded-full text-xs tabular-nums font-semibold bg-core text-white dark:text-zinc-950">ซิงค์อัตโนมัติ</span>
         </div>
         <div class="flex gap-2">
-          <button type="button" id="btnCloudPullNow" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">ดึงข้อมูลล่าสุดลงเครื่องนี้</button>
-          <button type="button" id="btnSignOut" class="px-4 py-2.5 rounded-xl text-xs font-semibold border border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40">ออกจากระบบ</button>
+          <button type="button" id="btnCloudPullNow" class="flex-1 py-2.5 rounded-lg text-xs font-semibold bg-focus text-white dark:text-zinc-950 hover:opacity-90">ดึงข้อมูลล่าสุดลงเครื่องนี้</button>
+          <button type="button" id="btnSignOut" class="px-4 py-2.5 rounded-lg text-xs font-semibold border border-line text-danger hover:bg-danger/10">ออกจากระบบ</button>
         </div>
       </div>
 
       <!-- Guest Sign-In Container -->
       <div id="authGuestContainer" class="space-y-4">
-        <button type="button" id="btnGoogleOAuth" class="w-full py-3.5 px-4 rounded-2xl text-sm font-semibold bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-100 border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-700/80 flex items-center justify-center gap-3">
+        <button type="button" id="btnGoogleOAuth" class="w-full py-3.5 px-4 rounded-2xl text-sm font-semibold bg-surface text-ink border border-line hover:bg-paper flex items-center justify-center gap-3">
           <svg class="w-5 h-5" viewBox="0 0 24 24">
             <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
             <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
@@ -1112,28 +1112,28 @@
 
         <div id="authFeedbackMsg" class="text-xs font-medium hidden p-3 rounded-xl"></div>
 
-        <p class="text-[11px] text-center text-zinc-500 dark:text-zinc-400 leading-relaxed">
+        <p class="text-xs text-center text-ink-2 leading-relaxed">
           ข้อมูลของคุณถูกเข้ารหัสและแยกเก็บเป็นส่วนตัวตามบัญชี Google บน Firebase Cloud Firestore
         </p>
       </div>
 
       <!-- App Utilities & Danger Zone (Safely tucked away from main top bar) -->
-      <div class="pt-4 border-t border-zinc-200/80 dark:border-zinc-800 space-y-2.5">
-        <p class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">ตั้งค่าแอป & จัดการข้อมูล</p>
+      <div class="pt-4 border-t border-line space-y-2.5">
+        <p class="text-xs tabular-nums text-ink-2">ตั้งค่าแอป & จัดการข้อมูล</p>
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="btnInstallAppFromAuth" class="py-2 px-3 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-950/70 transition">
+          <button type="button" id="btnInstallAppFromAuth" class="py-2 px-3 rounded-lg text-xs font-semibold bg-surface text-ink border border-line hover:bg-paper transition">
             ติดตั้งแอป (PWA)
           </button>
-          <button type="button" id="btnTryDemoFromAuth" class="py-2 px-3 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition">
-            โหมดตัวอย่าง (Demo)
+          <button type="button" id="btnTryDemoFromAuth" class="py-2 px-3 rounded-lg text-xs font-semibold bg-surface text-ink border border-line hover:bg-paper transition">
+            โหมดตัวอย่าง
           </button>
         </div>
-        <div class="p-3 rounded-2xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200/70 dark:border-rose-900/60 flex items-center justify-between gap-3">
+        <div class="p-3 rounded-2xl border border-line flex items-center justify-between gap-3">
           <div class="min-w-0">
-            <p class="text-xs font-bold text-rose-700 dark:text-rose-300">โซนอันตราย (Danger Zone)</p>
-            <p class="text-[11px] text-rose-600/80 dark:text-rose-400/80">รีเซ็ตข้อมูลบันทึกทั้งหมดกลับเป็นศูนย์</p>
+            <p class="text-[13px] font-medium text-ink">ล้างข้อมูลทั้งหมด</p>
+            <p class="text-xs text-ink-2">ลบทุกอย่างที่บันทึกไว้ เริ่มใหม่จากศูนย์</p>
           </div>
-          <button type="button" id="btnClearAllData" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 shrink-0 transition">
+          <button type="button" id="btnClearAllData" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-danger text-danger hover:bg-danger/10 shrink-0 transition">
             ล้างข้อมูลเป็นศูนย์
           </button>
         </div>
@@ -1144,21 +1144,20 @@
   <!-- ========================================================= -->
   <!-- MODAL 5: CURATED LIFE TRACKER TEMPLATE LIBRARY            -->
   <!-- ========================================================= -->
-  <div id="modalPresetLibrary" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4">
-    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-2xl w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+  <div id="modalPresetLibrary" role="dialog" aria-modal="true" aria-label="คลังหัวข้อแนะนำ" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4">
+    <div class="bg-surface border border-line rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-lg max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-semibold">QUANTIFIED SELF · RECOMMENDED METRICS</span>
-          <h3 class="text-lg font-bold mt-1">คลังหัวข้อแทร็กชีวิตแนะนำ</h3>
+          <h3 class="text-[17px] leading-[1.45] font-semibold text-ink">คลังหัวข้อแทร็กชีวิตแนะนำ</h3>
         </div>
-        <button id="btnClosePresetLibrary" class="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white flex items-center justify-center">✕</button>
+        <button type="button" id="btnClosePresetLibrary" aria-label="ปิด" class="w-11 h-11 -mr-2 shrink-0 rounded-lg text-ink-2 hover:bg-paper hover:text-ink flex items-center justify-center">✕</button>
       </div>
-      <p class="text-xs text-zinc-500 dark:text-zinc-400">
+      <p class="text-xs text-ink-2">
         เลือกหัวข้อที่ตรงกับเป้าหมายของคุณเพื่อเพิ่มเข้าสู่ตารางบันทึกประจำวันและกราฟสมดุลชีวิต:
       </p>
       <div id="presetLibraryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       <div class="flex justify-end pt-2">
-        <button type="button" id="btnClosePresetLibraryBottom" class="px-5 py-2 rounded-xl text-xs font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900">ปิดหน้าต่าง</button>
+        <button type="button" id="btnClosePresetLibraryBottom" class="px-5 py-2 rounded-lg text-xs font-semibold bg-focus text-white dark:text-zinc-950">ปิดหน้าต่าง</button>
       </div>
     </div>
   </div>
@@ -1166,18 +1165,18 @@
   <!-- ========================================================= -->
   <!-- MODAL 6: FULLSCREEN PHOTO LIGHTBOX & CAPTION EDITOR       -->
   <!-- ========================================================= -->
-  <div id="modalPhotoLightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
-    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
-      <div class="p-4 border-b border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between">
+  <div id="modalPhotoLightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
+    <div class="bg-surface border border-line rounded-2xl max-w-3xl w-full overflow-hidden shadow-lg flex flex-col max-h-[92vh]">
+      <div class="p-4 border-b border-line flex items-center justify-between">
         <div>
-          <span id="lightboxDateBadge" class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">2026-11-04</span>
+          <span id="lightboxDateBadge" class="text-xs tabular-nums text-ink-2">2026-11-04</span>
           <h4 id="lightboxTitle" class="text-sm font-bold">ภาพความทรงจำประจำวัน</h4>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" id="btnDeleteLightboxPhoto" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/40">
+          <button type="button" id="btnDeleteLightboxPhoto" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-danger border border-line hover:bg-danger/10">
             ลบรูปนี้
           </button>
-          <button type="button" id="btnClosePhotoLightbox" class="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white flex items-center justify-center">✕</button>
+          <button type="button" id="btnClosePhotoLightbox" aria-label="ปิด" class="w-11 h-11 -mr-2 shrink-0 rounded-lg text-ink-2 hover:bg-paper hover:text-ink flex items-center justify-center">✕</button>
         </div>
       </div>
 
@@ -1185,9 +1184,9 @@
         <img id="lightboxImageEl" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Daily Memory" class="max-w-full max-h-[65vh] object-contain" />
       </div>
 
-      <div class="p-4 bg-zinc-50 dark:bg-zinc-900 border-t border-zinc-200/80 dark:border-zinc-800 flex flex-col sm:flex-row items-center gap-2">
-        <input type="text" id="inputLightboxCaption" placeholder="เพิ่มหรือแก้ไขคำบรรยายภาพ..." class="flex-1 w-full text-xs sm:text-sm bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3.5 py-2" />
-        <button type="button" id="btnSaveLightboxCaption" class="w-full sm:w-auto px-5 py-2 rounded-xl text-xs font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 shrink-0">
+      <div class="p-4 bg-paper border-t border-line flex flex-col sm:flex-row items-center gap-2">
+        <input type="text" id="inputLightboxCaption" aria-label="คำบรรยายภาพ" placeholder="เพิ่มหรือแก้ไขคำบรรยายภาพ..." class="flex-1 w-full text-xs sm:text-sm bg-surface border border-line rounded-lg px-3.5 py-2" />
+        <button type="button" id="btnSaveLightboxCaption" class="w-full sm:w-auto px-5 py-2 rounded-lg text-xs font-semibold bg-focus text-white dark:text-zinc-950 shrink-0">
           บันทึกคำบรรยาย
         </button>
       </div>
@@ -1197,31 +1196,31 @@
   <!-- ========================================================= -->
   <!-- MODAL 7: SAFETY CONFIRMATION MODAL FOR DESTRUCTIVE ACTIONS -->
   <!-- ========================================================= -->
-  <div id="modalConfirmAction" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4">
-    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+  <div id="modalConfirmAction" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4">
+    <div class="bg-surface border border-line rounded-2xl max-w-md w-full p-6 space-y-4 shadow-lg">
       <div class="flex items-start gap-3.5">
-        <div id="confirmModalIconBox" class="w-11 h-11 rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xl shrink-0 font-bold">
-          ⚠️
+        <div id="confirmModalIconBox" class="w-11 h-11 rounded-2xl bg-danger/10 text-danger flex items-center justify-center text-xl shrink-0 font-bold">
+          !
         </div>
         <div class="flex-1 min-w-0">
-          <h3 id="confirmModalTitle" class="text-base sm:text-lg font-bold leading-snug">ยืนยันการทำรายการ</h3>
-          <p id="confirmModalMessage" class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
+          <h3 id="confirmModalTitle" class="text-[17px] leading-[1.45] font-semibold text-ink">ยืนยันการทำรายการ</h3>
+          <p id="confirmModalMessage" class="text-xs sm:text-sm text-ink-2 mt-1 leading-relaxed">
             คุณแน่ใจหรือไม่ว่าต้องการดำเนินการนี้?
           </p>
         </div>
       </div>
 
       <!-- Optional extra safety checkbox for full data wipe -->
-      <label id="confirmSafetyCheckWrapper" class="hidden items-center gap-2.5 p-3 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-800/70 cursor-pointer select-none">
-        <input type="checkbox" id="chkConfirmWipeUnderstand" class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500" />
-        <span class="text-xs font-semibold text-rose-800 dark:text-rose-300">ฉันเข้าใจว่าข้อมูลที่บันทึกไว้จะถูกรีเซ็ตเป็นศูนย์</span>
+      <label id="confirmSafetyCheckWrapper" class="hidden items-center gap-2.5 p-3 rounded-2xl bg-paper border border-line cursor-pointer select-none">
+        <input type="checkbox" id="chkConfirmWipeUnderstand" class="w-4 h-4 rounded accent-danger" />
+        <span class="text-xs font-semibold text-ink">ฉันเข้าใจว่าข้อมูลที่บันทึกไว้จะถูกรีเซ็ตเป็นศูนย์</span>
       </label>
 
       <div class="flex items-center justify-end gap-2.5 pt-2">
-        <button type="button" id="btnCancelConfirmModal" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition">
+        <button type="button" id="btnCancelConfirmModal" class="px-4 py-2.5 rounded-lg text-xs font-semibold bg-paper text-ink hover:bg-paper transition">
           ยกเลิก
         </button>
-        <button type="button" id="btnExecuteConfirmModal" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-40 disabled:cursor-not-allowed transition">
+        <button type="button" id="btnExecuteConfirmModal" class="px-5 py-2.5 rounded-lg text-xs font-bold bg-danger text-white dark:text-zinc-950 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition">
           ยืนยัน
         </button>
       </div>
@@ -1231,45 +1230,45 @@
   <!-- ========================================================= -->
   <!-- MODAL 8: INSTALL AS NATIVE-LIKE APP (PWA GUIDE & TRIGGER) -->
   <!-- ========================================================= -->
-  <div id="modalInstallApp" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4">
-    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+  <div id="modalInstallApp" role="dialog" aria-modal="true" aria-label="ติดตั้งแอป" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4">
+    <div class="bg-surface border border-line rounded-2xl max-w-md w-full p-6 space-y-4 shadow-lg">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl font-bold">📲</div>
+          <div class="w-10 h-10 rounded-2xl bg-focus/10 text-focus flex items-center justify-center text-xl font-bold"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg></div>
           <div>
-            <h3 class="text-base sm:text-lg font-bold">ติดตั้ง VELA เป็นแอปประจำเครื่อง</h3>
-            <p class="text-xs text-zinc-500 dark:text-zinc-400">เปิดใช้งานเต็มจอ ไม่มีแถบเบราว์เซอร์กวนใจ</p>
+            <h3 class="text-[17px] leading-[1.45] font-semibold text-ink">ติดตั้ง VELA เป็นแอปประจำเครื่อง</h3>
+            <p class="text-xs text-ink-2">เปิดใช้งานเต็มจอ ไม่มีแถบเบราว์เซอร์กวนใจ</p>
           </div>
         </div>
-        <button type="button" id="btnCloseInstallModal" class="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white flex items-center justify-center">✕</button>
+        <button type="button" id="btnCloseInstallModal" aria-label="ปิด" class="w-11 h-11 -mr-2 shrink-0 rounded-lg text-ink-2 hover:bg-paper hover:text-ink flex items-center justify-center">✕</button>
       </div>
 
-      <div id="installNativePromptBox" class="hidden p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 space-y-2.5">
-        <p class="text-xs font-semibold text-indigo-900 dark:text-indigo-200">เบราว์เซอร์ของคุณรองรับการติดตั้งแอปโดยตรง!</p>
-        <button type="button" id="btnTriggerNativeInstall" class="w-full py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700">
+      <div id="installNativePromptBox" class="hidden p-4 rounded-2xl bg-paper border border-line space-y-2.5">
+        <p class="text-xs font-semibold text-ink">เบราว์เซอร์ของคุณรองรับการติดตั้งแอปโดยตรง!</p>
+        <button type="button" id="btnTriggerNativeInstall" class="w-full py-2.5 rounded-lg text-xs font-bold bg-focus text-white dark:text-zinc-950 hover:opacity-90">
           กดที่นี่เพื่อติดตั้งแอป VELA ทันที
         </button>
       </div>
 
       <div class="space-y-2.5 text-xs">
-        <div class="p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/80 dark:border-zinc-700/80 space-y-1">
-          <p class="font-bold text-zinc-800 dark:text-zinc-100">บนคอมพิวเตอร์ (Chrome / Edge / Brave)</p>
-          <p class="text-zinc-500 dark:text-zinc-400 leading-relaxed">คลิกปุ่มไอคอน <strong>ติดตั้ง VELA</strong> (รูปหน้าจอมีลูกศรลง) ที่ด้านขวาของแถบพิมพ์ URL ด้านบน หรือไปที่เมนู <strong>⋮ → บันทึกและแชร์ → ติดตั้งหน้าเว็บเป็นแอป</strong></p>
+        <div class="p-3.5 rounded-2xl bg-paper border border-line space-y-1">
+          <p class="font-bold text-ink">บนคอมพิวเตอร์ (Chrome / Edge / Brave)</p>
+          <p class="text-ink-2 leading-relaxed">คลิกปุ่มไอคอน <strong>ติดตั้ง VELA</strong> (รูปหน้าจอมีลูกศรลง) ที่ด้านขวาของแถบพิมพ์ URL ด้านบน หรือไปที่เมนู <strong>⋮ → บันทึกและแชร์ → ติดตั้งหน้าเว็บเป็นแอป</strong></p>
         </div>
 
-        <div class="p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/80 dark:border-zinc-700/80 space-y-1">
-          <p class="font-bold text-zinc-800 dark:text-zinc-100">บน iPhone / iPad (Safari)</p>
-          <p class="text-zinc-500 dark:text-zinc-400 leading-relaxed">แตะปุ่ม <strong>แชร์ (Share)</strong> ที่แถบด้านล่าง แล้วเลื่อนลงมาเลือก <strong>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</strong></p>
+        <div class="p-3.5 rounded-2xl bg-paper border border-line space-y-1">
+          <p class="font-bold text-ink">บน iPhone / iPad (Safari)</p>
+          <p class="text-ink-2 leading-relaxed">แตะปุ่ม <strong>แชร์ (Share)</strong> ที่แถบด้านล่าง แล้วเลื่อนลงมาเลือก <strong>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</strong></p>
         </div>
 
-        <div class="p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/80 dark:border-zinc-700/80 space-y-1">
-          <p class="font-bold text-zinc-800 dark:text-zinc-100">บนมือถือ Android (Chrome)</p>
-          <p class="text-zinc-500 dark:text-zinc-400 leading-relaxed">แตะปุ่มเมนู <strong>⋮</strong> มุมขวาบน แล้วเลือก <strong>"ติดตั้งแอป" (Install app)</strong> หรือ <strong>"เพิ่มลงในหน้าจอหลัก"</strong></p>
+        <div class="p-3.5 rounded-2xl bg-paper border border-line space-y-1">
+          <p class="font-bold text-ink">บนมือถือ Android (Chrome)</p>
+          <p class="text-ink-2 leading-relaxed">แตะปุ่มเมนู <strong>⋮</strong> มุมขวาบน แล้วเลือก <strong>"ติดตั้งแอป" (Install app)</strong> หรือ <strong>"เพิ่มลงในหน้าจอหลัก"</strong></p>
         </div>
       </div>
 
       <div class="flex justify-end pt-1">
-        <button type="button" id="btnCloseInstallModalBottom" class="px-5 py-2 rounded-xl text-xs font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900">เข้าใจแล้ว</button>
+        <button type="button" id="btnCloseInstallModalBottom" class="px-5 py-2 rounded-lg text-xs font-semibold bg-focus text-white dark:text-zinc-950">เข้าใจแล้ว</button>
       </div>
     </div>
   </div>
@@ -1277,11 +1276,11 @@
   <!-- ========================================================= -->
   <!-- MODAL 9: COMMAND PALETTE & GLOBAL SEARCH (Ctrl+K / Cmd+K) -->
   <!-- ========================================================= -->
-  <div id="modalCommandPalette" class="fixed inset-0 z-50 hidden items-start justify-center bg-black/65 pt-16 sm:pt-24 p-4">
-    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-xl w-full overflow-hidden shadow-2xl">
-      <div class="p-3.5 border-b border-zinc-200/80 dark:border-zinc-800 flex items-center gap-2.5">
-        <input type="text" id="inputCommandSearch" placeholder="ค้นหางาน, บันทึกประจำวัน, คำบรรยายรูป, หรือพิมพ์คำสั่งลัด..." class="flex-1 text-sm bg-transparent focus:outline-none" />
-        <button type="button" id="btnCloseCommandPalette" class="px-2.5 py-1 rounded-lg text-xs font-mono bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white">ESC</button>
+  <div id="modalCommandPalette" role="dialog" aria-modal="true" aria-label="ค้นหา" class="fixed inset-0 z-50 hidden items-start justify-center bg-black/65 pt-16 sm:pt-24 p-4">
+    <div class="bg-surface border border-line rounded-2xl max-w-xl w-full overflow-hidden shadow-lg">
+      <div class="p-3.5 border-b border-line flex items-center gap-2.5">
+        <input type="text" id="inputCommandSearch" aria-label="ค้นหา" placeholder="ค้นหางาน, บันทึกประจำวัน, คำบรรยายรูป, หรือพิมพ์คำสั่งลัด..." class="flex-1 text-sm bg-transparent" />
+        <button type="button" id="btnCloseCommandPalette" class="px-2.5 py-1 rounded-lg text-xs tabular-nums bg-paper text-ink-2 hover:text-ink">ESC</button>
       </div>
       <div id="commandPaletteResults" class="max-h-80 overflow-y-auto p-2 space-y-1"></div>
     </div>
@@ -1290,47 +1289,46 @@
   <!-- ========================================================= -->
   <!-- MODAL 10: 3-STEP QUICK ONBOARDING WIZARD                  -->
   <!-- ========================================================= -->
-  <div id="modalOnboarding" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4">
-    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-lg w-full p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+  <div id="modalOnboarding" role="dialog" aria-modal="true" aria-labelledby="onboardingStepTitle" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4">
+    <div class="bg-surface border border-line rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-lg max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <span id="onboardingStepLabel" class="text-[11px] font-mono uppercase tracking-wider text-indigo-600 dark:text-indigo-400 font-semibold">ขั้นตอนที่ 1 / 3</span>
-          <h3 id="onboardingStepTitle" class="text-lg font-bold mt-0.5">เลือก 3–6 เรื่องที่คุณอยากดูแล</h3>
+          <span id="onboardingStepLabel" class="text-xs tabular-nums text-ink-2">ขั้นตอนที่ 1 / 3</span>
+          <h3 id="onboardingStepTitle" class="text-[17px] leading-[1.45] font-semibold text-ink">เลือก 3–6 เรื่องที่คุณอยากดูแล</h3>
         </div>
-        <button type="button" id="btnCloseOnboardingModal" aria-label="ปิดหน้าต่างตั้งค่าเริ่มต้น" class="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white flex items-center justify-center">✕</button>
+        <button type="button" id="btnCloseOnboardingModal" aria-label="ปิดหน้าต่างตั้งค่าเริ่มต้น" class="w-11 h-11 -mr-2 shrink-0 rounded-lg text-ink-2 hover:bg-paper hover:text-ink flex items-center justify-center">✕</button>
       </div>
 
       <!-- Step 1: Pick Trackers -->
       <div id="onboardingStep1" class="space-y-3">
-        <p class="text-xs text-zinc-500 dark:text-zinc-400">เลือกหัวข้อที่สำคัญกับชีวิตช่วงนี้ (สามารถเพิ่มหรือแก้ไขภายหลังได้ตลอด)</p>
+        <p class="text-xs text-ink-2">เลือกหัวข้อที่สำคัญกับชีวิตช่วงนี้ (สามารถเพิ่มหรือแก้ไขภายหลังได้ตลอด)</p>
         <div id="onboardingHabitPicker" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
       </div>
 
       <!-- Step 2: Customize Daily Target & Weekly Frequency -->
       <div id="onboardingStep2" class="hidden space-y-3">
-        <p class="text-xs text-zinc-500 dark:text-zinc-400">ตั้งเป้าหมายต่อวัน และจำนวนวันต่อสัปดาห์แบบยืดหยุ่น (จะได้ไม่กดดันจนเลิกทำ)</p>
+        <p class="text-xs text-ink-2">ตั้งเป้าหมายต่อวัน และจำนวนวันต่อสัปดาห์แบบยืดหยุ่น (จะได้ไม่กดดันจนเลิกทำ)</p>
         <div id="onboardingTargetsList" class="space-y-2.5"></div>
       </div>
 
       <!-- Step 3: Ready Summary -->
       <div id="onboardingStep3" class="hidden space-y-4 text-center py-3">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-3xl">✨</div>
         <div class="space-y-1">
           <h4 class="text-base font-bold">พร้อมเริ่มต้นสร้างสมดุลชีวิตแล้ว!</h4>
-          <p id="onboardingSummaryText" class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">ระบบเตรียมแทร็กเกอร์และเป้าหมายรายสัปดาห์ให้คุณเรียบร้อยแล้ว</p>
+          <p id="onboardingSummaryText" class="text-xs text-ink-2 leading-relaxed">ระบบเตรียมแทร็กเกอร์และเป้าหมายรายสัปดาห์ให้คุณเรียบร้อยแล้ว</p>
         </div>
-        <div class="p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/80 dark:border-zinc-700/80 text-xs text-left space-y-1.5 text-zinc-600 dark:text-zinc-300">
+        <div class="p-3.5 rounded-2xl bg-paper border border-line text-xs text-left space-y-1.5 text-ink-2">
           <p>• กดปุ่ม <strong>ตั้งเป็นวันพัก</strong> ได้ทุกเมื่อในวันที่เหนื่อย เพื่อรักษา Streak ไว้</p>
           <p>• กด <strong>สรุปสัปดาห์</strong> เพื่อดูภาพรวมและนิสัยที่ช่วยให้อารมณ์ดีที่สุด</p>
           <p>• ใช้งานออฟไลน์ได้เต็มรูปแบบและซิงค์อัตโนมัติเมื่อต่ออินเทอร์เน็ต</p>
         </div>
       </div>
 
-      <div class="flex items-center justify-between pt-2 border-t border-zinc-100 dark:border-zinc-800">
-        <button type="button" id="btnOnboardingPrev" class="hidden px-4 py-2 rounded-xl text-xs font-semibold border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800">← ย้อนกลับ</button>
+      <div class="flex items-center justify-between pt-2 border-t border-line">
+        <button type="button" id="btnOnboardingPrev" class="hidden px-4 py-2 rounded-lg text-xs font-semibold border border-line hover:bg-paper">← ย้อนกลับ</button>
         <div class="flex items-center gap-2 ml-auto">
-          <button type="button" id="btnOnboardingNext" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:opacity-90">ถัดไป →</button>
-          <button type="button" id="btnOnboardingFinish" class="hidden px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700">เริ่มใช้งาน VELA</button>
+          <button type="button" id="btnOnboardingNext" class="px-5 py-2.5 rounded-lg text-xs font-bold bg-focus text-white dark:text-zinc-950 hover:opacity-90">ถัดไป →</button>
+          <button type="button" id="btnOnboardingFinish" class="hidden px-5 py-2.5 rounded-lg text-xs font-bold bg-focus text-white dark:text-zinc-950 hover:opacity-90">เริ่มใช้งาน VELA</button>
         </div>
       </div>
     </div>
@@ -1339,24 +1337,23 @@
   <!-- ========================================================= -->
   <!-- MODAL 11: WEEKLY REVIEW SCORECARD & SHAREABLE SUMMARY     -->
   <!-- ========================================================= -->
-  <div id="modalWeeklyReview" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4">
-    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+  <div id="modalWeeklyReview" role="dialog" aria-modal="true" aria-label="สรุปสัปดาห์" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4">
+    <div class="bg-surface border border-line rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-lg max-h-[90vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-2">
         <div>
-          <span class="text-[11px] font-mono uppercase tracking-wider text-indigo-600 dark:text-indigo-400 font-semibold">WEEKLY REVIEW · สรุปประจำสัปดาห์</span>
-          <h3 class="text-lg sm:text-xl font-bold mt-0.5">ภาพรวมสมดุลชีวิต 7 วันล่าสุด</h3>
-          <p id="weeklyReviewRangeText" class="text-xs font-mono text-zinc-500 dark:text-zinc-400"></p>
+          <h3 class="text-[17px] leading-[1.45] font-semibold text-ink">ภาพรวมสมดุลชีวิต 7 วันล่าสุด</h3>
+          <p id="weeklyReviewRangeText" class="text-xs tabular-nums text-ink-2"></p>
         </div>
-        <button type="button" id="btnCloseWeeklyReview" aria-label="ปิดหน้าต่างสรุปสัปดาห์" class="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white flex items-center justify-center">✕</button>
+        <button type="button" id="btnCloseWeeklyReview" aria-label="ปิดหน้าต่างสรุปสัปดาห์" class="w-11 h-11 -mr-2 shrink-0 rounded-lg text-ink-2 hover:bg-paper hover:text-ink flex items-center justify-center">✕</button>
       </div>
 
       <div id="weeklyReviewModalBody" class="space-y-3.5"></div>
 
-      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
-        <button type="button" id="btnCopyWeeklyReview" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition">
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-line">
+        <button type="button" id="btnCopyWeeklyReview" class="px-4 py-2.5 rounded-lg text-xs font-bold bg-focus text-white dark:text-zinc-950 hover:opacity-90 transition">
           คัดลอกสรุปแชร์ / เก็บไว้ดู
         </button>
-        <button type="button" id="btnCloseWeeklyReviewBottom" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200">ปิด</button>
+        <button type="button" id="btnCloseWeeklyReviewBottom" class="px-4 py-2.5 rounded-lg text-xs font-semibold bg-paper text-ink">ปิด</button>
       </div>
     </div>
   </div>
@@ -1385,7 +1382,7 @@
   </div>
 
   <!-- OFFLINE STATUS INDICATOR (Hidden while online) -->
-  <div id="offlineStatusBanner" role="status" class="hidden fixed bottom-20 lg:bottom-6 left-4 z-40 px-3.5 py-2 rounded-2xl bg-amber-400 text-zinc-900 text-xs font-bold shadow-lg flex items-center gap-2">
+  <div id="offlineStatusBanner" role="status" class="hidden fixed bottom-20 lg:bottom-6 left-4 z-40 px-3.5 py-2 rounded-2xl bg-recharge text-zinc-950 text-xs font-medium shadow-lg flex items-center gap-2">
     <span>โหมดออฟไลน์ · บันทึกลงเครื่องและซิงค์ให้อัตโนมัติเมื่อมีเน็ต</span>
   </div>
 

@@ -42,15 +42,15 @@ function renderOnboardingStep() {
       picker.innerHTML = ONBOARDING_CATALOG.map((item) => {
         const selected = onboardingDraftTrackers.some((t) => t.id === item.id);
         return `
-          <button type="button" data-onboard-toggle="${item.id}" class="p-3 rounded-2xl border text-left transition flex items-center justify-between gap-2 ${selected ? 'border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/40' : 'border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800/60'}">
+          <button type="button" data-onboard-toggle="${item.id}" class="p-3 rounded-2xl border text-left transition flex items-center justify-between gap-2 ${selected ? 'border-focus bg-focus/10' : 'border-line hover:bg-paper'}">
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="text-xl">${item.icon}</span>
               <div class="min-w-0">
                 <p class="text-xs font-bold truncate">${item.name}</p>
-                <p class="text-[10px] font-mono text-zinc-500">${item.target} ${item.unit}/วัน</p>
+                <p class="text-xs tabular-nums text-ink-2">${item.target} ${item.unit}/วัน</p>
               </div>
             </div>
-            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${selected ? 'bg-indigo-600 text-white' : 'bg-zinc-200 dark:bg-zinc-700 text-zinc-500'}">${selected ? '✓' : '+'}</span>
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${selected ? 'bg-focus text-white dark:text-zinc-950' : 'bg-zinc-200 dark:bg-zinc-700 text-ink-2'}">${selected ? '✓' : '+'}</span>
           </button>
         `;
       }).join('');
@@ -60,15 +60,15 @@ function renderOnboardingStep() {
     const list = document.getElementById('onboardingTargetsList');
     if (list) {
       list.innerHTML = onboardingDraftTrackers.map((tr) => `
-        <div class="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200/80 dark:border-zinc-700/80 flex flex-wrap items-center justify-between gap-2">
+        <div class="p-3 rounded-2xl bg-paper border border-line flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-[130px]">
             <span class="text-lg">${tr.icon}</span>
             <span class="text-xs font-bold">${tr.name}</span>
           </div>
           <div class="flex items-center gap-2">
-            <input type="number" data-onboard-target="${tr.id}" value="${tr.target}" min="1" step="${tr.step || 1}" class="w-16 text-xs font-mono text-center bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg px-2 py-1" />
-            <span class="text-[11px] text-zinc-500">${tr.unit}</span>
-            <select data-onboard-weekly="${tr.id}" class="text-xs bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-lg px-2 py-1">
+            <input type="number" data-onboard-target="${tr.id}" value="${tr.target}" min="1" step="${tr.step || 1}" class="w-16 text-xs tabular-nums text-center bg-surface border border-line rounded-lg px-2 py-1" />
+            <span class="text-xs text-ink-2">${tr.unit}</span>
+            <select data-onboard-weekly="${tr.id}" class="text-xs bg-surface border border-line rounded-lg px-2 py-1">
               ${[7, 6, 5, 4, 3, 2, 1].map((d) => `<option value="${d}" ${clampWeeklyGoal(tr.weeklyGoal ?? 7) === d ? 'selected' : ''}>${d === 7 ? 'ทุกวัน (7)' : `${d} วัน/สัปดาห์`}</option>`).join('')}
             </select>
           </div>

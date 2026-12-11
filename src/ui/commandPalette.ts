@@ -54,13 +54,13 @@ export function renderCommandPaletteResults(query = '') {
 
   const filtered = items.filter(it => !q || it.title.toLowerCase().includes(q) || it.sub.toLowerCase().includes(q)).slice(0, 12);
   resultsCmd.innerHTML = filtered.map((it, idx) => `
-    <button type="button" data-cmd-idx="${idx}" class="w-full p-2.5 rounded-2xl hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-between gap-3 text-left transition">
+    <button type="button" data-cmd-idx="${idx}" class="w-full p-2.5 rounded-2xl hover:bg-paper flex items-center justify-between gap-3 text-left transition">
       <div class="flex items-center gap-2.5 min-w-0">
         <span class="text-xs font-semibold truncate">${it.title}</span>
       </div>
-      <span class="text-[10px] font-mono text-zinc-400 shrink-0">${it.sub}</span>
+      <span class="text-xs tabular-nums text-ink-2 shrink-0">${it.sub}</span>
     </button>
-  `).join('') || '<p class="text-xs text-zinc-400 py-6 text-center">ไม่พบรายการที่ค้นหา</p>';
+  `).join('') || '<p class="text-xs text-ink-2 py-6 text-center">ไม่พบรายการที่ค้นหา</p>';
 
   resultsCmd.querySelectorAll('[data-cmd-idx]').forEach(btn => {
     btn.addEventListener('click', () => {

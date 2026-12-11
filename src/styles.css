@@ -231,6 +231,16 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   outline-offset: 2px;
 }
 
+/* Dialogs: scroll inside the sheet on short screens, 44px fields and buttons */
+[id^="modal"] > div {
+  max-height: 92dvh;
+  overflow-y: auto;
+}
+
+[id^="modal"] :is(button, input:not([type="checkbox"]), select) {
+  min-height: 2.75rem;
+}
+
 #mobileFabWrap {
   bottom: calc(5rem + env(safe-area-inset-bottom));
 }

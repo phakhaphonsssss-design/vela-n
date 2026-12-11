@@ -51,7 +51,7 @@ export function renderTodosView() {
         return `
           <div class="p-2.5 rounded-xl bg-paper border border-line space-y-1">
             <div class="flex items-start gap-2">
-              <button type="button" data-toggle-task="${t.id}" data-is-routine="${t.isRoutine}" data-task-date="${d}" aria-label="${t.completed ? 'ยกเลิกว่าเสร็จ' : 'ทำเสร็จ'}: ${t.title}" aria-pressed="${!!t.completed}"
+              <button type="button" data-toggle-task="${t.id}" data-is-routine="${t.isRoutine}" data-task-date="${d}" aria-label="${t.completed ? 'ยกเลิกว่าเสร็จ' : 'ทำเสร็จ'}: ${t.title.replace(/"/g, '&quot;')}" aria-pressed="${!!t.completed}"
                 class="tap-target mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center text-xs shrink-0 ${t.completed ? 'bg-core border-core text-white dark:text-zinc-950' : pMeta.ring}">
                 ${t.completed ? '✓' : ''}
               </button>
@@ -104,7 +104,7 @@ export function renderTodosView() {
           return `
             <div class="p-3.5 rounded-xl border border-line flex items-center justify-between gap-3">
               <div class="flex items-center gap-3">
-                <button type="button" data-toggle-task="${t.id}" data-is-routine="${t.isRoutine}" data-task-date="${d}" aria-label="${t.completed ? 'ยกเลิกว่าเสร็จ' : 'ทำเสร็จ'}: ${t.title}" aria-pressed="${!!t.completed}"
+                <button type="button" data-toggle-task="${t.id}" data-is-routine="${t.isRoutine}" data-task-date="${d}" aria-label="${t.completed ? 'ยกเลิกว่าเสร็จ' : 'ทำเสร็จ'}: ${t.title.replace(/"/g, '&quot;')}" aria-pressed="${!!t.completed}"
                   class="tap-target w-6 h-6 shrink-0 rounded-lg border-2 flex items-center justify-center ${t.completed ? 'bg-core border-core text-white dark:text-zinc-950' : pMeta.ring}">
                   ${t.completed ? '✓' : ''}
                 </button>
