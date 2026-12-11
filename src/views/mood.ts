@@ -24,15 +24,15 @@ export function renderMoodAtlasView() {
 
     const pills = matchingEmotions.map(e => {
       const isSelected = ctx.state.selectedEmotionDraft === e.id;
-      const ringClass = isSelected ? 'ring-2 ring-zinc-900 dark:ring-white font-bold scale-[1.03]' : '';
+      const ringClass = isSelected ? 'ring-2 ring-ink' : '';
       return `
-        <button type="button" data-pick-emotion="${e.id}"
-          class="emotion-pill px-3 py-2 rounded-xl border text-left flex items-center justify-between gap-2 ${q.pillClass} ${ringClass}">
-          <span class="flex items-center gap-1.5 min-w-0">
-            <span class="text-base">${e.emoji}</span>
-            <span class="text-xs font-semibold truncate">${e.th}</span>
+        <button type="button" data-pick-emotion="${e.id}" aria-pressed="${isSelected}"
+          class="emotion-pill min-h-11 px-3 py-2 rounded-lg border text-left flex items-center gap-2 ${q.pillClass} ${ringClass}">
+          <span class="text-base shrink-0" aria-hidden="true">${e.emoji}</span>
+          <span class="min-w-0">
+            <span class="block text-[13px] leading-snug font-medium">${e.th}</span>
+            <span class="block text-xs leading-snug text-ink-2">${e.en}</span>
           </span>
-          <span class="text-[10px] font-mono opacity-75 shrink-0">${e.en}</span>
         </button>
       `;
     }).join('');
@@ -41,13 +41,13 @@ export function renderMoodAtlasView() {
       <div class="p-4 rounded-2xl border ${q.bgClass} space-y-3 ${qFilter !== 'all' ? 'md:col-span-2' : ''}">
         <div class="flex items-center justify-between">
           <div>
-            <h4 class="text-sm font-bold">${q.title}</h4>
-            <p class="text-xs opacity-75">${q.subtitle}</p>
+            <h4 class="text-[15px] font-medium text-ink flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background-color:${q.hex}"></span>${q.title}</h4>
+            <p class="text-xs text-ink-2">${q.subtitle}</p>
           </div>
-          <span class="text-xs font-mono px-2 py-0.5 rounded-full bg-white/60 dark:bg-zinc-900/60">${matchingEmotions.length} อารมณ์</span>
+          <span class="text-xs tabular-nums text-ink-2 shrink-0">${matchingEmotions.length} อารมณ์</span>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          ${pills || '<p class="text-xs text-zinc-400 col-span-4">ไม่พบคำค้นหานี้ในโซนนี้</p>'}
+        <div class="grid grid-cols-2 sm:grid-cols-3 ${qFilter !== 'all' ? 'xl:grid-cols-4' : ''} gap-2">
+          ${pills || '<p class="text-xs text-ink-2 col-span-4">ไม่พบคำค้นหานี้ในโซนนี้</p>'}
         </div>
       </div>
     `;
@@ -58,13 +58,23 @@ export function renderMoodAtlasView() {
   const badge = document.getElementById('selectedEmotionPreviewBadge');
   badge.textContent = `${chosen.emoji} ${chosen.th} (${chosen.en}) · ${chosen.quadrantTitle}`;
 
+  // Highlight the active quadrant filter
+  document.querySelectorAll('.qfilter-btn').forEach(btn => {
+    const active = btn.getAttribute('data-qfilter') === qFilter;
+    btn.setAttribute('aria-pressed', String(active));
+    btn.className = active
+      ? 'qfilter-btn px-3 min-h-11 rounded-full text-xs font-semibold border border-focus bg-focus/10 text-focus flex items-center gap-2'
+      : 'qfilter-btn px-3 min-h-11 rounded-full text-xs font-medium border border-line bg-surface text-ink hover:bg-paper flex items-center gap-2';
+  });
+
   // Highlight active context tags
   document.querySelectorAll('.ctx-tag').forEach(btn => {
     const ctxTag = btn.getAttribute('data-ctx');
     const active = ctx.state.selectedMoodContexts.includes(ctxTag);
+    btn.setAttribute('aria-pressed', String(active));
     btn.className = active
-      ? 'ctx-tag px-2.5 py-0.5 rounded-md text-xs font-semibold bg-zinc-900 text-white dark:bg-white dark:text-zinc-900'
-      : 'ctx-tag px-2.5 py-0.5 rounded-md text-xs border border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-300';
+      ? 'ctx-tag px-3 min-h-11 lg:min-h-9 rounded-full text-xs font-semibold border border-focus bg-focus/10 text-focus'
+      : 'ctx-tag px-3 min-h-11 lg:min-h-9 rounded-full text-xs font-medium border border-line bg-surface text-ink';
   });
 
   // Render 180-Day Emotion Heatmap
@@ -76,11 +86,12 @@ export function renderMoodAtlasView() {
     const mList = ctx.state.moods[d] || [];
     const latest = mList[mList.length - 1];
     const emo = latest ? EMOTION_BY_ID[latest.emotionId] : null;
-    const hex = emo ? emo.hex : (document.documentElement.classList.contains('dark') ? '#27272A' : '#F4F4F5');
-    const isSel = d === ctx.state.selectedDate ? 'ring-2 ring-zinc-900 dark:ring-white' : '';
-    cells.push(`<button type="button" data-jumpdate="${d}" style="background-color:${hex}" class="w-4 h-4 rounded-[4px] heatmap-cell ${isSel}" title="${d}: ${emo ? emo.emoji + ' ' + emo.th + ' (' + emo.en + ')' : 'ไม่มีบันทึก'}"></button>`);
+    const hex = emo ? emo.hex : (document.documentElement.classList.contains('dark') ? '#2C3639' : '#EEF1EF');
+    const isSel = d === ctx.state.selectedDate ? 'ring-2 ring-ink' : '';
+    cells.push(`<button type="button" data-jumpdate="${d}" style="background-color:${hex}" aria-label="${d}: ${emo ? emo.th : 'ไม่มีบันทึก'}" class="w-4 h-4 rounded-[4px] heatmap-cell ${isSel}" title="${d}: ${emo ? emo.emoji + ' ' + emo.th + ' (' + emo.en + ')' : 'ไม่มีบันทึก'}"></button>`);
   }
   hmContainer.innerHTML = `<div class="grid grid-rows-7 grid-flow-col gap-1.5 w-max">${cells.join('')}</div>`;
+  hmContainer.scrollLeft = hmContainer.scrollWidth; // start at today, not six months ago
 
   // Render recent mood cards
   const historyEl = document.getElementById('moodHistoryCards');
@@ -95,14 +106,14 @@ export function renderMoodAtlasView() {
   historyEl.innerHTML = recentDays.map(item => {
     const emo = EMOTION_BY_ID[item.entry.emotionId] || EMOTION_BY_ID.calm;
     return `
-      <div data-jumpdate="${item.date}" class="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 hover:border-zinc-400 cursor-pointer transition flex items-start gap-3">
+      <div data-jumpdate="${item.date}" class="p-3.5 rounded-2xl border border-line hover:bg-paper cursor-pointer transition flex items-start gap-3">
         <span class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0" style="background-color:${emo.hex}25">${emo.emoji}</span>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span class="text-xs font-bold">${emo.th} (${emo.en})</span>
-            <span class="text-[10px] font-mono text-zinc-400">${item.date}</span>
+            <span class="text-xs tabular-nums text-ink-2">${item.date}</span>
           </div>
-          <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">${item.entry.note || 'เช็คอินอารมณ์ประจำวัน'}</p>
+          <p class="text-xs text-ink-2 truncate mt-0.5">${item.entry.note || 'เช็คอินอารมณ์ประจำวัน'}</p>
         </div>
       </div>
     `;

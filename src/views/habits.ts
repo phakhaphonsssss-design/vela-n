@@ -103,6 +103,9 @@ export function renderFullHabitHeatmaps() {
       </div>
     `;
   }).join('');
+
+  // Start at today, not at the oldest day
+  container.querySelectorAll('.overflow-x-auto').forEach(el => { el.scrollLeft = el.scrollWidth; });
 }
 
 export function bindHabitsEvents() {
