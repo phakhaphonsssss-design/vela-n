@@ -1,6 +1,6 @@
 import './styles.css';
-import { registerSW } from 'virtual:pwa-register';
 import { startApp } from './app';
+import { setupAppUpdates } from './ui/appUpdate';
 
 function renderRuntimeErrorBanner(message: string) {
   let banner = document.getElementById('velaRuntimeErrorBanner');
@@ -32,12 +32,7 @@ function setupOfflineBanner() {
 
 // Register Workbox PWA Service Worker cleanly outside iframe previews
 if ('serviceWorker' in navigator && window.self === window.top) {
-  registerSW({
-    immediate: true,
-    onOfflineReady() {
-      // App shell is precached and ready for offline usage
-    },
-  });
+  setupAppUpdates();
 }
 
 window.addEventListener('unhandledrejection', (event) => {

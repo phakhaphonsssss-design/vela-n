@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt', // the user presses Reload (src/ui/appUpdate.ts); never reload by itself
       includeAssets: ['icon-128.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'],
       manifest: {
         id: '/',
