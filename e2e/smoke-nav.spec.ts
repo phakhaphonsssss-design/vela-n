@@ -17,8 +17,13 @@ test.describe('Demo mode navigation, dark mode, and JSON export', () => {
     await expect(page.locator('#demoModeBanner')).toBeVisible();
   });
 
-  test('opens all 6 views without errors', async ({ page }) => {
+  test('opens all 6 views without errors', async ({ page }, testInfo) => {
     await expect(page.locator('#view-today')).toBeVisible();
+    // 'calendar' follows 'todos' on purpose: on mobile it is a tab of the tasks page
+    if (testInfo.project.name === 'mobile') {
+      await expect(page.locator('.nav-btn-mobile')).toHaveCount(5);
+      await expect(page.locator('[data-nav="calendar"]').filter({ visible: true })).toHaveCount(0);
+    }
 
     for (const view of VIEWS) {
       const navButton = page.locator(`[data-nav="${view}"]`).filter({ visible: true });

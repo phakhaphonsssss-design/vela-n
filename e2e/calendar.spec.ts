@@ -19,6 +19,8 @@ test.describe('Demo mode calendar', () => {
     await page.goto('/?demo=1');
     await expect(page.locator('#demoModeBanner')).toBeVisible();
 
+    // On mobile the calendar is a tab of the tasks page
+    await page.locator('[data-nav="todos"]').filter({ visible: true }).click();
     const calNav = page.locator('[data-nav="calendar"]').filter({ visible: true });
     await expect(calNav).toHaveCount(1);
     await calNav.click();

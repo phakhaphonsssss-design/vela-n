@@ -23,24 +23,22 @@
 <body class="min-h-screen flex flex-col lg:flex-row bg-surface-50 dark:bg-surface-950 text-zinc-900 dark:text-zinc-100 selection:bg-indigo-500 selection:text-white transition-colors duration-200">
 
   <!-- LEFT SIDEBAR (Desktop Navigation) -->
-  <aside class="hidden lg:flex lg:w-64 xl:w-72 lg:flex-col lg:fixed lg:inset-y-0 border-r border-zinc-200/80 dark:border-zinc-800/80 bg-surface z-30 select-none">
+  <aside class="hidden lg:flex lg:w-64 xl:w-72 lg:flex-col lg:fixed lg:inset-y-0 border-r border-line bg-surface z-30 select-none">
     <!-- Brand Header -->
-    <div class="p-5 flex items-center justify-between border-b border-zinc-200/70 dark:border-zinc-800/70">
+    <div class="p-5 flex items-center justify-between border-b border-line">
       <div class="flex items-center gap-3">
         <img src="/icon-192.png" alt="VELA Logo" class="w-10 h-10 rounded-xl object-cover shrink-0" />
         <div>
           <div class="flex items-center gap-1.5">
             <span class="font-bold tracking-tight text-base">VELA</span>
-            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">เวลา</span>
           </div>
-          <p class="text-xs text-zinc-500 dark:text-zinc-400">พื้นที่จัดการชีวิตประจำวัน</p>
         </div>
       </div>
       <div class="flex items-center gap-1 shrink-0">
-        <button type="button" id="btnInstallAppDesktop" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 hover:bg-indigo-500/25 transition flex items-center gap-1 whitespace-nowrap shrink-0" title="ติดตั้งเป็นแอปลงเครื่อง">
+        <button type="button" id="btnInstallAppDesktop" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border border-line text-focus hover:bg-paper transition flex items-center gap-1 whitespace-nowrap shrink-0" title="ติดตั้งเป็นแอปลงเครื่อง">
           <span>ติดตั้งแอป</span>
         </button>
-        <button id="btnThemeDesktop" aria-label="สลับโหมดสี" class="p-2 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition shrink-0" title="สลับโหมดสี">
+        <button id="btnThemeDesktop" aria-label="สลับโหมดสี" class="p-2 rounded-lg text-ink-2 hover:text-ink hover:bg-paper transition shrink-0" title="สลับโหมดสี">
         <svg id="iconSunDesktop" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
         <svg id="iconMoonDesktop" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
@@ -48,17 +46,17 @@
     </div>
 
     <!-- Selected Date Quick Switcher -->
-    <div class="px-4 py-3.5 bg-zinc-50/70 dark:bg-zinc-900/50 border-b border-zinc-200/70 dark:border-zinc-800/70">
+    <div class="px-4 py-3.5 bg-paper border-b border-line">
       <div class="flex items-center justify-between mb-1.5">
-        <span class="text-[11px] font-mono uppercase tracking-wider text-zinc-400">วันที่กำลังดู / บันทึก</span>
-        <button id="btnJumpTodaySidebar" class="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:underline">วันนี้</button>
+        <span class="text-xs tabular-nums text-ink-2">วันที่กำลังดู / บันทึก</span>
+        <button id="btnJumpTodaySidebar" class="text-xs font-medium text-focus hover:underline">วันนี้</button>
       </div>
       <div class="flex items-center gap-1.5">
-        <button id="btnPrevDaySidebar" class="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-white dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300" title="วันก่อนหน้า">
+        <button id="btnPrevDaySidebar" class="p-1.5 rounded-lg border border-line hover:bg-paper text-ink-2" title="วันก่อนหน้า">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
         </button>
-        <input type="date" id="inputGlobalDate" class="w-full text-xs font-mono bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg px-2.5 py-1.5 text-center focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-        <button id="btnNextDaySidebar" class="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-white dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300" title="วันถัดไป">
+        <input type="date" id="inputGlobalDate" aria-label="วันที่กำลังดู" class="w-full text-xs tabular-nums bg-surface border border-line rounded-lg px-2.5 py-1.5 text-center" />
+        <button id="btnNextDaySidebar" class="p-1.5 rounded-lg border border-line hover:bg-paper text-ink-2" title="วันถัดไป">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
         </button>
       </div>
@@ -66,58 +64,58 @@
 
     <!-- Navigation Links -->
     <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-      <button data-nav="today" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+      <button data-nav="today" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all">
         <span class="flex items-center gap-3">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-          <span>ภาพรวมรายวัน</span>
+          <span>วันนี้</span>
         </span>
-        <span id="badgeTodayPending" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">0</span>
+        <span id="badgeTodayPending" class="text-xs tabular-nums px-2 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-ink">0</span>
       </button>
 
-      <button data-nav="habits" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+      <button data-nav="habits" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all">
         <span class="flex items-center gap-3">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-          <span>แทร็กเกอร์ & Heatmap</span>
+          <span>นิสัย</span>
         </span>
-        <span id="badgeTrackersCount" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">5</span>
+        <span id="badgeTrackersCount" class="text-xs tabular-nums px-2 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-ink">5</span>
       </button>
 
-      <button data-nav="mood" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+      <button data-nav="mood" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all">
         <span class="flex items-center gap-3">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-          <span>บันทึกอารมณ์</span>
+          <span>อารมณ์</span>
         </span>
         <span id="badgeMoodDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
       </button>
 
-      <button data-nav="todos" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+      <button data-nav="todos" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all">
         <span class="flex items-center gap-3">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          <span>งาน & กิจวัตร</span>
+          <span>งาน</span>
         </span>
-        <span id="badgeRoutinesCount" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">0</span>
+        <span id="badgeRoutinesCount" class="text-xs tabular-nums px-2 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-ink">0</span>
       </button>
 
-      <button data-nav="calendar" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+      <button data-nav="calendar" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all">
         <span class="flex items-center gap-3">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
           <span>ปฏิทิน</span>
         </span>
       </button>
 
-      <button data-nav="analytics" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+      <button data-nav="analytics" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all">
         <span class="flex items-center gap-3">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
-          <span>สถิติ & กราฟ</span>
+          <span>สรุป</span>
         </span>
       </button>
 
       <!-- Quick Today Emotion Card in Sidebar -->
-      <div class="pt-4 mt-4 border-t border-zinc-200/70 dark:border-zinc-800/70 space-y-3">
-        <div class="p-3.5 rounded-2xl bg-zinc-100/80 dark:bg-zinc-800/50 border border-zinc-200/60 dark:border-zinc-700/60">
+      <div class="pt-4 mt-4 border-t border-line space-y-3">
+        <div class="p-3.5 rounded-2xl bg-paper border border-line">
           <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400">อารมณ์ของวันที่เลือก</span>
-            <button type="button" id="btnSidebarLogMood" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20">+ เช็คอิน</button>
+            <span class="text-xs tabular-nums text-ink-2">อารมณ์ของวันที่เลือก</span>
+            <button type="button" id="btnSidebarLogMood" class="px-2 py-0.5 rounded-md text-xs font-semibold text-focus hover:underline">+ เช็คอิน</button>
           </div>
           <div id="sidebarMoodPreview" class="text-sm font-semibold flex items-center gap-2">
             <span>ยังไม่ได้เช็คอินอารมณ์</span>
@@ -125,23 +123,23 @@
         </div>
 
         <!-- Built-in Focus / Pomodoro Timer Widget -->
-        <div class="p-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-2.5">
+        <div class="p-3.5 rounded-2xl bg-surface border border-line space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-mono uppercase text-amber-600 dark:text-amber-400 font-semibold">จับเวลาโฟกัส</span>
+            <span class="text-xs text-ink-2">จับเวลาโฟกัส</span>
             <div class="flex items-center gap-1">
-              <button type="button" data-timer-preset="25" class="timer-preset-btn px-1.5 py-0.5 rounded text-[10px] font-mono bg-zinc-100 dark:bg-zinc-800 font-bold">25m</button>
-              <button type="button" data-timer-preset="45" class="timer-preset-btn px-1.5 py-0.5 rounded text-[10px] font-mono text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">45m</button>
-              <button type="button" data-timer-preset="15" class="timer-preset-btn px-1.5 py-0.5 rounded text-[10px] font-mono text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">15m</button>
+              <button type="button" data-timer-preset="25" class="timer-preset-btn px-1.5 py-0.5 rounded text-xs tabular-nums bg-paper font-bold">25m</button>
+              <button type="button" data-timer-preset="45" class="timer-preset-btn px-1.5 py-0.5 rounded text-xs tabular-nums text-ink-2 hover:bg-paper">45m</button>
+              <button type="button" data-timer-preset="15" class="timer-preset-btn px-1.5 py-0.5 rounded text-xs tabular-nums text-ink-2 hover:bg-paper">15m</button>
             </div>
           </div>
           <div class="flex items-center justify-between">
-            <span id="focusTimerDisplay" class="text-2xl font-mono font-bold tracking-tight">25:00</span>
+            <span id="focusTimerDisplay" class="text-2xl tabular-nums font-bold tracking-tight">25:00</span>
             <div class="flex items-center gap-1.5">
-              <button type="button" id="btnToggleFocusTimer" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:opacity-90">เริ่ม</button>
-              <button type="button" id="btnResetFocusTimer" aria-label="รีเซ็ตเวลา" class="p-1.5 rounded-xl text-xs font-medium bg-zinc-100 dark:bg-zinc-800 text-zinc-500 hover:text-zinc-900 dark:hover:text-white" title="รีเซ็ตเวลา">↺</button>
+              <button type="button" id="btnToggleFocusTimer" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-focus text-white dark:text-zinc-950 hover:opacity-90">เริ่ม</button>
+              <button type="button" id="btnResetFocusTimer" aria-label="รีเซ็ตเวลา" class="p-1.5 rounded-lg text-xs font-medium bg-paper text-ink-2 hover:text-ink" title="รีเซ็ตเวลา">↺</button>
             </div>
           </div>
-          <button type="button" id="btnLogFocusMinutesNow" class="w-full py-1.5 rounded-xl text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25">
+          <button type="button" id="btnLogFocusMinutesNow" class="w-full py-1.5 rounded-lg text-xs font-semibold text-ink bg-surface border border-line hover:bg-paper">
             + บันทึกเวลาโฟกัสเข้าตารางวันนี้
           </button>
         </div>
@@ -149,31 +147,31 @@
     </nav>
 
     <!-- User Account & Cloud Sync Footer -->
-    <div class="p-4 border-t border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/70 dark:bg-zinc-900/70 space-y-3">
+    <div class="p-4 border-t border-line bg-paper space-y-3">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2.5 min-w-0">
           <span id="cloudStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 sync-pulse shrink-0"></span>
           <div class="truncate">
             <p id="authUserLabel" class="text-xs font-bold truncate">บัญชีส่วนตัว</p>
-            <p id="authSubLabel" class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">ซิงค์ข้อมูลคอม & มือถือ</p>
+            <p id="authSubLabel" class="text-xs text-ink-2 truncate">ซิงค์ข้อมูลคอม & มือถือ</p>
           </div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
           <input type="file" id="inputImportJsonBackup" accept=".json,application/json" class="hidden" />
-          <button type="button" id="btnImportJsonBackup" class="px-2 py-1 rounded-lg text-[11px] font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition whitespace-nowrap" title="นำเข้าไฟล์ข้อมูลสำรอง (.json)">
+          <button type="button" id="btnImportJsonBackup" class="px-2 py-1 rounded-lg text-xs font-medium text-ink-2 hover:text-ink hover:bg-paper transition whitespace-nowrap" title="นำเข้าไฟล์ข้อมูลสำรอง (.json)">
             นำเข้า
           </button>
-          <button type="button" id="btnExportJsonBackup" class="px-2 py-1 rounded-lg text-[11px] font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition whitespace-nowrap" title="ดาวน์โหลดไฟล์สำรองข้อมูล (.json)">
+          <button type="button" id="btnExportJsonBackup" class="px-2 py-1 rounded-lg text-xs font-medium text-ink-2 hover:text-ink hover:bg-paper transition whitespace-nowrap" title="ดาวน์โหลดไฟล์สำรองข้อมูล (.json)">
             สำรองข้อมูล
           </button>
         </div>
       </div>
       <div class="grid grid-cols-2 gap-2">
-        <button id="btnOpenAuthModal" class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:opacity-95 transition flex items-center justify-center gap-1.5">
+        <button id="btnOpenAuthModal" class="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-surface border border-line hover:bg-paper transition flex items-center justify-center gap-1.5">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
           <span id="btnAuthActionText">เข้าสู่ระบบ</span>
         </button>
-        <button id="btnForceSync" class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700/80 transition flex items-center justify-center gap-1.5">
+        <button id="btnForceSync" class="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-surface border border-line hover:bg-paper transition flex items-center justify-center gap-1.5">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
           <span>ซิงค์ข้อมูล</span>
         </button>
@@ -182,23 +180,22 @@
   </aside>
 
   <!-- MOBILE TOP HEADER (Spacious, zero truncation on 390px) -->
-  <header class="lg:hidden sticky top-0 z-30 bg-paper border-b border-zinc-200/80 dark:border-zinc-800/80 px-3.5 py-2.5 flex items-center justify-between gap-2">
+  <header class="lg:hidden sticky top-0 z-30 bg-surface border-b border-line px-4 py-2 flex items-center justify-between gap-2">
     <div class="flex items-center gap-2.5 min-w-0">
-      <img src="/icon-192.png" alt="VELA Logo" class="w-8 h-8 rounded-xl object-cover shrink-0" />
       <div class="min-w-0">
-        <h1 class="font-bold text-sm leading-tight whitespace-nowrap">VELA · เวลา</h1>
-        <p id="mobileDateSubtitle" class="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 whitespace-nowrap truncate">วันนี้</p>
+        <h1 class="font-bold text-sm leading-tight whitespace-nowrap">VELA</h1>
+        <p id="mobileDateSubtitle" class="text-xs tabular-nums text-ink-2 whitespace-nowrap truncate">วันนี้</p>
       </div>
     </div>
-    <div class="flex items-center gap-1.5 shrink-0">
-      <input type="date" id="inputMobileDate" aria-label="เลือกวันที่" class="text-[11px] font-mono bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg px-2 py-1.5 w-[118px]" />
-      <button type="button" id="btnOpenCommandMobile" aria-label="ค้นหา" class="p-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 shrink-0" title="ค้นหา">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+    <div class="flex items-center gap-1 shrink-0">
+      <input type="date" id="inputMobileDate" aria-label="เลือกวันที่" class="text-xs tabular-nums bg-surface border border-line rounded-lg px-2 h-11 w-[118px]" />
+      <button type="button" id="btnOpenCommandMobile" aria-label="ค้นหา" class="w-11 h-11 flex items-center justify-center rounded-lg text-ink hover:bg-paper shrink-0" title="ค้นหา">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
       </button>
-      <button id="btnOpenAuthMobile" aria-label="บัญชีผู้ใช้และการตั้งค่า" class="p-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 shrink-0" title="บัญชีผู้ใช้และตั้งค่า">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <button id="btnOpenAuthMobile" aria-label="บัญชีผู้ใช้และการตั้งค่า" class="w-11 h-11 flex items-center justify-center rounded-lg text-ink hover:bg-paper shrink-0" title="บัญชีผู้ใช้และตั้งค่า">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       </button>
-      <button id="btnThemeMobile" aria-label="สลับโหมดสี" class="p-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 shrink-0" title="สลับโหมดสี">
+      <button type="button" id="btnThemeMobile" aria-label="สลับโหมดสี" class="w-11 h-11 flex items-center justify-center rounded-lg text-ink hover:bg-paper shrink-0" title="สลับโหมดสี">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
     </div>
@@ -209,35 +206,35 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
       <!-- TOP CONTEXT BAR (Selected Day + Custom Date Jumps + Quick Actions) -->
-      <div class="space-y-3 pb-4 border-b border-zinc-200/80 dark:border-zinc-800/80">
+      <div class="space-y-3 pb-4 border-b border-line">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span id="badgeSelectedDayStatus" class="text-xs font-mono uppercase px-2.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 font-semibold">วันนี้</span>
-              <span id="textSelectedDateFull" class="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 font-mono">2026-11-04</span>
-              <span id="badgeDailyLifeScore" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">คะแนนวันนี้: 0/100</span>
+              <span id="badgeSelectedDayStatus" class="text-xs tabular-nums px-2.5 py-0.5 rounded-full bg-core/15 text-core font-medium">วันนี้</span>
+              <span id="textSelectedDateFull" class="text-xs sm:text-sm text-ink-2 tabular-nums">2026-11-04</span>
+              <span id="badgeDailyLifeScore" class="text-xs tabular-nums px-2.5 py-0.5 rounded-full bg-surface border border-line text-ink-2">คะแนนวันนี้: 0/100</span>
               <!-- Quick Day Jump Pills -->
               <div class="flex items-center gap-1 ml-0.5">
-                <button type="button" data-quickday="0" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-zinc-200/70 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700">วันนี้</button>
-                <button type="button" data-quickday="-1" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-zinc-100 dark:bg-zinc-800/60 hover:bg-zinc-200 dark:hover:bg-zinc-700">เมื่อวาน</button>
-                <button type="button" data-quickday="-2" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-zinc-100 dark:bg-zinc-800/60 hover:bg-zinc-200 dark:hover:bg-zinc-700">2 วันก่อน</button>
+                <button type="button" data-quickday="0" class="px-2.5 py-1 min-h-11 lg:min-h-0 rounded-full text-xs font-medium bg-surface border border-line hover:bg-paper">วันนี้</button>
+                <button type="button" data-quickday="-1" class="px-2.5 py-1 min-h-11 lg:min-h-0 rounded-full text-xs font-medium bg-surface border border-line hover:bg-paper">เมื่อวาน</button>
+                <button type="button" data-quickday="-2" class="px-2.5 py-1 min-h-11 lg:min-h-0 rounded-full text-xs font-medium bg-surface border border-line hover:bg-paper">2 วันก่อน</button>
               </div>
             </div>
-            <h2 id="mainViewTitle" class="text-2xl sm:text-3xl font-bold tracking-tight mt-1">ภาพรวมชีวิตประจำวัน</h2>
+            <h2 id="mainViewTitle" class="text-[22px] leading-[1.35] font-semibold mt-1">ภาพรวมชีวิตประจำวัน</h2>
           </div>
 
           <div class="flex flex-wrap xl:flex-nowrap items-center gap-2 shrink-0">
-            <button type="button" id="btnOpenCommandPalette" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition flex items-center gap-1.5 whitespace-nowrap" title="ค้นหาทุกอย่าง & คำสั่งลัด (Ctrl+K)">
+            <button type="button" id="btnOpenCommandPalette" class="px-3 py-2 rounded-lg text-xs font-medium bg-surface text-ink border border-line hover:bg-paper transition hidden lg:flex items-center gap-1.5 whitespace-nowrap" title="ค้นหาทุกอย่าง & คำสั่งลัด (Ctrl+K)">
               <span>ค้นหา</span>
-              <kbd class="hidden 2xl:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500">Ctrl+K</kbd>
+              <kbd class="hidden 2xl:inline-block text-xs tabular-nums px-1.5 py-0.5 rounded bg-paper text-ink-2">Ctrl+K</kbd>
             </button>
-            <button type="button" id="btnToggleRestDay" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:bg-sky-50 dark:hover:bg-sky-950/40 transition flex items-center gap-1.5 whitespace-nowrap" title="ตั้งวันนี้เป็นวันพัก (Rest Day) เพื่อรักษา Streak โดยไม่ต้องฝืน">
+            <button type="button" id="btnToggleRestDay" class="px-3 py-2 rounded-lg text-xs font-semibold bg-surface text-ink border border-line hover:bg-paper transition flex items-center gap-1.5 whitespace-nowrap" title="ตั้งวันนี้เป็นวันพัก (Rest Day) เพื่อรักษา Streak โดยไม่ต้องฝืน">
               <span id="btnToggleRestDayText">ตั้งเป็นวันพัก</span>
             </button>
-            <button type="button" id="btnOpenWeeklyReview" class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/25 transition flex items-center gap-1.5 whitespace-nowrap">
+            <button type="button" id="btnOpenWeeklyReview" class="px-3 py-2 min-h-11 lg:min-h-0 rounded-lg text-xs font-medium bg-surface text-ink border border-line hover:bg-paper transition flex items-center gap-1.5 whitespace-nowrap">
               <span>สรุปสัปดาห์</span>
             </button>
-            <button id="btnQuickNewTracker" class="px-3 py-2 rounded-xl text-xs font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:opacity-95 transition flex items-center gap-1.5 whitespace-nowrap">
+            <button id="btnQuickNewTracker" class="px-3 py-2 min-h-11 lg:min-h-0 rounded-lg text-xs font-medium bg-surface text-ink border border-line hover:bg-paper transition flex items-center gap-1.5 whitespace-nowrap">
               <span>เพิ่มแทร็กเกอร์</span>
             </button>
           </div>
@@ -245,46 +242,45 @@
       </div>
 
       <!-- DEMO MODE ACTIVE BANNER -->
-      <div id="demoModeBanner" class="hidden rounded-2xl px-4 py-3 bg-indigo-600 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div id="demoModeBanner" class="hidden rounded-2xl px-4 py-3 bg-focus/10 text-ink border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div class="flex items-center gap-2.5 text-xs sm:text-sm font-medium">
-          <span>กำลังดู <strong>โหมดตัวอย่าง (Demo Mode 14 วัน)</strong> — ข้อมูลจริงของคุณปลอดภัยและไม่ถูกแก้ไข</span>
+          <span>กำลังดู <strong>โหมดตัวอย่าง</strong> ข้อมูลจริงของคุณยังอยู่ครบและไม่ถูกแก้ไข</span>
         </div>
-        <button type="button" id="btnExitDemoMode" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white text-indigo-700 hover:bg-indigo-50 transition self-start sm:self-auto shrink-0">
-          ออกจากโหมดตัวอย่าง · กลับสู่ข้อมูลจริง
+        <button type="button" id="btnExitDemoMode" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold min-h-11 lg:min-h-0 bg-surface border border-line text-ink hover:bg-paper transition self-start sm:self-auto shrink-0">
+          กลับไปข้อมูลจริง
         </button>
       </div>
 
       <!-- DISMISSIBLE PWA INSTALL BANNER (Mobile/Desktop when installable) -->
-      <div id="pwaInstallBanner" class="hidden rounded-2xl px-4 py-3 bg-white dark:bg-zinc-900 border border-indigo-200 dark:border-indigo-900/70 flex items-center justify-between gap-3">
+      <div id="pwaInstallBanner" class="hidden rounded-2xl px-4 py-3 bg-surface border border-line flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
           <img src="/icon-192.png" alt="VELA" class="w-8 h-8 rounded-lg shrink-0" />
           <div class="min-w-0">
             <p class="text-xs font-bold truncate">ติดตั้งแอป VELA ลงหน้าจอโฮม</p>
-            <p class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">เปิดใช้งานได้ไวและจดบันทึกได้แม้ไม่มีอินเทอร์เน็ต</p>
+            <p class="text-xs text-ink-2 truncate">เปิดใช้งานได้ไวและจดบันทึกได้แม้ไม่มีอินเทอร์เน็ต</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" id="btnInstallFromBanner" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 whitespace-nowrap">ติดตั้ง</button>
-          <button type="button" id="btnDismissInstallBanner" aria-label="ปิดแบนเนอร์ติดตั้งแอป" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200">✕</button>
+          <button type="button" id="btnInstallFromBanner" class="px-3 py-1.5 rounded-lg text-xs font-semibold min-h-11 bg-focus text-white dark:text-zinc-950 hover:opacity-90 whitespace-nowrap">ติดตั้ง</button>
+          <button type="button" id="btnDismissInstallBanner" aria-label="ปิดแบนเนอร์ติดตั้งแอป" class="p-1.5 rounded-lg text-ink-2 hover:text-ink">✕</button>
         </div>
       </div>
 
       <!-- FIRST-TIME WELCOME & ONBOARDING BANNER (Empty state helper) -->
-      <div id="welcomeOnboardingBanner" class="hidden rounded-3xl p-5 sm:p-6 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60">
+      <div id="welcomeOnboardingBanner" class="hidden rounded-2xl p-5 sm:p-6 bg-surface border border-line">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div class="space-y-1">
-            <span class="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-semibold">WELCOME TO VELA · เริ่มต้นใช้งาน</span>
             <h3 class="text-lg sm:text-xl font-bold tracking-tight">ออกแบบตารางชีวิตในแบบของคุณภายใน 30 วินาที</h3>
-            <p class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400">เลือกหัวข้อที่อยากโฟกัสพร้อมตั้งเป้าแบบยืดหยุ่นรายสัปดาห์ หรือทดลองดูภาพรวม 14 วันจากข้อมูลตัวอย่างก่อนได้เลย</p>
+            <p class="text-xs sm:text-sm text-ink-2">เลือกหัวข้อที่อยากโฟกัสพร้อมตั้งเป้าแบบยืดหยุ่นรายสัปดาห์ หรือทดลองดูภาพรวม 14 วันจากข้อมูลตัวอย่างก่อนได้เลย</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button type="button" id="btnStartOnboarding" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:opacity-95 transition">
+            <button type="button" id="btnStartOnboarding" class="px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold bg-focus text-white dark:text-zinc-950 hover:opacity-95 transition">
               ตั้งค่าเป้าหมาย 30 วิ
             </button>
-            <button type="button" id="btnTryDemoMode" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-zinc-800 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition">
+            <button type="button" id="btnTryDemoMode" class="px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-surface text-ink border border-line hover:bg-paper transition">
               ดูตัวอย่างข้อมูล (Demo)
             </button>
-            <button type="button" id="btnDismissOnboardingBanner" aria-label="ปิดแถบต้อนรับ" class="p-2 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200" title="ซ่อนคำแนะนำนี้">✕</button>
+            <button type="button" id="btnDismissOnboardingBanner" aria-label="ปิดแถบต้อนรับ" class="p-2 rounded-lg text-ink-2 hover:text-ink" title="ซ่อนคำแนะนำนี้">✕</button>
           </div>
         </div>
       </div>
@@ -634,6 +630,14 @@
         </div>
       </section>
 
+      <!-- Mobile: tasks and calendar share one bottom-menu entry (switchView shows this on both views) -->
+      <div id="taskViewTabs" class="hidden">
+        <div class="lg:hidden grid grid-cols-2 gap-1 p-1 rounded-lg bg-surface border border-line">
+          <button type="button" data-nav="todos" class="task-view-tab">รายการงาน</button>
+          <button type="button" data-nav="calendar" class="task-view-tab">ปฏิทิน</button>
+        </div>
+      </div>
+
       <!-- ========================================================= -->
       <!-- VIEW 4: TODOIST TASKS, ROUTINES & WEEKLY PLANNER          -->
       <!-- ========================================================= -->
@@ -902,30 +906,26 @@
   </main>
 
   <!-- MOBILE BOTTOM NAVIGATION BAR -->
-  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-paper border-t border-zinc-200/80 dark:border-zinc-800/80 grid grid-cols-6 py-1.5 px-1 select-none">
-    <button data-nav="today" class="nav-btn-mobile flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-medium">
-      <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+  <nav aria-label="เมนูหลัก" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-line grid grid-cols-5 gap-1 py-1.5 px-2 select-none">
+    <button type="button" data-nav="today" class="nav-btn-mobile">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
       <span>วันนี้</span>
     </button>
-    <button data-nav="habits" class="nav-btn-mobile flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-medium">
-      <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-      <span>Heatmap</span>
+    <button type="button" data-nav="habits" class="nav-btn-mobile">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      <span>นิสัย</span>
     </button>
-    <button data-nav="mood" class="nav-btn-mobile flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-medium">
-      <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    <button type="button" data-nav="mood" class="nav-btn-mobile">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
       <span>อารมณ์</span>
     </button>
-    <button data-nav="todos" class="nav-btn-mobile flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-medium">
-      <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-      <span>To-Do</span>
+    <button type="button" data-nav="todos" class="nav-btn-mobile">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>งาน</span>
     </button>
-    <button data-nav="calendar" class="nav-btn-mobile flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-medium">
-      <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
-      <span>ปฏิทิน</span>
-    </button>
-    <button data-nav="analytics" class="nav-btn-mobile flex flex-col items-center justify-center py-1 rounded-xl text-[10px] font-medium">
-      <svg class="w-4 h-4 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
-      <span>สถิติ</span>
+    <button type="button" data-nav="analytics" class="nav-btn-mobile">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      <span>สรุป</span>
     </button>
   </nav>
 
@@ -1372,20 +1372,20 @@
   <!-- ========================================================= -->
   <div id="mobileFabWrap" class="lg:hidden fixed bottom-20 right-4 z-40 flex flex-col items-end gap-2">
     <div id="mobileFabMenu" class="hidden flex-col items-end gap-2 mb-1">
-      <button type="button" id="btnFabMood" class="px-3.5 py-2 rounded-2xl text-xs font-bold bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 shadow-lg flex items-center gap-2">
-        <span>เช็คอินอารมณ์ด่วน</span>
+      <button type="button" id="btnFabMood" class="px-3.5 py-2 rounded-lg text-[13px] font-medium bg-surface text-ink border border-line shadow-lg flex items-center gap-2 min-h-11">
+        <span>บันทึกอารมณ์</span>
       </button>
-      <button type="button" id="btnFabTask" class="px-3.5 py-2 rounded-2xl text-xs font-bold bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 shadow-lg flex items-center gap-2">
-        <span>เพิ่มงาน To-Do</span>
+      <button type="button" id="btnFabTask" class="px-3.5 py-2 rounded-lg text-[13px] font-medium bg-surface text-ink border border-line shadow-lg flex items-center gap-2 min-h-11">
+        <span>เพิ่มงาน</span>
       </button>
-      <button type="button" id="btnFabPhoto" class="px-3.5 py-2 rounded-2xl text-xs font-bold bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 shadow-lg flex items-center gap-2">
-        <span>เพิ่มรูปความทรงจำ</span>
+      <button type="button" id="btnFabPhoto" class="px-3.5 py-2 rounded-lg text-[13px] font-medium bg-surface text-ink border border-line shadow-lg flex items-center gap-2 min-h-11">
+        <span>เพิ่มรูป</span>
       </button>
-      <button type="button" id="btnFabRestDay" class="px-3.5 py-2 rounded-2xl text-xs font-bold bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 shadow-lg flex items-center gap-2">
-        <span>สลับวันพัก (Rest Day)</span>
+      <button type="button" id="btnFabRestDay" class="px-3.5 py-2 rounded-lg text-[13px] font-medium bg-surface text-ink border border-line shadow-lg flex items-center gap-2 min-h-11">
+        <span>สลับวันพัก</span>
       </button>
     </div>
-    <button type="button" id="btnMobileFabMain" aria-label="บันทึกด่วน (Quick Add)" aria-expanded="false" class="w-13 h-13 rounded-2xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 shadow-xl flex items-center justify-center text-2xl font-bold hover:scale-105 active:scale-95 transition">
+    <button type="button" id="btnMobileFabMain" aria-label="เพิ่มด่วน" aria-expanded="false" class="w-14 h-14 rounded-full bg-focus text-white dark:text-zinc-950 shadow-lg flex items-center justify-center text-2xl transition">
       ＋
     </button>
   </div>

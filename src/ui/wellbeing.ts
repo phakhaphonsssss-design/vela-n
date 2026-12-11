@@ -31,8 +31,8 @@ export function bindFocusTimerEvents() {
       focusTimerSeconds = focusTimerInitialMinutes * 60;
       document.querySelectorAll('.timer-preset-btn').forEach(b => {
         b.className = b === btn
-          ? 'timer-preset-btn px-1.5 py-0.5 rounded text-[10px] font-mono bg-zinc-200 dark:bg-zinc-700 font-bold'
-          : 'timer-preset-btn px-1.5 py-0.5 rounded text-[10px] font-mono text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800';
+          ? 'timer-preset-btn px-1.5 py-0.5 rounded text-xs tabular-nums bg-zinc-200 dark:bg-zinc-700 font-bold'
+          : 'timer-preset-btn px-1.5 py-0.5 rounded text-xs tabular-nums text-ink-2 hover:bg-paper';
       });
       updateFocusTimerDisplay();
     });

@@ -243,10 +243,10 @@ export function renderRestDayToggleUI() {
   if (!btn || !label) return;
   if (isRest) {
     label.textContent = 'วันพัก (เปิดอยู่)';
-    btn.className = 'px-3 py-2 rounded-lg text-xs font-semibold bg-core text-white dark:text-zinc-950 border border-core transition flex items-center gap-2 whitespace-nowrap';
+    btn.className = 'px-3 py-2 min-h-11 lg:min-h-0 rounded-lg text-xs font-semibold bg-core text-white dark:text-zinc-950 border border-core transition flex items-center gap-2 whitespace-nowrap';
   } else {
     label.textContent = 'ตั้งเป็นวันพัก';
-    btn.className = 'px-3 py-2 rounded-lg text-xs font-medium bg-surface text-ink border border-line hover:bg-paper transition flex items-center gap-2 whitespace-nowrap';
+    btn.className = 'px-3 py-2 min-h-11 lg:min-h-0 rounded-lg text-xs font-medium bg-surface text-ink border border-line hover:bg-paper transition flex items-center gap-2 whitespace-nowrap';
   }
 }
 
