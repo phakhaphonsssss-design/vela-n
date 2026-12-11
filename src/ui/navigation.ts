@@ -5,7 +5,7 @@ import { renderMoodAtlasView } from '../views/mood';
 import { renderTodosView } from '../views/todos';
 import { renderCalendarView } from '../views/calendar';
 import { renderAnalyticsCharts } from '../views/analytics';
-import { addDaysISO, TODAY_ISO } from '../utils/dates';
+import { addDaysISO, getTodayISO } from '../utils/dates';
 
 let ctx: AppCtx;
 
@@ -93,7 +93,7 @@ export function bindDateAndShortcutEvents() {
     selectDateAndInspect(addDaysISO(ctx.state.selectedDate, 1), false);
   });
   document.getElementById('btnJumpTodaySidebar').addEventListener('click', () => {
-    selectDateAndInspect(TODAY_ISO, false);
+    selectDateAndInspect(getTodayISO(), false);
     ctx.showToast('กลับมาที่ข้อมูลของวันนี้แล้ว');
   });
 

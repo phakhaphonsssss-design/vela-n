@@ -1,7 +1,7 @@
 // Mood view: emotion atlas, quadrant filter, context tags and mood check-in.
 import type { AppCtx } from '../appContext';
 import { EMOTION_BY_ID, EMOTION_QUADRANTS } from '../data/emotions';
-import { TODAY_ISO, addDaysISO } from '../utils/dates';
+import { getTodayISO, addDaysISO } from '../utils/dates';
 
 let ctx: AppCtx;
 
@@ -70,8 +70,9 @@ export function renderMoodAtlasView() {
   // Render 180-Day Emotion Heatmap
   const hmContainer = document.getElementById('moodYearHeatmapContainer');
   const cells = [];
+  const today = getTodayISO();
   for (let i = 179; i >= 0; i--) {
-    const d = addDaysISO(TODAY_ISO, -i);
+    const d = addDaysISO(today, -i);
     const mList = ctx.state.moods[d] || [];
     const latest = mList[mList.length - 1];
     const emo = latest ? EMOTION_BY_ID[latest.emotionId] : null;

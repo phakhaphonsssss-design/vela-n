@@ -4,7 +4,7 @@ import type { AppCtx } from '../appContext';
 import { EMOTION_BY_ID, POSITIVE_EMO_IDS } from '../data/emotions';
 import { CATEGORY_META, PRIORITY_META } from '../data/taskMeta';
 import { getHeatmapCellHex, getIntensityLevel } from '../ui/heatmapColors';
-import { TODAY_ISO, addDaysISO, formatShortDayMonth, formatThaiDateReadable } from '../utils/dates';
+import { getTodayISO, addDaysISO, formatShortDayMonth, formatThaiDateReadable } from '../utils/dates';
 import { clampWeeklyGoal } from '../utils/lifeMetrics';
 import { buildWeeklyReview, computeFlexibleStreak, formatStreakBadgeText } from '../utils/streaksAndReview';
 
@@ -22,7 +22,7 @@ export function renderHeaderAndSidebarBadges() {
   document.getElementById('mobileDateSubtitle').textContent = formatShortDayMonth(dStr);
 
   const badgeStatus = document.getElementById('badgeSelectedDayStatus');
-  if (dStr === TODAY_ISO) {
+  if (dStr === getTodayISO()) {
     badgeStatus.textContent = 'วันนี้';
     badgeStatus.className = 'text-xs font-mono uppercase px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold';
   } else {
@@ -262,7 +262,7 @@ export function renderHubWeeklyReviewCard() {
     moods: ctx.state.moods,
     reflections: ctx.state.reflections || {},
     restDays: ctx.state.restDays || [],
-    referenceDate: ctx.state.selectedDate || TODAY_ISO,
+    referenceDate: ctx.state.selectedDate || getTodayISO(),
     positiveEmoIds: POSITIVE_EMO_IDS
   });
   const deltaBadge = review.scoreDelta > 0
@@ -320,8 +320,9 @@ export function renderHubMatrixHeatmap() {
   const container = document.getElementById('hubMatrixHeatmap');
   const dStr = ctx.state.selectedDate;
   const days = [];
+  const today = getTodayISO();
   for (let i = 27; i >= 0; i--) {
-    days.push(addDaysISO(TODAY_ISO, -i));
+    days.push(addDaysISO(today, -i));
   }
 
   let headerCells = days.map(d => {
@@ -489,7 +490,7 @@ export function bindQuickDayEvents() {
   document.querySelectorAll('[data-quickday]').forEach(btn => {
     btn.addEventListener('click', () => {
       const offset = Number(btn.getAttribute('data-quickday') || 0);
-      const targetDate = addDaysISO(TODAY_ISO, offset);
+      const targetDate = addDaysISO(getTodayISO(), offset);
       ctx.selectDateAndInspect(targetDate, false);
       ctx.showToast(`สลับไปยังวันที่ ${targetDate}`);
     });

@@ -1,6 +1,6 @@
 // Default (empty) app state and the localStorage read on startup.
 // Pure: no DOM, no cloud. saveState() in app.ts writes with STORAGE_KEY.
-import { addDaysISO, TODAY_ISO } from '../utils/dates';
+import { addDaysISO, getTodayISO } from '../utils/dates';
 
 export function buildDefaultState() {
   // 6 Core Wheel-of-Life dimensions (All logs start at 0 — NO FAKE/MAKEUP DATA)
@@ -14,13 +14,13 @@ export function buildDefaultState() {
   ];
 
   return {
-    selectedDate: TODAY_ISO,
+    selectedDate: getTodayISO(),
     activeView: 'today',
     todoSubTab: 'weekly',
     calendarMode: 'month',
-    calendarFocusDate: TODAY_ISO,
-    analyticsStartDate: addDaysISO(TODAY_ISO, -13),
-    analyticsEndDate: TODAY_ISO,
+    calendarFocusDate: getTodayISO(),
+    analyticsStartDate: addDaysISO(getTodayISO(), -13),
+    analyticsEndDate: getTodayISO(),
     analyticsPreset: '14',
     selectedColorModal: 'emerald',
     selectedEmotionDraft: 'inspired',
@@ -45,6 +45,18 @@ export function buildDefaultState() {
   };
 }
 
+/** Point the screen (selected day, calendar, preset chart ranges) at `day`. Changes view fields only, not user data. */
+export function moveStateToDay(state, day: string) {
+  state.selectedDate = day;
+  state.calendarFocusDate = day;
+  // A custom chart range is the user's own choice: keep it
+  if (state.analyticsPreset === 'custom') return;
+  state.analyticsEndDate = day;
+  state.analyticsStartDate = state.analyticsPreset === 'this_month'
+    ? `${day.slice(0, 8)}01`
+    : addDaysISO(day, -((Number(state.analyticsPreset) || 14) - 1));
+}
+
 export const STORAGE_KEY = 'vela_life_os_v1';
 export const LEGACY_STORAGE_KEY = 'kronos_life_os_clean_v2';
 
@@ -55,14 +67,16 @@ export function loadLocalState() {
       const parsed = JSON.parse(raw);
       if (parsed && Array.isArray(parsed.trackers) && parsed.logs && parsed.moods) {
         const def = buildDefaultState();
-        return {
+        const loaded = {
           ...def,
           ...parsed,
           restDays: Array.isArray(parsed.restDays) ? parsed.restDays : [],
           sectionPrefs: { ...def.sectionPrefs, ...(parsed.sectionPrefs || {}) },
-          dayUpdatedAt: parsed.dayUpdatedAt || {},
-          selectedDate: parsed.selectedDate || TODAY_ISO
+          dayUpdatedAt: parsed.dayUpdatedAt || {}
         };
+        // The saved selectedDate is whatever day was open last time; the app always starts on today
+        moveStateToDay(loaded, getTodayISO());
+        return loaded;
       }
     }
   } catch (e) {

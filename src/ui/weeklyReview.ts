@@ -1,7 +1,7 @@
 // Weekly review modal: 7-day summary, copy-to-clipboard share text.
 import type { AppCtx } from '../appContext';
 import { POSITIVE_EMO_IDS } from '../data/emotions';
-import { TODAY_ISO } from '../utils/dates';
+import { getTodayISO } from '../utils/dates';
 import { buildWeeklyReview } from '../utils/streaksAndReview';
 
 let ctx: AppCtx;
@@ -20,7 +20,7 @@ export function openWeeklyReviewModal() {
     moods: ctx.state.moods,
     reflections: ctx.state.reflections || {},
     restDays: ctx.state.restDays || [],
-    referenceDate: ctx.state.selectedDate || TODAY_ISO,
+    referenceDate: ctx.state.selectedDate || getTodayISO(),
     positiveEmoIds: POSITIVE_EMO_IDS
   });
   lastWeeklyReviewShareText = review.shareText;

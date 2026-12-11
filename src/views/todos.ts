@@ -2,7 +2,7 @@
 import type { AppCtx } from '../appContext';
 import { EMOTION_BY_ID } from '../data/emotions';
 import { CATEGORY_META, PRIORITY_META } from '../data/taskMeta';
-import { TODAY_ISO, addDaysISO, formatShortDayMonth, formatThaiDateReadable } from '../utils/dates';
+import { getTodayISO, addDaysISO, formatShortDayMonth, formatThaiDateReadable } from '../utils/dates';
 
 let ctx: AppCtx;
 
@@ -44,7 +44,7 @@ export function renderTodosView() {
       const tasks = ctx.getCombinedTasksForDate(d).filter(matchesFilters);
       const dayMoods = ctx.state.moods[d] || [];
       const topMood = dayMoods.length ? EMOTION_BY_ID[dayMoods[dayMoods.length - 1].emotionId] : null;
-      const isToday = d === TODAY_ISO;
+      const isToday = d === getTodayISO();
 
       const itemsHtml = tasks.map(t => {
         const pMeta = PRIORITY_META[t.priority] || PRIORITY_META[3];

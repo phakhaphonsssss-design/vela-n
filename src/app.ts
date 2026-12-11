@@ -4,8 +4,8 @@ import { saveAllLocalPhotos } from "./services/localMediaDb";
 import { sanitizeLifeOsPayload } from "./utils/lifeMetrics";
 import { mergeCloudPayloads } from "./utils/syncMerge";
 import { buildDemoDataset } from "./utils/demoData";
-import { addDaysISO, TODAY_ISO } from "./utils/dates";
-import { buildDefaultState, loadLocalState, STORAGE_KEY } from "./state/localState";
+import { addDaysISO, getTodayISO } from "./utils/dates";
+import { buildDefaultState, loadLocalState, moveStateToDay, STORAGE_KEY } from "./state/localState";
 import { initToast, showToast, saveUndoSnapshot, clearUndoSnapshot } from "./ui/toast";
 import { openSafetyConfirm, bindConfirmModalEvents } from "./ui/confirmModal";
 import { initTaskActions, getCombinedTasksForDate } from "./ui/taskActions";
@@ -17,6 +17,7 @@ import { initOnboarding, bindOnboardingEvents } from "./ui/onboarding";
 import { initLightbox, bindLightboxEvents } from "./ui/lightbox";
 import { initQuickActions, bindRestDayEvents, bindFabEvents } from "./ui/quickActions";
 import { initDelegatedActions, bindDelegatedEvents } from "./ui/delegatedActions";
+import { bindDayRollover } from "./ui/dayRollover";
 import { registerPwaInstallPrompt, setupPwaInstallListeners } from "./ui/pwaInstall";
 import type { AppCtx } from "./appContext";
 import { initCalendarView, bindCalendarEvents } from "./views/calendar";
@@ -43,6 +44,7 @@ export function startApp() {
       let isApplyingRemoteState = false;
       let isDemoMode = false;
       let realStateSnapshot = null;
+      let realStateSnapshotDay = null;
       const pendingDirtyDates = new Set();
       let pendingChangedPhotos = [];
       const pendingDeletedPhotoIds = new Set();
@@ -298,17 +300,18 @@ export function startApp() {
         function enterDemoMode() {
           if (!isDemoMode) {
             realStateSnapshot = JSON.stringify(state);
+            realStateSnapshotDay = getTodayISO();
           }
           isDemoMode = true;
           clearUndoSnapshot();
-          const demo = buildDemoDataset(TODAY_ISO);
+          const demo = buildDemoDataset(getTodayISO());
           state = {
             ...buildDefaultState(),
             ...demo,
-            selectedDate: TODAY_ISO,
+            selectedDate: getTodayISO(),
             activeView: state.activeView || 'today',
-            analyticsStartDate: addDaysISO(TODAY_ISO, -13),
-            analyticsEndDate: TODAY_ISO,
+            analyticsStartDate: addDaysISO(getTodayISO(), -13),
+            analyticsEndDate: getTodayISO(),
             analyticsPreset: '14'
           };
           renderAll();
@@ -335,6 +338,8 @@ export function startApp() {
               state = loadLocalState();
             }
             realStateSnapshot = null;
+            // Midnight passed while looking at the sample: the snapshot still points at the old day
+            if (realStateSnapshotDay !== getTodayISO()) moveStateToDay(state, getTodayISO());
           }
           renderAll();
           showToast('กลับสู่ข้อมูลจริงของคุณเรียบร้อยแล้ว', 'info');
@@ -562,6 +567,7 @@ export function startApp() {
       async function init() {
         setupEventListeners();
         setupPwaInstallListeners();
+        bindDayRollover(ctx);
         switchView(state.activeView || 'today');
         renderAll();
         updateAuthUI();

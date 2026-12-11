@@ -2,7 +2,7 @@
 import type { AppCtx } from '../appContext';
 import Chart from 'chart.js/auto';
 import { EMOTION_BY_ID } from '../data/emotions';
-import { TODAY_ISO, addDaysISO, formatDateISO, parseDateISO } from '../utils/dates';
+import { getTodayISO, addDaysISO, formatDateISO, parseDateISO } from '../utils/dates';
 
 let ctx: AppCtx;
 
@@ -27,7 +27,7 @@ function getDatesBetweenISO(startStr, endStr) {
     curr = addDaysISO(curr, 1);
     guard++;
   }
-  return result.length ? result : [TODAY_ISO];
+  return result.length ? result : [getTodayISO()];
 }
 
 export function renderAnalyticsCharts() {
@@ -37,8 +37,8 @@ export function renderAnalyticsCharts() {
   const angleLineColor = isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(24, 24, 27, 0.14)';
 
   // Sync Custom Date Inputs
-  if (!ctx.state.analyticsStartDate) ctx.state.analyticsStartDate = addDaysISO(TODAY_ISO, -13);
-  if (!ctx.state.analyticsEndDate) ctx.state.analyticsEndDate = TODAY_ISO;
+  if (!ctx.state.analyticsStartDate) ctx.state.analyticsStartDate = addDaysISO(getTodayISO(), -13);
+  if (!ctx.state.analyticsEndDate) ctx.state.analyticsEndDate = getTodayISO();
 
   const startInput = document.getElementById('inputAnalyticsStartDate') as HTMLInputElement;
   const endInput = document.getElementById('inputAnalyticsEndDate') as HTMLInputElement;
@@ -567,13 +567,13 @@ export function bindAnalyticsEvents() {
       const preset = btn.getAttribute('data-analytics-preset');
       ctx.state.analyticsPreset = preset;
       if (preset === 'this_month') {
-        const dt = parseDateISO(ctx.state.selectedDate || TODAY_ISO);
+        const dt = parseDateISO(ctx.state.selectedDate || getTodayISO());
         const firstOfMonth = new Date(dt.getFullYear(), dt.getMonth(), 1);
         ctx.state.analyticsStartDate = formatDateISO(firstOfMonth);
-        ctx.state.analyticsEndDate = TODAY_ISO;
+        ctx.state.analyticsEndDate = getTodayISO();
       } else {
         const daysCount = Number(preset) || 14;
-        ctx.state.analyticsEndDate = ctx.state.selectedDate || TODAY_ISO;
+        ctx.state.analyticsEndDate = ctx.state.selectedDate || getTodayISO();
         ctx.state.analyticsStartDate = addDaysISO(ctx.state.analyticsEndDate, -(daysCount - 1));
       }
       ctx.saveState(true);

@@ -32,5 +32,7 @@ export function formatShortDayMonth(dateStr) {
   return dt.toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
-// Use current date (2026-11-04 or browser date)
-export const TODAY_ISO = formatDateISO(new Date());
+/** The current local day. Call it each time: the app can stay open past midnight, so never keep the result in a module constant. */
+export function getTodayISO() {
+  return formatDateISO(new Date());
+}

@@ -1,7 +1,7 @@
 // Data export: CSV report (Excel / Google Sheets) and JSON backup download.
 import type { AppCtx } from '../appContext';
 import { EMOTION_BY_ID } from '../data/emotions';
-import { TODAY_ISO } from '../utils/dates';
+import { getTodayISO } from '../utils/dates';
 
 let ctx: AppCtx;
 
@@ -17,7 +17,7 @@ export function exportCsvReport() {
   ]);
   const sortedDates = [...allDatesSet].sort();
   if (sortedDates.length === 0) {
-    sortedDates.push(ctx.state.selectedDate || TODAY_ISO);
+    sortedDates.push(ctx.state.selectedDate || getTodayISO());
   }
 
   const headers = ['Date', 'Emotion_TH', 'Emotion_EN', ...ctx.state.trackers.map(t => `${t.name} (${t.unit})`), 'Daily_Win', 'Gratitude', 'Factors'];
@@ -45,7 +45,7 @@ export function exportCsvReport() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `vela-life-report-${TODAY_ISO}.csv`;
+  a.download = `vela-life-report-${getTodayISO()}.csv`;
   document.body.appendChild(a);
   a.click();
   a.remove();
@@ -61,7 +61,7 @@ export function bindDataExportEvents() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `vela-backup-${TODAY_ISO}.json`;
+    a.download = `vela-backup-${getTodayISO()}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();

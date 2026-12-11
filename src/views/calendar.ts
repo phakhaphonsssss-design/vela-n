@@ -2,7 +2,7 @@
 import type { AppCtx } from '../appContext';
 import { EMOTION_BY_ID } from '../data/emotions';
 import { PRIORITY_META, CATEGORY_META } from '../data/taskMeta';
-import { formatDateISO, parseDateISO, addDaysISO, formatThaiDateReadable, formatShortDayMonth, TODAY_ISO } from '../utils/dates';
+import { formatDateISO, parseDateISO, addDaysISO, formatThaiDateReadable, formatShortDayMonth, getTodayISO } from '../utils/dates';
 
 let ctx: AppCtx;
 
@@ -49,7 +49,7 @@ export function renderCalendarView() {
       cellDate.setDate(gridStart.getDate() + i);
       const dStr = formatDateISO(cellDate);
       const inMonth = cellDate.getMonth() === month;
-      const isToday = dStr === TODAY_ISO;
+      const isToday = dStr === getTodayISO();
       const isSelected = dStr === ctx.state.selectedDate;
 
       const dayMoods = ctx.state.moods[dStr] || [];
@@ -237,8 +237,8 @@ export function bindCalendarEvents() {
     ctx.renderAll();
   });
   document.getElementById('btnCalToday').addEventListener('click', () => {
-    ctx.state.calendarFocusDate = TODAY_ISO;
-    ctx.state.selectedDate = TODAY_ISO;
+    ctx.state.calendarFocusDate = getTodayISO();
+    ctx.state.selectedDate = getTodayISO();
     ctx.renderAll();
   });
 }

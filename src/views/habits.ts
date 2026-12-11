@@ -1,7 +1,7 @@
 // Habits view: full-size heatmap per tracker.
 import type { AppCtx } from '../appContext';
 import { getHeatmapCellHex, getIntensityLevel } from '../ui/heatmapColors';
-import { TODAY_ISO, addDaysISO } from '../utils/dates';
+import { getTodayISO, addDaysISO } from '../utils/dates';
 
 let ctx: AppCtx;
 
@@ -13,9 +13,10 @@ export function renderFullHabitHeatmaps() {
   const rangeDays = Number((document.getElementById('selectHeatmapRange') as HTMLSelectElement).value || 180);
   const container = document.getElementById('fullHabitHeatmapsContainer');
 
+  const today = getTodayISO();
   const daysList = [];
   for (let i = rangeDays - 1; i >= 0; i--) {
-    daysList.push(addDaysISO(TODAY_ISO, -i));
+    daysList.push(addDaysISO(today, -i));
   }
 
   container.innerHTML = ctx.state.trackers.map(tr => {
@@ -26,7 +27,7 @@ export function renderFullHabitHeatmaps() {
     let streakActive = true;
 
     for (let i = 0; i < daysList.length; i++) {
-      const d = addDaysISO(TODAY_ISO, -i);
+      const d = addDaysISO(today, -i);
       const v = ctx.state.logs[d] ? Number(ctx.state.logs[d][tr.id] || 0) : 0;
       sumVal += v;
       if (v >= tr.target * 0.8) {
