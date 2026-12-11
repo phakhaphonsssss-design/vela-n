@@ -6,7 +6,7 @@ import { mergeCloudPayloads } from "./utils/syncMerge";
 import { buildDemoDataset } from "./utils/demoData";
 import { addDaysISO, TODAY_ISO } from "./utils/dates";
 import { buildDefaultState, loadLocalState, STORAGE_KEY } from "./state/localState";
-import { initToast, showToast, saveUndoSnapshot } from "./ui/toast";
+import { initToast, showToast, saveUndoSnapshot, clearUndoSnapshot } from "./ui/toast";
 import { openSafetyConfirm, bindConfirmModalEvents } from "./ui/confirmModal";
 import { initTaskActions, getCombinedTasksForDate } from "./ui/taskActions";
 import { initNavigation, switchView, selectDateAndInspect, bindNavEvents, bindDateAndShortcutEvents } from "./ui/navigation";
@@ -300,6 +300,7 @@ export function startApp() {
             realStateSnapshot = JSON.stringify(state);
           }
           isDemoMode = true;
+          clearUndoSnapshot();
           const demo = buildDemoDataset(TODAY_ISO);
           state = {
             ...buildDefaultState(),
@@ -326,6 +327,7 @@ export function startApp() {
             }
           } catch (e) {}
           isDemoMode = false;
+          clearUndoSnapshot();
           if (realStateSnapshot) {
             try {
               state = JSON.parse(realStateSnapshot);
@@ -402,17 +404,32 @@ export function startApp() {
         // Clear All Data to Zero Button (Safely inside Account/Settings Danger Zone + 2-step checkbox confirmation + Undo)
         document.getElementById('btnClearAllData')?.addEventListener('click', () => {
           closeAuthModal();
+          // Demo Mode: clear the sample only. isDemoMode stays true, so saveState()/cloud sync stay blocked
+          // and the real data (localStorage, IndexedDB photos, cloud) is never touched.
+          if (isDemoMode) {
+            openSafetyConfirm({
+              title: 'ล้างข้อมูลตัวอย่างใช่หรือไม่?',
+              message: 'ล้างเฉพาะข้อมูลตัวอย่างที่กำลังดูอยู่ ข้อมูลจริงของคุณไม่ถูกแตะต้อง ถ้าต้องการล้างข้อมูลจริง ให้ออกจากโหมดตัวอย่างก่อน',
+              confirmText: 'ล้างข้อมูลตัวอย่าง',
+              requireCheckbox: true,
+              onConfirm: () => {
+                if (!isDemoMode) return;
+                saveUndoSnapshot();
+                state = buildDefaultState();
+                renderAll();
+                showToast('ล้างข้อมูลตัวอย่างแล้ว ข้อมูลจริงยังอยู่ครบ', 'info', true);
+              }
+            });
+            return;
+          }
           openSafetyConfirm({
             title: 'ต้องการล้างข้อมูลทั้งหมดเป็นศูนย์ใช่หรือไม่?',
             message: 'ข้อมูลแทร็กเกอร์ อารมณ์ รายการสิ่งที่ต้องทำ และรูปภาพทั้งหมดจะถูกรีเซ็ตใหม่เพื่อเริ่มต้นจากศูนย์ ป้องกันการเผลอกดโดนโดยไม่ตั้งใจ กรุณาติ๊กยืนยันด้านล่างก่อนกดล้างข้อมูลครับ',
             confirmText: 'ยืนยันล้างข้อมูลทั้งหมด',
             requireCheckbox: true,
             onConfirm: () => {
+              if (isDemoMode) return;
               saveUndoSnapshot();
-              if (isDemoMode) {
-                isDemoMode = false;
-                realStateSnapshot = null;
-              }
               state = buildDefaultState();
               saveState(false, { fullSync: true, photosChanged: true });
               renderAll();

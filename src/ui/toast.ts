@@ -15,6 +15,12 @@ export function saveUndoSnapshot() {
   } catch (e) {}
 }
 
+/** Forget the snapshot (and any Undo button still on screen) when entering/leaving Demo Mode: it belongs to the other data set. */
+export function clearUndoSnapshot() {
+  lastUndoSnapshot = null;
+  document.querySelectorAll('#toastContainer [data-undo]').forEach((btn) => btn.remove());
+}
+
 export function restoreUndoSnapshot() {
   if (!lastUndoSnapshot) return;
   try {
@@ -44,6 +50,7 @@ export function showToast(message: string, type = 'success', allowUndo = false) 
   if (allowUndo && lastUndoSnapshot) {
     const undoBtn = document.createElement('button');
     undoBtn.type = 'button';
+    undoBtn.setAttribute('data-undo', '');
     undoBtn.className = 'px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-[11px] font-bold underline shrink-0';
     undoBtn.textContent = 'เรียกคืน (Undo)';
     undoBtn.addEventListener('click', () => {

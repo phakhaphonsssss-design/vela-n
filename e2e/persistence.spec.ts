@@ -220,3 +220,82 @@ test('demo from the welcome banner never writes real data, and exit brings it ba
   await expect(page.locator('#hubTodoListContainer').getByText(title, { exact: true })).toBeVisible();
   expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBe(before);
 });
+
+// --- Demo Mode must never touch real data (localStorage + IndexedDB photos) ---
+
+/** Everything the app keeps on this device, read straight from storage (the UI can hide a wipe). */
+async function readDeviceData(page: Page) {
+  const photos = await page.evaluate(() => new Promise<string[]>((resolve, reject) => {
+    const open = indexedDB.open('vela_media_cache_v1');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const req = open.result.transaction('photos', 'readonly').objectStore('photos').getAll();
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => {
+        open.result.close();
+        resolve(req.result.map((p) => JSON.stringify(p)));
+      };
+    };
+  }));
+  return { state: await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY), photos };
+}
+
+async function seedRealData(page: Page, title: string) {
+  await addHubTodo(page, title);
+  await page.locator('#inputPhotoUpload').setInputFiles({ name: 'real.png', mimeType: 'image/png', buffer: PNG_1PX });
+  await expect(page.locator('#dailyPhotoGrid [data-open-lightbox]')).toHaveCount(1);
+  await expect.poll(async () => (await readDeviceData(page)).photos.length).toBe(1);
+  return readDeviceData(page);
+}
+
+async function clearAllData(page: Page) {
+  await page.locator('#btnOpenAuthModal, #btnOpenAuthMobile').filter({ visible: true }).first().click();
+  await page.locator('#btnClearAllData').click();
+  await page.locator('#chkConfirmWipeUnderstand').check();
+  await page.locator('#btnExecuteConfirmModal').click();
+  await expect(page.locator('#hubTodoListContainer [data-del-task]')).toHaveCount(0);
+  // Give an (unwanted) async IndexedDB wipe time to land before we look
+  await page.waitForTimeout(300);
+}
+
+for (const entry of ['banner', '?demo=1'] as const) {
+  test(`clear all inside demo (${entry}) only clears the sample data`, async ({ page }) => {
+    const title = 'E2E งานจริงที่ต้องไม่หาย';
+    const before = await seedRealData(page, title);
+
+    if (entry === 'banner') await page.locator('#btnTryDemoMode').click();
+    else await page.goto('/?demo=1');
+    await expect(page.locator('#demoModeBanner')).toBeVisible();
+
+    await clearAllData(page);
+    expect(await readDeviceData(page)).toEqual(before);
+    await expect(page.locator('#demoModeBanner')).toBeVisible();
+
+    // Undo inside demo brings the sample back, still without touching storage
+    await page.locator('#toastContainer').getByRole('button', { name: 'เรียกคืน (Undo)' }).click();
+    await expect(page.locator('#hubTodoListContainer [data-del-task]').first()).toBeVisible();
+    expect(await readDeviceData(page)).toEqual(before);
+
+    await page.locator('#btnExitDemoMode').filter({ visible: true }).click();
+    await expect(page.locator('#demoModeBanner')).toBeHidden();
+    await page.reload();
+    await expect(page.locator('#hubTodoListContainer').getByText(title, { exact: true })).toBeVisible();
+    await expect(page.locator('#dailyPhotoGrid [data-open-lightbox]')).toHaveCount(1);
+  });
+}
+
+test('an Undo left over from demo cannot overwrite real data after leaving demo', async ({ page }) => {
+  const before = await seedRealData(page, 'E2E งานจริงก่อน Undo ข้ามโหมด');
+  await page.locator('#btnTryDemoMode').click();
+  await page.locator('#hubTodoListContainer [data-del-task]').first().click();
+  await page.locator('#btnExecuteConfirmModal').click();
+  const undo = page.locator('#toastContainer').getByRole('button', { name: 'เรียกคืน (Undo)' });
+  await expect(undo).toBeVisible();
+
+  await page.locator('#btnExitDemoMode').filter({ visible: true }).click();
+  await expect(page.locator('#demoModeBanner')).toBeHidden();
+  // Click it the way a fast user would, if it is still on screen
+  await undo.evaluateAll((buttons) => buttons.forEach((b) => (b as HTMLElement).click()));
+  expect(await readDeviceData(page)).toEqual(before);
+  await expect(undo).toHaveCount(0);
+});
