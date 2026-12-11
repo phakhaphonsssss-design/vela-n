@@ -32,9 +32,16 @@ function getDatesBetweenISO(startStr, endStr) {
 
 export function renderAnalyticsCharts() {
   const isDark = document.documentElement.classList.contains('dark');
-  const textColor = isDark ? '#A1A1AA' : '#71717A';
-  const gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(24, 24, 27, 0.08)';
-  const angleLineColor = isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(24, 24, 27, 0.14)';
+  const textColor = isDark ? '#9AA6A9' : '#5B686C'; // ink-2
+  const gridColor = isDark ? '#2C3639' : '#DCE1DE'; // line
+  const angleLineColor = gridColor;
+  // Design-system colours: one hue per pile, plus lighter steps when a chart has more than three parts
+  const focus = isDark ? '#7C9BE0' : '#3557A6';
+  const core = isDark ? '#5FAE93' : '#2F6E5B';
+  const recharge = isDark ? '#E0B04F' : '#C98A1C';
+  const surface = isDark ? '#1D2529' : '#FFFFFF';
+  const categorical = [focus, core, recharge, '#9BB4E8', '#89C2AD', '#E7C37B', '#9AA6A9', '#5B686C'];
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
 
   // Sync Custom Date Inputs
   if (!ctx.state.analyticsStartDate) ctx.state.analyticsStartDate = addDaysISO(getTodayISO(), -13);
@@ -49,8 +56,8 @@ export function renderAnalyticsCharts() {
   document.querySelectorAll('.analytics-preset-btn').forEach(btn => {
     const isMatch = btn.getAttribute('data-analytics-preset') === String(ctx.state.analyticsPreset || '');
     btn.className = isMatch
-      ? 'analytics-preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white'
-      : 'analytics-preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-500 dark:text-zinc-400';
+      ? 'analytics-preset-btn px-3 min-h-11 lg:min-h-9 rounded-lg text-xs font-bold bg-focus/10 text-focus'
+      : 'analytics-preset-btn px-3 min-h-11 lg:min-h-9 rounded-lg text-xs font-medium text-ink-2';
   });
 
   const rangeDates = getDatesBetweenISO(ctx.state.analyticsStartDate, ctx.state.analyticsEndDate);
@@ -157,41 +164,41 @@ export function renderAnalyticsCharts() {
         : 'แตะเลือกปัจจัยแวดล้อมในหน้าแรก (เช่น รับแสงแดดเช้า, งดจอก่อนนอน) เพื่อค้นหาพฤติกรรมที่ส่งเสริมวันดีๆ ของคุณ';
 
       insightsEl.innerHTML = `
-        <div class="p-3.5 rounded-2xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200/60 dark:border-indigo-800/60 space-y-1">
-          <span class="text-xs font-bold text-indigo-700 dark:text-indigo-300">ความสัมพันธ์การนอน & อารมณ์</span>
-          <p class="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">${sleepInsightText}</p>
+        <div class="p-3.5 rounded-2xl bg-paper border border-line space-y-1">
+          <span class="text-[13px] font-medium text-ink">ความสัมพันธ์การนอน & อารมณ์</span>
+          <p class="text-xs text-ink-2 leading-relaxed">${sleepInsightText}</p>
         </div>
-        <div class="p-3.5 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/60 space-y-1">
-          <span class="text-xs font-bold text-emerald-700 dark:text-emerald-300">วันที่สมดุลสูงสุด</span>
-          <p class="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">${bestDayText}</p>
+        <div class="p-3.5 rounded-2xl bg-paper border border-line space-y-1">
+          <span class="text-[13px] font-medium text-ink">วันที่สมดุลสูงสุด</span>
+          <p class="text-xs text-ink-2 leading-relaxed">${bestDayText}</p>
         </div>
-        <div class="p-3.5 rounded-2xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/60 space-y-1">
-          <span class="text-xs font-bold text-amber-700 dark:text-amber-300">ปัจจัยแวดล้อมเด่น</span>
-          <p class="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">${factorText}</p>
+        <div class="p-3.5 rounded-2xl bg-paper border border-line space-y-1">
+          <span class="text-[13px] font-medium text-ink">ปัจจัยแวดล้อมเด่น</span>
+          <p class="text-xs text-ink-2 leading-relaxed">${factorText}</p>
         </div>
       `;
     }
 
     kpiContainer.innerHTML = `
-      <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-        <span class="text-[11px] font-mono uppercase text-zinc-400">ค่าเฉลี่ยการนอน</span>
-        <p class="text-2xl font-bold font-mono mt-1">${avgSleep} ชม./วัน</p>
-        <p class="text-xs text-indigo-600 dark:text-indigo-400 mt-1">บันทึกการนอนแล้ว ${sleepLoggedDays}/${numDays} วัน</p>
+      <div class="p-4 rounded-2xl bg-surface border border-line">
+        <span class="text-xs tabular-nums text-ink-2">ค่าเฉลี่ยการนอน</span>
+        <p class="text-2xl font-bold tabular-nums mt-1">${avgSleep} ชม./วัน</p>
+        <p class="text-xs text-ink-2 mt-1">บันทึกการนอนแล้ว ${sleepLoggedDays}/${numDays} วัน</p>
       </div>
-      <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-        <span class="text-[11px] font-mono uppercase text-zinc-400">คะแนนสมดุลชีวิตเฉลี่ย (${numDays} วัน)</span>
-        <p class="text-2xl font-bold font-mono mt-1">${avgConsistency}%</p>
-        <p class="text-xs text-emerald-600 dark:text-emerald-400 mt-1">คำนวณจาก ${ctx.state.trackers.length} มิติบน Spider Graph</p>
+      <div class="p-4 rounded-2xl bg-surface border border-line">
+        <span class="text-xs tabular-nums text-ink-2">คะแนนสมดุลชีวิตเฉลี่ย (${numDays} วัน)</span>
+        <p class="text-2xl font-bold tabular-nums mt-1">${avgConsistency}%</p>
+        <p class="text-xs text-ink-2 mt-1">คำนวณจาก ${ctx.state.trackers.length} หัวข้อ</p>
       </div>
-      <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-        <span class="text-[11px] font-mono uppercase text-zinc-400">เช็คอินอารมณ์ในช่วงเวลา</span>
-        <p class="text-2xl font-bold font-mono mt-1">${moodLoggedDays}/${numDays} วัน</p>
-        <p class="text-xs text-amber-600 dark:text-amber-400 mt-1">ระบบ 4 โซน How We Feel</p>
+      <div class="p-4 rounded-2xl bg-surface border border-line">
+        <span class="text-xs tabular-nums text-ink-2">เช็คอินอารมณ์ในช่วงเวลา</span>
+        <p class="text-2xl font-bold tabular-nums mt-1">${moodLoggedDays}/${numDays} วัน</p>
+        <p class="text-xs text-ink-2 mt-1">จากอารมณ์ 4 โซน</p>
       </div>
-      <div class="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-        <span class="text-[11px] font-mono uppercase text-zinc-400">To-Do ของวันที่เลือก (${ctx.state.selectedDate})</span>
-        <p class="text-2xl font-bold font-mono mt-1">${todayDone}/${todayTasks.length} เสร็จ</p>
-        <p class="text-xs text-rose-600 dark:text-rose-400 mt-1">รวมงานรายวันและกิจวัตรซ้ำ</p>
+      <div class="p-4 rounded-2xl bg-surface border border-line">
+        <span class="text-xs tabular-nums text-ink-2">งานของวันที่เลือก (${ctx.state.selectedDate})</span>
+        <p class="text-2xl font-bold tabular-nums mt-1">${todayDone}/${todayTasks.length} เสร็จ</p>
+        <p class="text-xs text-ink-2 mt-1">รวมงานรายวันและกิจวัตรซ้ำ</p>
       </div>
     `;
   }
@@ -235,27 +242,27 @@ export function renderAnalyticsCharts() {
           {
             label: `วันที่เลือก (${ctx.state.selectedDate})`,
             data: selectedDayScores,
-            borderColor: '#7C3AED',
-            backgroundColor: 'rgba(124, 58, 237, 0.28)',
-            pointBackgroundColor: '#7C3AED',
-            pointBorderColor: '#FFFFFF',
+            borderColor: focus,
+            backgroundColor: focus + '33',
+            pointBackgroundColor: focus,
+            pointBorderColor: surface,
             pointRadius: 4,
             borderWidth: 2.5
           },
           {
             label: `ค่าเฉลี่ยช่วง ${numDays} วัน`,
             data: rangeAvgScores,
-            borderColor: '#38BDF8',
-            backgroundColor: 'rgba(56, 189, 248, 0.20)',
-            pointBackgroundColor: '#38BDF8',
-            pointBorderColor: '#FFFFFF',
+            borderColor: core,
+            backgroundColor: core + '22',
+            pointBackgroundColor: core,
+            pointBorderColor: surface,
             pointRadius: 3.5,
             borderWidth: 2
           },
           ...(spiderType === 'radar' ? [{
             label: 'เป้าหมายสมดุล (100%)',
             data: targetBaseline,
-            borderColor: isDark ? 'rgba(161, 161, 170, 0.25)' : 'rgba(113, 113, 122, 0.25)',
+            borderColor: gridColor,
             backgroundColor: 'transparent',
             borderDash: [4, 4],
             pointRadius: 0,
@@ -281,7 +288,7 @@ export function renderAnalyticsCharts() {
                 beginAtZero: true,
                 angleLines: { color: angleLineColor },
                 grid: { color: gridColor },
-                pointLabels: { color: isDark ? '#E4E4E7' : '#27272A', font: { size: 11, weight: '600' } },
+                pointLabels: { color: isDark ? '#E7ECEA' : '#1E2B2F', font: { size: 11, weight: '600' } },
                 ticks: { stepSize: 25, backdropColor: 'transparent', color: textColor, font: { size: 9 } }
               }
             }
@@ -314,8 +321,8 @@ export function renderAnalyticsCharts() {
         {
           label: 'การนอน (ชม.)',
           data: sleepSeries,
-          borderColor: '#818CF8',
-          backgroundColor: trendChartType === 'bar' ? 'rgba(129, 140, 248, 0.75)' : 'rgba(129, 140, 248, 0.18)',
+          borderColor: focus,
+          backgroundColor: trendChartType === 'bar' ? focus : focus + '1A',
           fill: trendChartType === 'line',
           tension: 0.35,
           borderRadius: 6
@@ -323,8 +330,8 @@ export function renderAnalyticsCharts() {
         {
           label: 'การดื่มน้ำ (แก้ว)',
           data: waterSeries,
-          borderColor: '#22D3EE',
-          backgroundColor: trendChartType === 'bar' ? 'rgba(34, 211, 238, 0.75)' : 'rgba(34, 211, 238, 0.12)',
+          borderColor: core,
+          backgroundColor: trendChartType === 'bar' ? core : core + '1A',
           fill: false,
           tension: 0.35,
           borderRadius: 6
@@ -332,8 +339,8 @@ export function renderAnalyticsCharts() {
         {
           label: 'ระดับอารมณ์บวก (เต็ม 10)',
           data: moodSeries,
-          borderColor: '#FBBF24',
-          backgroundColor: trendChartType === 'bar' ? 'rgba(251, 191, 36, 0.75)' : 'rgba(251, 191, 36, 0.15)',
+          borderColor: recharge,
+          backgroundColor: trendChartType === 'bar' ? recharge : recharge + '1A',
           borderDash: trendChartType === 'line' ? [4, 4] : [],
           tension: 0.35,
           borderRadius: 6
@@ -347,8 +354,8 @@ export function renderAnalyticsCharts() {
         {
           label: `${tr.name} (${tr.unit})`,
           data: metricSeries,
-          borderColor: '#10B981',
-          backgroundColor: trendChartType === 'bar' ? 'rgba(16, 185, 129, 0.75)' : 'rgba(16, 185, 129, 0.22)',
+          borderColor: core,
+          backgroundColor: trendChartType === 'bar' ? core : core + '22',
           fill: trendChartType === 'line',
           tension: 0.35,
           borderRadius: 6
@@ -356,7 +363,7 @@ export function renderAnalyticsCharts() {
         ...(trendChartType !== 'radar' ? [{
           label: `เป้าหมาย (${tr.target} ${tr.unit})`,
           data: targetLine,
-          borderColor: '#F43F5E',
+          borderColor: textColor,
           borderDash: [5, 5],
           pointRadius: 0,
           type: 'line',
@@ -402,7 +409,7 @@ export function renderAnalyticsCharts() {
       return Math.round((sumRatio / numDays) * 100);
     });
 
-    const palette = ['#6366F1', '#10B981', '#8B5CF6', '#06B6D4', '#F59E0B', '#F43F5E', '#EC4899', '#14B8A6'];
+    const palette = actualHabitType === 'polarArea' ? categorical : trNames.map(() => focus);
 
     chartHabitRates = new (Chart as any)(ctxHabitRates, {
       type: actualHabitType,
@@ -411,8 +418,8 @@ export function renderAnalyticsCharts() {
         datasets: [{
           label: `% สำเร็จเฉลี่ย (${numDays} วัน)`,
           data: trPcts,
-          backgroundColor: actualHabitType === 'radar' ? 'rgba(99, 102, 241, 0.25)' : palette.slice(0, trNames.length),
-          borderColor: actualHabitType === 'radar' ? '#6366F1' : palette.slice(0, trNames.length),
+          backgroundColor: actualHabitType === 'radar' ? focus + '33' : palette.slice(0, trNames.length),
+          borderColor: actualHabitType === 'radar' ? focus : palette.slice(0, trNames.length),
           borderWidth: 2,
           borderRadius: actualHabitType === 'bar' ? 8 : 0
         }]
@@ -459,9 +466,9 @@ export function renderAnalyticsCharts() {
           label: totalMoodEntries > 0 ? 'จำนวนครั้งที่เช็คอิน' : 'ยังไม่มีข้อมูลอารมณ์ในช่วงนี้',
           data: [qCounts.high_pleasant, qCounts.low_pleasant, qCounts.high_unpleasant, qCounts.low_unpleasant],
           backgroundColor: moodChartType === 'radar'
-            ? 'rgba(245, 158, 11, 0.25)'
-            : ['rgba(245, 158, 11, 0.85)', 'rgba(16, 185, 129, 0.85)', 'rgba(244, 63, 94, 0.85)', 'rgba(99, 102, 241, 0.85)'],
-          borderColor: ['#F59E0B', '#10B981', '#F43F5E', '#6366F1'],
+            ? recharge + '33'
+            : ['#E0B04F', '#5FAE93', '#CA695E', '#5879C3'],
+          borderColor: moodChartType === 'radar' ? recharge : surface,
           borderWidth: 2,
           borderRadius: moodChartType === 'bar' ? 8 : 0
         }]
@@ -512,23 +519,23 @@ export function renderAnalyticsCharts() {
           ? [{
               label: 'งานทั้งหมด',
               data: totalByCat,
-              backgroundColor: ['#6366F1', '#10B981', '#F59E0B', '#8B5CF6', '#06B6D4'],
+              backgroundColor: categorical,
               borderWidth: 0
             }]
           : [
               {
                 label: 'งานทั้งหมดที่ตั้งไว้',
                 data: totalByCat,
-                backgroundColor: 'rgba(99, 102, 241, 0.75)',
-                borderColor: '#6366F1',
+                backgroundColor: gridColor,
+                borderColor: textColor,
                 borderWidth: 2,
                 borderRadius: 6
               },
               {
                 label: 'เช็คอินเสร็จแล้ว',
                 data: doneByCat,
-                backgroundColor: 'rgba(16, 185, 129, 0.85)',
-                borderColor: '#10B981',
+                backgroundColor: core,
+                borderColor: core,
                 borderWidth: 2,
                 borderRadius: 6
               }

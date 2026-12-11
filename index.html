@@ -559,7 +559,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="text-xs tabular-nums text-ink-2">อารมณ์ที่เลือก:</span>
-                <span id="selectedEmotionPreviewBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-400/20 text-amber-800 dark:text-amber-200">ยังไม่ได้เลือก</span>
+                <span id="selectedEmotionPreviewBadge" class="px-3 py-1 rounded-full text-xs font-medium bg-surface border border-line text-ink">ยังไม่ได้เลือก</span>
               </div>
               <div class="flex items-center gap-2">
                 <span class="text-xs text-ink-2 shrink-0">ทำอะไรอยู่:</span>
@@ -742,31 +742,30 @@
       <section id="view-analytics" class="view-section hidden space-y-6">
 
         <!-- Custom Date Range Filter Toolbar -->
-        <div class="bg-white dark:bg-zinc-900 p-4 sm:p-5 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="bg-surface p-4 sm:p-5 rounded-2xl border border-line flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <span class="text-[11px] font-mono uppercase tracking-wider text-indigo-600 dark:text-indigo-400 font-semibold">CUSTOM DATE RANGE ANALYTICS</span>
-            <h3 class="text-lg font-bold mt-0.5">เลือกช่วงเวลาและรูปแบบกราฟที่ต้องการวิเคราะห์</h3>
+            <h3 class="text-[17px] leading-[1.45] font-medium text-ink">ช่วงเวลา</h3>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
             <!-- Preset Range Buttons -->
-            <div class="flex items-center bg-zinc-100 dark:bg-zinc-800 p-1 rounded-xl">
+            <div class="flex flex-wrap items-center gap-1">
               <button type="button" data-analytics-preset="7" class="analytics-preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold">7 วัน</button>
-              <button type="button" data-analytics-preset="14" class="analytics-preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-zinc-900">14 วัน</button>
+              <button type="button" data-analytics-preset="14" class="analytics-preset-btn">14 วัน</button>
               <button type="button" data-analytics-preset="30" class="analytics-preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold">30 วัน</button>
               <button type="button" data-analytics-preset="90" class="analytics-preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold">90 วัน</button>
               <button type="button" data-analytics-preset="this_month" class="analytics-preset-btn px-3 py-1.5 rounded-lg text-xs font-semibold">เดือนนี้</button>
             </div>
 
             <!-- Custom Start & End Date Pickers -->
-            <div class="flex items-center gap-1.5 bg-zinc-50 dark:bg-zinc-800/70 border border-zinc-200 dark:border-zinc-700 rounded-xl px-2.5 py-1.5">
-              <span class="text-[11px] font-mono text-zinc-400">ตั้งแต่</span>
-              <input type="date" id="inputAnalyticsStartDate" class="text-xs font-mono bg-transparent" />
-              <span class="text-[11px] font-mono text-zinc-400">ถึง</span>
-              <input type="date" id="inputAnalyticsEndDate" class="text-xs font-mono bg-transparent" />
-              <button type="button" id="btnApplyCustomRange" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900">ดูกราฟ</button>
+            <div class="flex flex-wrap items-center gap-1.5 bg-paper border border-line rounded-lg px-2.5 py-1.5">
+              <span class="text-xs tabular-nums text-ink-2">ตั้งแต่</span>
+              <input type="date" id="inputAnalyticsStartDate" aria-label="วันเริ่ม" class="text-xs tabular-nums bg-transparent" />
+              <span class="text-xs tabular-nums text-ink-2">ถึง</span>
+              <input type="date" id="inputAnalyticsEndDate" aria-label="วันสุดท้าย" class="text-xs tabular-nums bg-transparent" />
+              <button type="button" id="btnApplyCustomRange" class="min-h-11 lg:min-h-9 px-3 whitespace-nowrap rounded-lg text-xs font-semibold bg-focus text-white dark:text-zinc-950">ดูกราฟ</button>
             </div>
-            <button type="button" id="btnExportCsvReport" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition flex items-center gap-1.5" title="ส่งออกข้อมูลเป็นไฟล์ตาราง CSV สำหรับเปิดใน Excel หรือ Google Sheets">
+            <button type="button" id="btnExportCsvReport" class="px-3.5 py-2 rounded-lg text-xs font-semibold min-h-11 lg:min-h-9 bg-surface text-ink border border-line hover:bg-paper transition flex items-center gap-1.5" title="ส่งออกข้อมูลเป็นไฟล์ตาราง CSV สำหรับเปิดใน Excel หรือ Google Sheets">
               <span>ส่งออก CSV</span>
             </button>
           </div>
@@ -776,11 +775,10 @@
         <div id="statsKpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
         <!-- SMART CORRELATION & PATTERN DISCOVERY ENGINE -->
-        <div class="rounded-3xl p-5 bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-3">
+        <div class="rounded-2xl p-5 bg-surface border border-line space-y-3">
           <div class="flex items-center justify-between">
             <div>
-              <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 font-semibold">PATTERN DISCOVERY · วิเคราะห์ความสัมพันธ์อัตโนมัติ</span>
-              <h4 class="text-sm sm:text-base font-bold mt-1">ข้อมูลเชิงลึกและความสัมพันธ์จากบันทึกจริงของคุณ</h4>
+              <h3 class="text-[17px] leading-[1.45] font-medium text-ink">สิ่งที่เห็นจากบันทึกของคุณ</h3>
             </div>
           </div>
           <div id="correlationInsightsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
@@ -789,41 +787,39 @@
         <!-- HERO ROW: SPIDER GRAPH (WHEEL OF LIFE RADAR) + MULTI-TYPE TREND CHART -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <!-- Spider / Radar Graph (5 cols) -->
-          <div class="lg:col-span-5 bg-white dark:bg-zinc-900 p-5 sm:p-6 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 flex flex-col justify-between">
-            <div class="flex items-start justify-between gap-2 mb-3">
+          <div class="lg:col-span-5 bg-surface p-5 sm:p-6 rounded-2xl border border-line flex flex-col justify-between">
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
               <div>
-                <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-violet-500/15 text-violet-600 dark:text-violet-400 font-semibold">SPIDER GRAPH · WHEEL OF LIFE</span>
-                <h4 class="text-base sm:text-lg font-bold mt-1">กราฟใยแมงมุมสมดุลชีวิต</h4>
-                <p class="text-xs text-zinc-500 dark:text-zinc-400">เปรียบเทียบคะแนนสมดุลแต่ละมิติของวันที่เลือก vs ค่าเฉลี่ยช่วงเวลา vs เป้าหมาย 100%</p>
+                <h3 class="text-[17px] leading-[1.45] font-medium text-ink">สมดุลแต่ละเรื่อง</h3>
+                <p class="text-xs text-ink-2">วันที่เลือก เทียบกับค่าเฉลี่ยของช่วงนี้</p>
               </div>
-              <select id="selectSpiderChartType" class="text-xs font-mono bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-2.5 py-1.5">
+              <select id="selectSpiderChartType" aria-label="รูปแบบกราฟสมดุล" class="text-xs tabular-nums bg-paper border border-line rounded-lg px-2.5 py-1.5">
                 <option value="radar" selected>Spider / Radar</option>
                 <option value="polarArea">Polar Area</option>
                 <option value="bar">Bar เทียบแกน</option>
               </select>
             </div>
             <div class="relative h-80 w-full my-auto">
-              <canvas id="chartSpiderCanvas"></canvas>
+              <canvas id="chartSpiderCanvas" role="img" aria-label="กราฟสมดุลแต่ละเรื่อง"></canvas>
             </div>
-            <div id="spiderSummaryCaption" class="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
-              <span>เส้นสีม่วงเข้ม: วันที่เลือก · เส้นสีฟ้า: ค่าเฉลี่ยช่วงเวลา</span>
+            <div id="spiderSummaryCaption" class="text-xs tabular-nums text-ink-2 pt-3 border-t border-line flex items-center justify-between">
+              <span>เส้นน้ำเงิน: วันที่เลือก · เส้นเขียว: ค่าเฉลี่ย</span>
               <span>เต็ม 100%</span>
             </div>
           </div>
 
           <!-- Trend & Behavior Chart with Chart Type Switcher (7 cols) -->
-          <div class="lg:col-span-7 bg-white dark:bg-zinc-900 p-5 sm:p-6 rounded-3xl border border-zinc-200/80 dark:border-zinc-800 flex flex-col justify-between">
+          <div class="lg:col-span-7 bg-surface p-5 sm:p-6 rounded-2xl border border-line flex flex-col justify-between">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
               <div>
-                <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-semibold">DYNAMIC METRIC VISUALIZER</span>
-                <h4 class="text-base sm:text-lg font-bold mt-1">กราฟแนวโน้มพฤติกรรม & อารมณ์ตามช่วงวันที่เลือก</h4>
-                <p id="trendRangeSubtitle" class="text-xs text-zinc-500 dark:text-zinc-400">เลือกหัวข้อและสลับรูปแบบกราฟได้ตามต้องการ</p>
+                <h3 class="text-[17px] leading-[1.45] font-medium text-ink">แนวโน้มนิสัยและอารมณ์</h3>
+                <p id="trendRangeSubtitle" class="text-xs text-ink-2">เลือกหัวข้อและสลับรูปแบบกราฟได้ตามต้องการ</p>
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
-                <select id="selectChartMetric" class="text-xs font-mono bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-2.5 py-1.5">
+                <select id="selectChartMetric" aria-label="หัวข้อในกราฟแนวโน้ม" class="text-xs tabular-nums bg-paper border border-line rounded-lg px-2.5 py-1.5">
                   <option value="all">แสดงภาพรวมทุกหัวข้อหลัก</option>
                 </select>
-                <select id="selectTrendChartType" class="text-xs font-mono bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-2.5 py-1.5">
+                <select id="selectTrendChartType" aria-label="รูปแบบกราฟแนวโน้ม" class="text-xs tabular-nums bg-paper border border-line rounded-lg px-2.5 py-1.5">
                   <option value="line" selected>กราฟเส้น</option>
                   <option value="bar">กราฟแท่ง</option>
                   <option value="radar">กราฟใยแมงมุม</option>
@@ -831,9 +827,9 @@
               </div>
             </div>
             <div class="relative h-80 w-full my-auto">
-              <canvas id="chartTrendsCanvas"></canvas>
+              <canvas id="chartTrendsCanvas" role="img" aria-label="กราฟแนวโน้ม"></canvas>
             </div>
-            <div class="text-[11px] font-mono text-zinc-400 pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
+            <div class="text-xs tabular-nums text-ink-2 pt-3 border-t border-line flex items-center justify-between">
               <span>คำนวณจากข้อมูลที่คุณบันทึกไว้ตามช่วงวันที่เลือก</span>
               <span id="trendLoggedDaysBadge">บันทึกแล้ว 0 วัน</span>
             </div>
@@ -843,13 +839,13 @@
         <!-- Charts Row 2: Habit Completion Rates + Emotion Distribution + Todo Categories (All with Chart Type Switchers) -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <!-- Habit Completion Chart -->
-          <div class="bg-white dark:bg-zinc-900 p-5 rounded-3xl border border-zinc-200/80 dark:border-zinc-800">
-            <div class="flex items-start justify-between gap-2 mb-4">
+          <div class="bg-surface p-5 rounded-2xl border border-line">
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
               <div>
-                <h4 class="text-sm sm:text-base font-bold">% ความสำเร็จแต่ละหัวข้อ</h4>
-                <p class="text-xs text-zinc-500 dark:text-zinc-400">เทียบกับเป้าหมายในช่วงวันที่เลือก</p>
+                <h3 class="text-[17px] leading-[1.45] font-medium text-ink">% ความสำเร็จแต่ละหัวข้อ</h3>
+                <p class="text-xs text-ink-2">เทียบกับเป้าหมายในช่วงวันที่เลือก</p>
               </div>
-              <select id="selectHabitChartType" class="text-xs font-mono bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-2 py-1">
+              <select id="selectHabitChartType" aria-label="รูปแบบกราฟความสำเร็จ" class="text-xs tabular-nums bg-paper border border-line rounded-lg px-2 py-1">
                 <option value="bar" selected>แท่งแนวตั้ง</option>
                 <option value="horizontalBar">แท่งแนวนอน</option>
                 <option value="radar">Spider</option>
@@ -857,18 +853,18 @@
               </select>
             </div>
             <div class="relative h-64 w-full">
-              <canvas id="chartHabitRatesCanvas"></canvas>
+              <canvas id="chartHabitRatesCanvas" role="img" aria-label="กราฟความสำเร็จแต่ละหัวข้อ"></canvas>
             </div>
           </div>
 
           <!-- Emotion Quadrant Distribution -->
-          <div class="bg-white dark:bg-zinc-900 p-5 rounded-3xl border border-zinc-200/80 dark:border-zinc-800">
-            <div class="flex items-start justify-between gap-2 mb-4">
+          <div class="bg-surface p-5 rounded-2xl border border-line">
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
               <div>
-                <h4 class="text-sm sm:text-base font-bold">สัดส่วนโซนอารมณ์</h4>
-                <p class="text-xs text-zinc-500 dark:text-zinc-400">การกระจายตัวของอารมณ์ที่บันทึกจริง</p>
+                <h3 class="text-[17px] leading-[1.45] font-medium text-ink">สัดส่วนโซนอารมณ์</h3>
+                <p class="text-xs text-ink-2">การกระจายตัวของอารมณ์ที่บันทึกจริง</p>
               </div>
-              <select id="selectMoodChartType" class="text-xs font-mono bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-2 py-1">
+              <select id="selectMoodChartType" aria-label="รูปแบบกราฟอารมณ์" class="text-xs tabular-nums bg-paper border border-line rounded-lg px-2 py-1">
                 <option value="doughnut" selected>โดนัท</option>
                 <option value="polarArea">Polar Area</option>
                 <option value="bar">กราฟแท่ง</option>
@@ -876,25 +872,25 @@
               </select>
             </div>
             <div class="relative h-64 w-full">
-              <canvas id="chartMoodDistributionCanvas"></canvas>
+              <canvas id="chartMoodDistributionCanvas" role="img" aria-label="กราฟสัดส่วนโซนอารมณ์"></canvas>
             </div>
           </div>
 
           <!-- Todo & Routine Category Efficiency -->
-          <div class="bg-white dark:bg-zinc-900 p-5 rounded-3xl border border-zinc-200/80 dark:border-zinc-800">
-            <div class="flex items-start justify-between gap-2 mb-4">
+          <div class="bg-surface p-5 rounded-2xl border border-line">
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
               <div>
-                <h4 class="text-sm sm:text-base font-bold">ประสิทธิภาพงาน To-Do แยกหมวดหมู่</h4>
-                <p class="text-xs text-zinc-500 dark:text-zinc-400">งานที่เสร็จแล้ว vs งานทั้งหมด</p>
+                <h3 class="text-[17px] leading-[1.45] font-medium text-ink">งานแยกตามหมวด</h3>
+                <p class="text-xs text-ink-2">งานที่เสร็จ เทียบกับทั้งหมด</p>
               </div>
-              <select id="selectTodoChartType" class="text-xs font-mono bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-2 py-1">
+              <select id="selectTodoChartType" aria-label="รูปแบบกราฟงาน" class="text-xs tabular-nums bg-paper border border-line rounded-lg px-2 py-1">
                 <option value="bar" selected>แท่งเปรียบเทียบ</option>
                 <option value="radar">Spider</option>
                 <option value="doughnut">โดนัท</option>
               </select>
             </div>
             <div class="relative h-64 w-full">
-              <canvas id="chartTodoCategoriesCanvas"></canvas>
+              <canvas id="chartTodoCategoriesCanvas" role="img" aria-label="กราฟงานแยกตามหมวด"></canvas>
             </div>
           </div>
         </div>
