@@ -1,5 +1,6 @@
 import './styles.css';
 import { startApp } from './app';
+import { requestPersistentStorage } from './services/persistentStorage';
 import { setupAppUpdates } from './ui/appUpdate';
 
 function renderRuntimeErrorBanner(message: string) {
@@ -51,6 +52,7 @@ window.addEventListener('unhandledrejection', (event) => {
 const boot = () => {
   setupOfflineBanner();
   startApp();
+  requestPersistentStorage();
 };
 
 if (document.readyState === 'loading') {
