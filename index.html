@@ -492,21 +492,21 @@
       <!-- VIEW 2: FORTE-STYLE CUSTOM HABIT TRACKERS & HEATMAPS      -->
       <!-- ========================================================= -->
       <section id="view-habits" class="view-section hidden space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white dark:bg-zinc-900 p-5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface p-5 rounded-2xl border border-line">
           <div>
-            <h3 class="text-lg font-bold">ตาราง Heatmap รายหัวข้อ</h3>
-            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              สีในช่องแต่ละวันจะไล่ความเข้ม 5 ระดับตามสัดส่วนที่คุณทำได้เทียบกับเป้าหมาย คลิกที่ช่องวันเพื่อดูหรือแก้ไขข้อมูลย้อนหลัง
+            <h3 class="text-[17px] leading-[1.45] font-medium text-ink">ตารางย้อนหลังรายหัวข้อ</h3>
+            <p class="text-xs text-ink-2 mt-0.5">
+              ยิ่งสีเข้มยิ่งใกล้เป้าของวันนั้น แตะช่องเพื่อดูหรือแก้ข้อมูลย้อนหลัง
             </p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <select id="selectHeatmapRange" class="text-xs font-mono bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl px-3 py-2">
+            <select id="selectHeatmapRange" aria-label="ช่วงเวลาย้อนหลัง" class="min-h-11 lg:min-h-0 text-xs tabular-nums bg-paper border border-line rounded-lg px-3 py-2">
               <option value="90">ย้อนหลัง 90 วัน</option>
               <option value="180" selected>ย้อนหลัง 180 วัน</option>
               <option value="365">ย้อนหลัง 365 วัน</option>
             </select>
-            <button id="btnCreateTrackerModalOpen" class="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:opacity-90">
-              + สร้างหัวข้อแทร็กใหม่
+            <button id="btnCreateTrackerModalOpen" class="min-h-11 lg:min-h-0 px-4 py-2 rounded-lg text-xs font-semibold bg-focus text-white dark:text-zinc-950 hover:opacity-90">
+              + เพิ่มหัวข้อ
             </button>
           </div>
         </div>
@@ -977,15 +977,11 @@
           </select>
         </div>
         <div>
-          <label class="block text-xs font-medium text-zinc-500 mb-1.5">เลือกโทนสี Heatmap ประจำหัวข้อนี้</label>
-          <div id="trackerColorPicker" class="grid grid-cols-7 gap-2">
-            <button type="button" data-color="emerald" class="color-choice h-8 rounded-xl bg-emerald-500 ring-2 ring-offset-2 ring-zinc-900 dark:ring-white"></button>
-            <button type="button" data-color="indigo" class="color-choice h-8 rounded-xl bg-indigo-500"></button>
-            <button type="button" data-color="amber" class="color-choice h-8 rounded-xl bg-amber-500"></button>
-            <button type="button" data-color="rose" class="color-choice h-8 rounded-xl bg-rose-500"></button>
-            <button type="button" data-color="cyan" class="color-choice h-8 rounded-xl bg-cyan-500"></button>
-            <button type="button" data-color="violet" class="color-choice h-8 rounded-xl bg-violet-500"></button>
-            <button type="button" data-color="orange" class="color-choice h-8 rounded-xl bg-orange-500"></button>
+          <label class="block text-xs font-medium text-zinc-500 mb-1.5">สีของหัวข้อนี้</label>
+          <div id="trackerColorPicker" class="grid grid-cols-3 gap-2">
+            <button type="button" data-color="emerald" aria-pressed="false" class="color-choice min-h-11 rounded-lg border border-line flex items-center justify-center gap-2 text-[13px] text-ink"><span class="w-4 h-4 rounded-full bg-core"></span>ฐานชีวิต</button>
+            <button type="button" data-color="indigo" aria-pressed="false" class="color-choice min-h-11 rounded-lg border border-line flex items-center justify-center gap-2 text-[13px] text-ink"><span class="w-4 h-4 rounded-full bg-focus"></span>อนาคต</button>
+            <button type="button" data-color="amber" aria-pressed="false" class="color-choice min-h-11 rounded-lg border border-line flex items-center justify-center gap-2 text-[13px] text-ink"><span class="w-4 h-4 rounded-full bg-recharge"></span>เติมพลัง</button>
           </div>
         </div>
         <div class="pt-2 flex items-center justify-end gap-2">
