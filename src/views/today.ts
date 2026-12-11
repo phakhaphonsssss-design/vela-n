@@ -402,8 +402,8 @@ export function renderHubTodos() {
     return `
       <div class="group p-3 rounded-xl border border-line hover:border-zinc-300 dark:hover:border-zinc-700 bg-paper flex items-start justify-between gap-3 transition">
         <div class="flex items-start gap-3 min-w-0">
-          <button type="button" data-toggle-task="${item.id}" data-is-routine="${item.isRoutine}" data-task-date="${dStr}"
-            class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${item.completed ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-zinc-300 dark:border-zinc-600 hover:bg-surface'}">
+          <button type="button" aria-label="${item.completed ? 'ยกเลิกว่าเสร็จ' : 'ทำเสร็จ'}: ${item.title}" aria-pressed="${!!item.completed}" data-toggle-task="${item.id}" data-is-routine="${item.isRoutine}" data-task-date="${dStr}"
+            class="tap-target w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${item.completed ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-zinc-300 dark:border-zinc-600 hover:bg-surface'}">
             ${item.completed ? '✓' : ''}
           </button>
           <div class="min-w-0">
