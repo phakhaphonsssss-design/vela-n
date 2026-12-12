@@ -28,7 +28,7 @@ function makeButton(label: string, className: string, onClick: () => void) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.textContent = label;
-  btn.className = `min-h-11 px-4 rounded-lg text-[15px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3557A6] dark:focus-visible:outline-[#7C9BE0] disabled:opacity-60 ${className}`;
+  btn.className = `min-h-11 px-4 rounded-lg text-[15px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60 ${className}`;
   btn.addEventListener('click', onClick);
   return btn;
 }
@@ -39,21 +39,21 @@ function showUpdateBar() {
   bar.id = BAR_ID;
   bar.setAttribute('role', 'status');
   // Below the mobile header / beside the desktop sidebar: clear of the menu, quick-add button and toasts, under dialogs (z-50)
-  bar.className = 'fixed z-40 top-16 inset-x-4 lg:top-auto lg:right-auto lg:bottom-6 lg:left-72 xl:left-80 lg:w-[26rem] p-4 space-y-3 rounded-2xl border shadow-lg bg-white border-[#DCE1DE] text-[#1E2B2F] dark:bg-[#1D2529] dark:border-[#2C3639] dark:text-[#E7ECEA]';
+  bar.className = 'fixed z-40 top-16 inset-x-4 lg:top-auto lg:right-auto lg:bottom-6 lg:left-72 xl:left-80 lg:w-[26rem] p-4 space-y-3 rounded-2xl border shadow-lg bg-surface border-line text-ink';
 
   const text = document.createElement('div');
   const title = document.createElement('p');
   title.className = 'text-[15px] leading-relaxed font-semibold';
   title.textContent = 'มีเวอร์ชันใหม่';
   const hint = document.createElement('p');
-  hint.className = 'text-[13px] leading-normal text-[#5B686C] dark:text-[#9AA6A9]';
+  hint.className = 'text-[13px] leading-normal text-ink-2';
   hint.textContent = 'ถ้าพิมพ์อะไรค้างไว้ บันทึกก่อนแล้วค่อยกดรีโหลด';
   text.append(title, hint);
 
   const actions = document.createElement('div');
   actions.className = 'flex justify-end gap-2';
-  const later = makeButton('ไว้ทีหลัง', 'text-[#5B686C] hover:bg-[#F6F7F5] dark:text-[#9AA6A9] dark:hover:bg-[#151B1E]', () => bar.remove());
-  const reload = makeButton('รีโหลด', 'bg-[#3557A6] text-white dark:bg-[#7C9BE0] dark:text-[#151B1E]', () => {
+  const later = makeButton('ไว้ทีหลัง', 'text-ink-2 hover:bg-paper', () => bar.remove());
+  const reload = makeButton('รีโหลด', 'bg-focus text-white dark:text-paper', () => {
     reload.disabled = true;
     later.disabled = true;
     applyUpdate();

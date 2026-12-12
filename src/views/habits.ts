@@ -46,8 +46,8 @@ export function renderFullHabitHeatmaps() {
       const v = ctx.state.logs[d] ? Number(ctx.state.logs[d][tr.id] || 0) : 0;
       const lvl = getIntensityLevel(v, tr.target);
       const hex = getHeatmapCellHex(tr.color, lvl);
-      const isSel = d === ctx.state.selectedDate ? 'ring-2 ring-zinc-900 dark:ring-white' : '';
-      return `<button type="button" data-jumpdate="${d}" style="background-color:${hex}" class="w-4 h-4 rounded-[4px] heatmap-cell ${isSel}" title="${d}: ${v}/${tr.target} ${tr.unit} (คลิกเพื่อเลือกวันนี้)"></button>`;
+      const isSel = d === ctx.state.selectedDate ? 'ring-2 ring-ink' : '';
+      return `<button type="button" data-jumpdate="${d}" style="background-color:${hex}" aria-label="${d}: ${v}/${tr.target} ${tr.unit}" class="w-4 h-4 rounded-[4px] heatmap-cell ${isSel}" title="${d}: ${v}/${tr.target} ${tr.unit} (คลิกเพื่อเลือกวันนี้)"></button>`;
     }).join('');
 
     // 5-level legend
@@ -56,32 +56,32 @@ export function renderFullHabitHeatmaps() {
     }).join('');
 
     return `
-      <div class="p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-4 shadow-sm">
+      <div class="p-5 rounded-2xl bg-surface border border-line space-y-4">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <span class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl" style="background-color:${getHeatmapCellHex(tr.color, 2)}">${tr.icon}</span>
             <div>
-              <div class="flex items-center gap-2">
-                <h4 class="text-base font-bold">${tr.name}</h4>
-                <span class="text-xs font-mono px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800">เป้าหมาย: ${tr.target} ${tr.unit}/วัน</span>
+              <div class="flex flex-wrap items-center gap-x-2">
+                <h4 class="text-[17px] leading-[1.45] font-medium text-ink">${tr.name}</h4>
+                <span class="text-xs tabular-nums text-ink-2">เป้า ${tr.target} ${tr.unit}/วัน</span>
               </div>
-              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                เฉลี่ย ${avgVal} ${tr.unit}/วัน · ทำถึงเป้า ${hitDays} วัน · Streak ต่อเนื่อง ${currentStreak} วัน
+              <p class="text-xs text-ink-2 mt-0.5">
+                เฉลี่ย ${avgVal} ${tr.unit}/วัน · ทำถึงเป้า ${hitDays} วัน · ทำต่อเนื่อง ${currentStreak} วัน
               </p>
             </div>
           </div>
 
           <!-- Quick log for selected date + Edit/Delete Tracker -->
           <div class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center gap-1.5 bg-zinc-100 dark:bg-zinc-800 p-1.5 rounded-xl">
-              <span class="text-[11px] font-mono text-zinc-500 pl-1.5">${ctx.state.selectedDate}:</span>
-              <button type="button" data-trk-dec="${tr.id}" class="w-7 h-7 rounded-lg bg-white dark:bg-zinc-700 font-mono text-xs font-bold shadow-sm">−</button>
-              <span class="font-mono text-xs font-bold px-1.5">${curDayVal} ${tr.unit}</span>
-              <button type="button" data-trk-inc="${tr.id}" class="w-7 h-7 rounded-lg bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 font-mono text-xs font-bold shadow-sm">＋</button>
-              <button type="button" data-trk-hit="${tr.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${curDayVal >= tr.target ? 'bg-emerald-500 text-white' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'}">ครบเป้า</button>
+            <div class="flex items-center gap-1.5 bg-paper p-1.5 rounded-xl">
+              <span class="text-xs tabular-nums text-ink-2 pl-1.5">${ctx.state.selectedDate}:</span>
+              <button type="button" data-trk-dec="${tr.id}" aria-label="ลดค่า ${tr.name}" class="w-11 h-11 lg:w-8 lg:h-8 rounded-lg bg-surface border border-line text-base font-medium">−</button>
+              <span class="tabular-nums text-xs font-bold px-1.5">${curDayVal} ${tr.unit}</span>
+              <button type="button" data-trk-inc="${tr.id}" aria-label="เพิ่มค่า ${tr.name}" class="w-11 h-11 lg:w-8 lg:h-8 rounded-lg bg-focus text-white dark:text-zinc-950 text-base font-medium">＋</button>
+              <button type="button" data-trk-hit="${tr.id}" class="px-3 h-11 lg:h-8 rounded-lg text-xs font-medium ${curDayVal >= tr.target ? 'bg-core text-white dark:text-zinc-950' : 'bg-surface border border-line text-ink'}">ครบเป้า</button>
             </div>
-            <button type="button" data-edit-tracker="${tr.id}" class="px-2.5 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800">ตั้งค่าเป้า/สี</button>
-            <button type="button" data-del-tracker="${tr.id}" class="px-2.5 py-1.5 rounded-xl text-xs font-medium text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40">ลบ</button>
+            <button type="button" data-edit-tracker="${tr.id}" class="px-3 min-h-11 lg:min-h-9 rounded-lg text-xs font-medium border border-line hover:bg-paper">แก้ไข</button>
+            <button type="button" data-del-tracker="${tr.id}" class="px-3 min-h-11 lg:min-h-9 rounded-lg text-xs font-medium text-ink-2 hover:text-danger hover:bg-danger/10">ลบ</button>
           </div>
         </div>
 
@@ -92,17 +92,20 @@ export function renderFullHabitHeatmaps() {
           </div>
         </div>
 
-        <div class="flex items-center justify-between text-[11px] text-zinc-400 font-mono pt-1 border-t border-zinc-100 dark:border-zinc-800">
-          <span>คลิกที่ช่องวันใดก็ได้เพื่อสลับไปแก้ไขข้อมูลของวันนั้น</span>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-ink-2 tabular-nums pt-3 border-t border-line">
+          <span>แตะช่องเพื่อไปแก้ข้อมูลของวันนั้น</span>
           <div class="flex items-center gap-1.5">
-            <span>น้อย (0%)</span>
+            <span>น้อย</span>
             ${legendHtml}
-            <span>ถึงเป้า (100%+)</span>
+            <span>ถึงเป้า</span>
           </div>
         </div>
       </div>
     `;
   }).join('');
+
+  // Start at today, not at the oldest day
+  container.querySelectorAll('.overflow-x-auto').forEach(el => { el.scrollLeft = el.scrollWidth; });
 }
 
 export function bindHabitsEvents() {

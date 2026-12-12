@@ -1,22 +1,31 @@
-// Proportional heatmap palettes (light/dark) and intensity levels. Moved from app.ts (P1, no behaviour change).
+// Proportional heatmap palettes (light/dark) and intensity levels. Moved from app.ts (P1).
+// P2: three ramps only, one per pile (see styles.css). Stored tracker colours are never rewritten (they sync):
+// older names are mapped to a ramp here, at display time.
+const RAMP_FOR_COLOR: Record<string, string> = {
+  emerald: 'emerald', cyan: 'emerald',
+  indigo: 'indigo', violet: 'indigo',
+  amber: 'amber', orange: 'amber', rose: 'amber'
+};
+
+/** The design-system ramp (emerald | indigo | amber) a stored tracker colour is shown in. */
+export function displayColor(colorName: string) {
+  return RAMP_FOR_COLOR[colorName] || 'emerald';
+}
+
 export const COLOR_PALETTES = {
-  emerald: ['#F4F4F5', '#D1FAE5', '#6EE7B7', '#34D399', '#10B981', '#047857'],
-  indigo:  ['#F4F4F5', '#E0E7FF', '#A5B4FC', '#818CF8', '#6366F1', '#4338CA'],
-  amber:   ['#F4F4F5', '#FEF3C7', '#FCD34D', '#FBBF24', '#F59E0B', '#B45309'],
-  rose:    ['#F4F4F5', '#FFE4E6', '#FDA4AF', '#FB7185', '#F43F5E', '#BE123C'],
-  cyan:    ['#F4F4F5', '#CFFAFE', '#67E8F9', '#22D3EE', '#06B6D4', '#0E7490'],
-  violet:  ['#F4F4F5', '#EDE9FE', '#C4B5FD', '#A78BFA', '#8B5CF6', '#6D28D9'],
-  orange:  ['#F4F4F5', '#FFEDD5', '#FDBA74', '#FB923C', '#F97316', '#C2410C']
+  emerald: ['#EEF1EF', '#D6EBE2', '#89C2AD', '#5FAE93', '#478D76', '#265A4A'],
+  indigo:  ['#EEF1EF', '#DDE5F5', '#9BB4E8', '#7C9BE0', '#5879C3', '#2B4888'],
+  amber:   ['#EEF1EF', '#F5E7C6', '#E7C37B', '#E0B04F', '#C98A1C', '#75500C'],
+  rose:    ['#EEF1EF', '#F3DCD8', '#E8A69D', '#E08A80', '#CA695E', '#933A32'],
+  cyan:    ['#EEF1EF', '#CFFAFE', '#67E8F9', '#22D3EE', '#06B6D4', '#0E7490'],
 };
 
 export const COLOR_PALETTES_DARK = {
-  emerald: ['#27272A', '#064E3B', '#065F46', '#047857', '#059669', '#10B981'],
-  indigo:  ['#27272A', '#1E1B4B', '#312E81', '#3730A3', '#4F46E5', '#6366F1'],
-  amber:   ['#27272A', '#451A03', '#78350F', '#92400E', '#D97706', '#F59E0B'],
-  rose:    ['#27272A', '#4C0519', '#881337', '#9F1239', '#E11D48', '#F43F5E'],
-  cyan:    ['#27272A', '#083344', '#164E63', '#155E75', '#0891B2', '#06B6D4'],
-  violet:  ['#27272A', '#2E1065', '#4C1D95', '#5B21B6', '#7C3AED', '#8B5CF6'],
-  orange:  ['#27272A', '#431407', '#7C2D12', '#9A3412', '#EA580C', '#F97316']
+  emerald: ['#2C3639', '#102821', '#173A30', '#1E4A3D', '#2F6E5B', '#478D76'],
+  indigo:  ['#2C3639', '#131D36', '#1B2B50', '#23396B', '#3557A6', '#5879C3'],
+  amber:   ['#2C3639', '#2B1D05', '#3F2B07', '#593D0A', '#8A5D0E', '#C98A1C'],
+  rose:    ['#2C3639', '#361613', '#4F211D', '#702D27', '#B4463C', '#CA695E'],
+  cyan:    ['#2C3639', '#083344', '#164E63', '#155E75', '#0891B2', '#06B6D4'],
 };
 
 export function getIntensityLevel(value, target) {
@@ -32,6 +41,6 @@ export function getIntensityLevel(value, target) {
 export function getHeatmapCellHex(colorName, level) {
   const isDark = document.documentElement.classList.contains('dark');
   const map = isDark ? COLOR_PALETTES_DARK : COLOR_PALETTES;
-  const shades = map[colorName] || map.emerald;
+  const shades = map[displayColor(colorName)];
   return shades[Math.min(5, Math.max(0, level))];
 }

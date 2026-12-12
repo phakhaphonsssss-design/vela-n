@@ -96,26 +96,25 @@ export function renderDailyPhotoMemories() {
 
   if (dayPhotos.length === 0) {
     grid.innerHTML = `
-      <div id="dropzoneEmptyPhoto" class="col-span-2 sm:col-span-3 md:col-span-4 lg:col-span-5 py-8 px-4 rounded-2xl border-2 border-dashed border-zinc-200 dark:border-zinc-800 hover:border-emerald-500/60 dark:hover:border-emerald-500/60 bg-zinc-50/50 dark:bg-zinc-800/20 text-center cursor-pointer transition flex flex-col items-center justify-center gap-1.5">
-        <span class="text-2xl">📷</span>
-        <p class="text-xs font-semibold text-zinc-700 dark:text-zinc-300">ยังไม่มีรูปภาพในวันที่ ${dStr} · คลิกที่นี่เพื่อเลือกรูป หรือลากรูปมาวางได้เลย</p>
-        <p class="text-[11px] text-zinc-400">สามารถกด Ctrl+V เพื่อวางภาพหน้าจอหรือรูปที่คัดลอกมาได้ทันที</p>
+      <div id="dropzoneEmptyPhoto" class="col-span-2 sm:col-span-3 md:col-span-4 lg:col-span-5 py-8 px-4 rounded-2xl border-2 border-dashed border-line hover:border-focus bg-paper text-center cursor-pointer transition flex flex-col items-center justify-center gap-1.5">
+        <p class="text-xs font-semibold text-ink">ยังไม่มีรูปภาพในวันที่ ${dStr} · คลิกที่นี่เพื่อเลือกรูป หรือลากรูปมาวางได้เลย</p>
+        <p class="text-xs text-ink-2">สามารถกด Ctrl+V เพื่อวางภาพหน้าจอหรือรูปที่คัดลอกมาได้ทันที</p>
       </div>
     `;
     return;
   }
 
   grid.innerHTML = dayPhotos.map(p => `
-    <div class="group relative rounded-2xl overflow-hidden border border-zinc-200/80 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-800 aspect-square shadow-sm cursor-pointer" data-open-lightbox="${p.id}">
-      <img src="${p.dataUrl}" alt="${p.caption || 'Memory'}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-      <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-2.5 text-white">
+    <div class="group relative rounded-2xl overflow-hidden border border-line bg-paper aspect-square cursor-pointer" data-open-lightbox="${p.id}">
+      <img src="${p.dataUrl}" alt="${p.caption || 'Memory'}" class="w-full h-full object-cover " />
+      <div class="absolute inset-x-0 bottom-0 bg-black/60 p-2.5 text-white">
         <p class="text-xs font-semibold truncate">${p.caption || 'ภาพความทรงจำ'}</p>
-        <p class="text-[10px] font-mono opacity-75">⏰ ${p.time || ''}</p>
+        <p class="text-xs tabular-nums">${p.time || ''}</p>
       </div>
-      <button type="button" data-del-photo="${p.id}" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/60 text-white text-xs opacity-0 group-hover:opacity-100 hover:bg-rose-600 transition flex items-center justify-center" title="ลบรูปนี้">✕</button>
+      <button type="button" data-del-photo="${p.id}" aria-label="ลบรูปนี้" class="tap-target absolute top-2 right-2 w-7 h-7 rounded-full bg-black/60 text-white text-xs lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 hover:bg-danger transition flex items-center justify-center" title="ลบรูปนี้">✕</button>
     </div>
   `).join('') + `
-    <button type="button" id="btnAddMorePhotoTile" class="rounded-2xl border-2 border-dashed border-zinc-200 dark:border-zinc-800 hover:border-emerald-500 aspect-square flex flex-col items-center justify-center gap-1 text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition">
+    <button type="button" id="btnAddMorePhotoTile" class="rounded-2xl border-2 border-dashed border-line hover:border-focus aspect-square flex flex-col items-center justify-center gap-1 text-ink-2 hover:text-focus transition">
       <span class="text-2xl">＋</span>
       <span class="text-xs font-semibold">เพิ่มรูปอีก</span>
     </button>
@@ -136,8 +135,8 @@ export function renderDailyReflectionCard() {
     const factor = btn.getAttribute('data-biofactor');
     const isActive = Array.isArray(ref.factors) && ref.factors.includes(factor);
     btn.className = isActive
-      ? 'biofactor-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white border border-indigo-600 shadow-sm'
-      : 'biofactor-btn px-3 py-1.5 rounded-xl text-xs font-medium border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800';
+      ? 'biofactor-btn px-3 min-h-11 lg:min-h-9 rounded-full text-xs font-semibold bg-indigo-600 text-white border border-indigo-600'
+      : 'biofactor-btn px-3 min-h-11 lg:min-h-9 rounded-full text-xs font-medium border border-line text-ink bg-surface hover:bg-paper';
   });
 }
 
@@ -147,17 +146,17 @@ export function renderPresetLibraryModal() {
   grid.innerHTML = CURATED_PRESET_TRACKERS.map(preset => {
     const alreadyExists = ctx.state.trackers.some(t => t.id === preset.id || t.name === preset.name);
     return `
-      <div class="p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-800/40 flex flex-col justify-between gap-3">
+      <div class="p-4 rounded-2xl border border-line bg-paper flex flex-col justify-between gap-3">
         <div class="flex items-start gap-3">
-          <span class="w-10 h-10 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-200/70 dark:border-zinc-700 flex items-center justify-center text-xl shrink-0">${preset.icon}</span>
+          <span class="w-10 h-10 rounded-xl bg-surface border border-line flex items-center justify-center text-xl shrink-0">${preset.icon}</span>
           <div>
             <h4 class="text-sm font-bold">${preset.name}</h4>
-            <p class="text-[11px] font-mono text-zinc-400">เป้าหมายแนะนำ: ${preset.target} ${preset.unit}/วัน</p>
-            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">${preset.desc}</p>
+            <p class="text-xs tabular-nums text-ink-2">เป้าหมายแนะนำ: ${preset.target} ${preset.unit}/วัน</p>
+            <p class="text-xs text-ink-2 mt-1">${preset.desc}</p>
           </div>
         </div>
         <button type="button" data-add-preset="${preset.id}" ${alreadyExists ? 'disabled' : ''}
-          class="w-full py-2 rounded-xl text-xs font-semibold ${alreadyExists ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-400 cursor-not-allowed' : 'bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:opacity-90'}">
+          class="w-full py-2 rounded-xl text-xs font-semibold ${alreadyExists ? 'bg-zinc-200 dark:bg-zinc-800 text-ink-2 cursor-not-allowed' : 'bg-focus text-white dark:text-zinc-950 hover:opacity-90'}">
           ${alreadyExists ? '✓ มีในตารางของคุณแล้ว' : '+ เพิ่มหัวข้อนี้เข้าตาราง'}
         </button>
       </div>

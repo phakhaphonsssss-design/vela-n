@@ -37,11 +37,11 @@ export function showToast(message: string, type = 'success', allowUndo = false) 
   if (!container) return;
   const el = document.createElement('div');
   const colorClasses = type === 'error'
-    ? 'bg-rose-600 text-white'
+    ? 'bg-danger text-white dark:text-zinc-950'
     : type === 'info'
-    ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
-    : 'bg-emerald-600 text-white';
-  el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl text-xs font-semibold shadow-xl flex items-center gap-3 transition-all duration-200 ${colorClasses}`;
+    ? 'bg-ink text-paper'
+    : 'bg-core text-white dark:text-zinc-950';
+  el.className = `pointer-events-auto px-4 py-2.5 rounded-lg text-[13px] font-medium shadow-lg flex items-center gap-3 transition-all duration-200 ${colorClasses}`;
 
   const span = document.createElement('span');
   span.textContent = message;
@@ -51,7 +51,7 @@ export function showToast(message: string, type = 'success', allowUndo = false) 
     const undoBtn = document.createElement('button');
     undoBtn.type = 'button';
     undoBtn.setAttribute('data-undo', '');
-    undoBtn.className = 'px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-[11px] font-bold underline shrink-0';
+    undoBtn.className = 'px-2.5 py-1 min-h-9 rounded-lg border border-current text-xs font-semibold shrink-0';
     undoBtn.textContent = 'เรียกคืน (Undo)';
     undoBtn.addEventListener('click', () => {
       restoreUndoSnapshot();

@@ -17,20 +17,19 @@ let resultsCmd: HTMLElement | null = null;
 export function renderCommandPaletteResults(query = '') {
   const q = query.trim().toLowerCase();
   const items = [
-    { icon: '📅', title: 'ไปที่หน้า ภาพรวมรายวัน', sub: 'ทางลัดเมนู', action: () => ctx.switchView('today') },
-    { icon: '🟩', title: 'ไปที่หน้า แทร็กเกอร์ & Heatmap', sub: 'ทางลัดเมนู', action: () => ctx.switchView('habits') },
-    { icon: '🎭', title: 'ไปที่หน้า บันทึกอารมณ์', sub: 'ทางลัดเมนู', action: () => ctx.switchView('mood') },
-    { icon: '✅', title: 'ไปที่หน้า งาน & กิจวัตร', sub: 'ทางลัดเมนู', action: () => ctx.switchView('todos') },
-    { icon: '🗓️', title: 'ไปที่หน้า ปฏิทิน', sub: 'ทางลัดเมนู', action: () => ctx.switchView('calendar') },
-    { icon: '🕸️', title: 'ไปที่หน้า สถิติ & กราฟใยแมงมุม', sub: 'ทางลัดเมนู', action: () => ctx.switchView('analytics') },
-    { icon: '🌗', title: 'สลับโหมดสี สว่าง / มืด', sub: 'การแสดงผล', action: toggleDarkMode },
-    { icon: '📊', title: 'ส่งออกรายงานตาราง CSV', sub: 'ส่งออกข้อมูล', action: exportCsvReport }
+    { title: 'ไปหน้าวันนี้', sub: 'ทางลัดเมนู', action: () => ctx.switchView('today') },
+    { title: 'ไปหน้านิสัย', sub: 'ทางลัดเมนู', action: () => ctx.switchView('habits') },
+    { title: 'ไปหน้าอารมณ์', sub: 'ทางลัดเมนู', action: () => ctx.switchView('mood') },
+    { title: 'ไปหน้างาน', sub: 'ทางลัดเมนู', action: () => ctx.switchView('todos') },
+    { title: 'ไปหน้าปฏิทิน', sub: 'ทางลัดเมนู', action: () => ctx.switchView('calendar') },
+    { title: 'ไปหน้าสรุป', sub: 'ทางลัดเมนู', action: () => ctx.switchView('analytics') },
+    { title: 'สลับโหมดสี สว่าง / มืด', sub: 'การแสดงผล', action: toggleDarkMode },
+    { title: 'ส่งออกรายงานตาราง CSV', sub: 'ส่งออกข้อมูล', action: exportCsvReport }
   ];
 
   // Search user's tasks, routines, reflections, and photo captions
   ctx.state.todos.forEach(td => {
     items.push({
-      icon: td.completed ? '☑️' : '📌',
       title: td.title,
       sub: `งานวันที่ ${td.date} · เวลา ${td.time}`,
       action: () => ctx.selectDateAndInspect(td.date, true)
@@ -38,7 +37,6 @@ export function renderCommandPaletteResults(query = '') {
   });
   ctx.state.routines.forEach(rt => {
     items.push({
-      icon: rt.recurrence === 'yearly' ? '🎂' : '🔁',
       title: rt.title,
       sub: rt.recurrence === 'yearly' ? `วันสำคัญประจำปี (${rt.monthDay})` : `กิจวัตรซ้ำ · เวลา ${rt.time}`,
       action: () => { ctx.switchView('todos'); ctx.state.todoSubTab = 'routines'; renderTodosView(); }
@@ -47,7 +45,6 @@ export function renderCommandPaletteResults(query = '') {
   Object.entries(ctx.state.reflections || {}).forEach(([dStr, ref]: [string, any]) => {
     if (ref.win || ref.gratitude) {
       items.push({
-        icon: '📝',
         title: `${ref.win || ''} ${ref.gratitude || ''}`.trim(),
         sub: `บันทึกประจำวันที่ ${dStr}`,
         action: () => ctx.selectDateAndInspect(dStr, true)
@@ -57,14 +54,13 @@ export function renderCommandPaletteResults(query = '') {
 
   const filtered = items.filter(it => !q || it.title.toLowerCase().includes(q) || it.sub.toLowerCase().includes(q)).slice(0, 12);
   resultsCmd.innerHTML = filtered.map((it, idx) => `
-    <button type="button" data-cmd-idx="${idx}" class="w-full p-2.5 rounded-2xl hover:bg-zinc-100 dark:hover:bg-zinc-800 flex items-center justify-between gap-3 text-left transition">
+    <button type="button" data-cmd-idx="${idx}" class="w-full p-2.5 rounded-2xl hover:bg-paper flex items-center justify-between gap-3 text-left transition">
       <div class="flex items-center gap-2.5 min-w-0">
-        <span class="w-8 h-8 rounded-xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-sm shrink-0">${it.icon}</span>
         <span class="text-xs font-semibold truncate">${it.title}</span>
       </div>
-      <span class="text-[10px] font-mono text-zinc-400 shrink-0">${it.sub}</span>
+      <span class="text-xs tabular-nums text-ink-2 shrink-0">${it.sub}</span>
     </button>
-  `).join('') || '<p class="text-xs text-zinc-400 py-6 text-center">ไม่พบรายการที่ค้นหา</p>';
+  `).join('') || '<p class="text-xs text-ink-2 py-6 text-center">ไม่พบรายการที่ค้นหา</p>';
 
   resultsCmd.querySelectorAll('[data-cmd-idx]').forEach(btn => {
     btn.addEventListener('click', () => {

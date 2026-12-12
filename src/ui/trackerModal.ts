@@ -1,6 +1,7 @@
 // Custom tracker builder modal (create & edit, colour picker).
 import type { AppCtx } from '../appContext';
 import { clampWeeklyGoal } from '../utils/lifeMetrics';
+import { displayColor } from './heatmapColors';
 
 let ctx: AppCtx;
 
@@ -9,6 +10,16 @@ export function initTrackerModal(appCtx: AppCtx) {
 }
 
 let modalTracker: HTMLElement | null = null;
+
+function markSelectedColor() {
+  const shown = displayColor(ctx.state.selectedColorModal);
+  document.querySelectorAll('#trackerColorPicker .color-choice').forEach(btn => {
+    const isSelected = btn.getAttribute('data-color') === shown;
+    btn.classList.toggle('ring-2', isSelected);
+    btn.classList.toggle('ring-ink', isSelected);
+    btn.setAttribute('aria-pressed', String(isSelected));
+  });
+}
 
 export function openTrackerModal(editTrackerId = '') {
   const editInput = document.getElementById('inputTrackerEditId') as HTMLInputElement;
@@ -34,6 +45,7 @@ export function openTrackerModal(editTrackerId = '') {
     if (weeklySelect) weeklySelect.value = '7';
     ctx.state.selectedColorModal = 'emerald';
   }
+  markSelectedColor();
   modalTracker.classList.remove('hidden');
   modalTracker.classList.add('flex');
 }
@@ -55,10 +67,7 @@ export function bindTrackerModalEvents() {
   document.querySelectorAll('#trackerColorPicker .color-choice').forEach(btn => {
     btn.addEventListener('click', () => {
       ctx.state.selectedColorModal = btn.getAttribute('data-color');
-      document.querySelectorAll('#trackerColorPicker .color-choice').forEach(b => {
-        b.classList.remove('ring-2', 'ring-offset-2', 'ring-zinc-900', 'dark:ring-white');
-      });
-      btn.classList.add('ring-2', 'ring-offset-2', 'ring-zinc-900', 'dark:ring-white');
+      markSelectedColor();
     });
   });
 

@@ -25,7 +25,7 @@ export function registerPwaInstallPrompt() {
     deferredInstallPrompt = null;
     document.getElementById('installNativePromptBox')?.classList.add('hidden');
     document.getElementById('pwaInstallBanner')?.classList.add('hidden');
-    showToast('🎉 ติดตั้งแอป VELA ลงเครื่องเรียบร้อยแล้ว!');
+    showToast('ติดตั้งแอป VELA ลงเครื่องเรียบร้อยแล้ว!');
   });
 }
 

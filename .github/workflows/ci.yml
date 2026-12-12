@@ -41,6 +41,14 @@ jobs:
       - name: E2E (Playwright)
         run: npm run test:e2e
 
+      - name: Upload page screenshots (phone/desktop x light/dark)
+        if: success() || failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: screenshots/
+          retention-days: 14
+
       - name: Upload Playwright traces on failure
         if: failure()
         uses: actions/upload-artifact@v7

@@ -37,3 +37,7 @@
 - [ ] `vercel.json`: `/assets/(.*)` + `/workbox-*.js` ใส่ `Cache-Control: public, max-age=31536000, immutable` (ตอนนี้ได้ `max-age=0`), เพิ่ม `X-Frame-Options: DENY` (กันฝังใน iframe), จำกัด SPA rewrite ไม่ให้จับพาธที่มีนามสกุลไฟล์ (ตอนนี้ `/nonexistent.png` ได้ 200 + HTML) · CSP เต็มรูปแบบทำทีหลัง ต้องไล่ allowlist Firebase/Google Fonts/data:/blob: ให้ครบ (แตะ deploy ต้องให้เจ้าของอนุมัติ) (จาก agy Neon deploy review 2026-12-10)
 - [ ] deploy เก่า `vela-wine.vercel.app` ยังเปิดอยู่ (bundle เก่า) และยังอยู่ใน Firebase Auth authorized domains: ข้อมูลในเครื่องแยกตามโดเมน ถ้าเปิดทั้ง 2 โดเมนจะเขียน Firestore เดียวกันด้วยโค้ดคนละรุ่น → หลังย้ายมา `vela-n.vercel.app` ครบแล้ว ปิด/redirect โปรเจกต์เก่าและเอาโดเมนออกจาก authorized domains (จาก deploy 2026-12-10)
 - [ ] `playwright.prod.config.ts` (E2E กับ production) ไม่ครอบ Google Sign-In, cloud sync, service worker/ออฟไลน์ และ HTTP header: ผ่านหมดได้ทั้งที่ล็อกอินบนโดเมนใหม่ใช้ไม่ได้ (เกิดจริงตอน deploy แรก) → เพิ่มเช็ค header + SW register (จาก agy Neon deploy review 2026-12-10)
+- [x] ~~P2: contrast `text-zinc-400`, สี tracker นอกโทน, ปุ่มพื้นดำ, สีกราฟ~~ แก้แล้ว 2026-12-11 (`e2e/a11y.spec.ts` กันกลับมา)
+- [ ] `index.html` มี `maximum-scale=1, user-scalable=no` (ซูมไม่ได้): เอาออกได้เมื่อช่องกรอกบนมือถือเป็น 16px ไม่งั้น iPhone จะซูมเองตอนแตะช่อง
+- [ ] ช่องวันในปฏิทินเป็น `<div>` ใช้คีย์บอร์ดเลือกไม่ได้ และหน้าต่าง (modal) ยังไม่กัก focus ไว้ข้างใน
+- [ ] pixel diff ของภาพหน้าจอ: ฟอนต์ Windows กับ Linux ใน CI ต่างกัน ต้องทำ baseline จาก CI เท่านั้น
