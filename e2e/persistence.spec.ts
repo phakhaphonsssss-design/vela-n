@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixtures';
 
 // Real-data mode (no `?demo=1`, signed out): these are the only E2E tests that reach the
 // localStorage branch of saveState(), loadLocalState(), undo, onboarding, the photo lightbox,
@@ -142,8 +142,8 @@ test('photo: upload, edit caption in the lightbox, survive reload, then delete',
 
   // Photos live in IndexedDB, not localStorage
   expect(await readStored(page).then((s) => s.photos)).toEqual({});
-  // Let the IndexedDB write settle before reloading
-  await page.waitForTimeout(300);
+  // Reload only once the IndexedDB write has landed
+  await expect.poll(async () => (await readDeviceData(page)).photos.join()).toContain('คำบรรยาย E2E');
   await page.reload();
   await expect(tile).toHaveCount(1);
   await tile.click();

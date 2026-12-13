@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixtures';
 
 // The browser's real install prompt can't be triggered in a test, so dispatch a stand-in
 // `beforeinstallprompt` event that records whether the app called prompt().

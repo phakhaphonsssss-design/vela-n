@@ -16,7 +16,7 @@ VELA คือ PWA แทร็กชีวิตส่วนตัว ("จั�
 | `npm test` | unit test (`tsx --test`) หา `src/**/*.test.ts` อัตโนมัติ + `firestore.rules.test.ts` |
 | `npm run lint` | `tsc --noEmit` (ตรวจเฉพาะ `src/` แบบ non-strict และ **ไม่ตรวจ `src/app.ts`** เพราะมี `// @ts-nocheck`) + `eslint .` (ตอนนี้ ESLint ตรวจแค่ `firestore.rules`) |
 | `npm run build` | build ลง `dist/` |
-| `npm run test:e2e` | E2E (Playwright, `e2e/*.spec.ts`) กับ build จริงที่พอร์ต 4173 มือถือ 390px + คอม 1440px **ต้อง `npm run build` ก่อน** · ส่วนใหญ่ใช้ `/?demo=1` เข้าโหมดตัวอย่างโดยไม่ล็อกอิน (`saveState()` ไม่ทำงานในโหมดนี้) ส่วน `e2e/persistence.spec.ts` รันแบบข้อมูลจริงไม่ล็อกอิน ครอบการบันทึก/โหลดในเครื่อง · ครั้งแรกในเครื่อง: `npx playwright install chromium` |
+| `npm run test:e2e` | E2E (Playwright, `e2e/*.spec.ts`) กับ build จริงที่พอร์ต 4173 มือถือ 390px + คอม 1440px **ต้อง `npm run build` ก่อน** · spec ใหม่ให้ import `test`/`expect` จาก `./fixtures` (ตัด request ที่ออกนอกเครื่อง: ฟอนต์/Firebase) · ส่วนใหญ่ใช้ `/?demo=1` เข้าโหมดตัวอย่างโดยไม่ล็อกอิน (`saveState()` ไม่ทำงานในโหมดนี้) ส่วน `e2e/persistence.spec.ts` รันแบบข้อมูลจริงไม่ล็อกอิน ครอบการบันทึก/โหลดในเครื่อง · ครั้งแรกในเครื่อง: `npx playwright install chromium` |
 
 ด่านก่อนส่งงานทุกครั้ง: `npm test`, `npm run lint`, `npm run build`, `npm run test:e2e` ต้องผ่าน (CI รันชุดเดียวกันใน `.github/workflows/ci.yml`)
 

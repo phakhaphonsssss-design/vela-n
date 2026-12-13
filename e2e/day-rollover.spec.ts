@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixtures';
 
 // "Today" must follow the clock while the app stays open past midnight, and when it is reopened the next day.
 // Real-data mode (no `?demo=1`). The browser clock is faked; times are Asia/Bangkok (see playwright.config.ts).
