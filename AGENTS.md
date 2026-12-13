@@ -14,10 +14,10 @@ PWA แทร็กชีวิตส่วนตัว · Vite 6 + vanilla Type
 ## คำสั่ง (ใช้ npm เท่านั้น ไม่ใช้ bun)
 - `npm ci` ติดตั้ง · `npm run dev` (http://localhost:3000)
 - `npm test` unit test · `npm run lint` (`tsc --noEmit` + eslint) · `npm run build`
-- `npm run test:e2e` E2E (Playwright) ในโฟลเดอร์ `e2e/` รันกับ build จริงที่พอร์ต 4173 ต้อง `npm run build` ก่อน ใช้ `/?demo=1` เพื่อไม่ต้องล็อกอิน
+- `npm run test:e2e` E2E (Playwright) ในโฟลเดอร์ `e2e/` รันกับ build จริงที่พอร์ต 4173 ต้อง `npm run build` ก่อน ใช้ `/?demo=1` เพื่อไม่ต้องล็อกอิน · spec ใหม่ import `test`/`expect` จาก `./fixtures` (ตัด request ออกนอกเครื่อง)
 - ก่อนส่งงาน: `npm test`, `npm run lint`, `npm run build` และ `npm run test:e2e` ต้องผ่าน (ชุดเดียวกับ CI)
 - `npm run lint` ไม่ตรวจ type ใน `src/app.ts` (`// @ts-nocheck`) แก้ไฟล์นั้นต้องระวังเป็นพิเศษ · โมดูลใน `src/views/`, `src/ui/`, `src/data/` ถูกตรวจ type แล้ว (ห้ามใส่ `@ts-nocheck`) และอ่าน state ผ่าน `ctx.state` เสมอ ห้ามเก็บสำเนา
-- เพิ่มไฟล์เทสต์ใหม่ ต้องเพิ่มชื่อใน `scripts.test` ของ `package.json` ด้วย
+- unit test ใหม่ใช้ชื่อ `*.test.ts` ใน `src/` `npm test` จะหาเจอเอง
 
 ## Design ฉบับย่อ
 - เรียบ สงบ: ห้าม gradient / glow / neon / glassmorphism, ไม่ใช้เงากับเนื้อหาทั่วไป

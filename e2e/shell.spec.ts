@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixtures';
 
 // App shell controls still wired in app.ts: day stepping / date pickers, header shortcuts,
 // preset tracker library, Escape and backdrop click to close modals.

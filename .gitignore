@@ -3,7 +3,12 @@ dist
 dev-dist
 .vercel
 .env
-.env.local
+.env.*
+!.env.example
+
+# keys and credentials
+*.pem
+*service-account*.json
 .playwright-cli
 *.log
 

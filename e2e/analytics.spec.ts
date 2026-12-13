@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixtures';
 
 async function expectCleanDemoState(page: Page, errors: string[]) {
   const stored = await page.evaluate(() => localStorage.getItem('vela_life_os_v1'));

@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 const VIEWS = ['habits', 'mood', 'todos', 'calendar', 'analytics', 'today'] as const;
 
