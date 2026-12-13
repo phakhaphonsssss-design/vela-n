@@ -13,7 +13,7 @@
 - [ ] bundle หลัก ~960 kB (Vite เตือนเกิน 500 kB) ลองแยก chunk (Chart.js, Firebase) ด้วย dynamic import
 - [ ] `@firebase/eslint-plugin-security-rules` ใช้เวอร์ชัน `latest` ควร pin เวอร์ชัน
 - [x] `scripts.test` ระบุชื่อไฟล์ตายตัว เปลี่ยนเป็นหา `*.test.ts` อัตโนมัติ กันเทสต์ใหม่ถูกข้ามเงียบๆ (จาก agy Neon review P0) · ทำแล้ว 2026-12-13 (`chore/s0-cleanup`)
-- [ ] `.gitignore` กันไฟล์ลับเพิ่ม: `.env.*` (ยกเว้น `!.env.example`), `*.pem`, `*service-account*.json` (จาก agy Neon pre-push P0)
+- [x] `.gitignore` กันไฟล์ลับเพิ่ม: `.env.*` (ยกเว้น `!.env.example`), `*.pem`, `*service-account*.json` (จาก agy Neon pre-push P0) · ทำแล้ว 2026-12-13
 - [ ] เปิด GitHub Secret Scanning + Push Protection หลังสร้าง repo public (จาก agy Neon pre-push P0)
 - [ ] จำกัด HTTP referrer ของ Firebase Web API key ใน Google Cloud Console ให้เหลือแค่โดเมน Vercel + localhost (จาก agy Neon pre-push P0)
 - [ ] เอา `// @ts-nocheck` ออกจาก `src/app.ts` ทีละโมดูลตอนแยกไฟล์ใน P1 และพิจารณาเปิด `strict` (จาก agy Neon review P0) · **ความคืบหน้า 2026-12-10:** ย้ายออกมาแล้ว 7 หน้าใน `src/views/` + 7 โมดูลใน `src/ui/` + 3 ไฟล์ใน `src/data/` ทั้งหมดผ่าน tsc โดยไม่มี `@ts-nocheck` · **2026-12-10 รอบ 3:** app.ts เหลือ 575 บรรทัด (เหลือแค่ state + saveState + sync/auth + demo + นำเข้า JSON + ล้างข้อมูล + ประกอบชิ้นส่วน) ยัง `@ts-nocheck` · ย้ายส่วนที่เหลือออกต้องให้เจ้าของอนุมัติ (แตะ sync)
