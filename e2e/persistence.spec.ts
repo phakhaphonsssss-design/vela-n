@@ -182,6 +182,19 @@ test('importing a JSON backup replaces the data and saves it', async ({ page }) 
   expect((await readStored(page)).trackers.map((t: any) => t.id)).toEqual(['imported']);
 });
 
+test('the account modal has backup export and import on every screen size', async ({ page }) => {
+  await page.locator('#btnOpenAuthModal, #btnOpenAuthMobile').filter({ visible: true }).first().click();
+  await expect(page.locator('#modalAuth')).toBeVisible();
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#btnExportJsonBackupAuth').click();
+  expect((await downloadPromise).suggestedFilename()).toMatch(/^vela-backup-.*\.json$/);
+
+  const chooserPromise = page.waitForEvent('filechooser');
+  await page.locator('#btnImportJsonBackupAuth').click();
+  await chooserPromise;
+});
+
 test('clear all data needs the checkbox, resets storage, and Undo restores it', async ({ page }) => {
   const title = 'E2E งานก่อนล้างข้อมูล';
   await addHubTodo(page, title);

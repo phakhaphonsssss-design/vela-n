@@ -520,6 +520,7 @@ export function startApp() {
         // Import JSON Backup
         const importInput = document.getElementById('inputImportJsonBackup');
         document.getElementById('btnImportJsonBackup').addEventListener('click', () => importInput.click());
+        document.getElementById('btnImportJsonBackupAuth')?.addEventListener('click', () => importInput.click());
         importInput.addEventListener('change', e => {
           const file = e.target.files && e.target.files[0];
           if (!file) return;
