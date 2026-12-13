@@ -41,3 +41,5 @@
 - [ ] `index.html` มี `maximum-scale=1, user-scalable=no` (ซูมไม่ได้): เอาออกได้เมื่อช่องกรอกบนมือถือเป็น 16px ไม่งั้น iPhone จะซูมเองตอนแตะช่อง
 - [ ] ช่องวันในปฏิทินเป็น `<div>` ใช้คีย์บอร์ดเลือกไม่ได้ และหน้าต่าง (modal) ยังไม่กัก focus ไว้ข้างใน
 - [ ] pixel diff ของภาพหน้าจอ: ฟอนต์ Windows กับ Linux ใน CI ต่างกัน ต้องทำ baseline จาก CI เท่านั้น
+- [ ] self-host ฟอนต์ IBM Plex (ไฟล์ `.woff2` ใน `public/` หรือ `@fontsource`): ออฟไลน์ได้ฟอนต์จริง และ E2E/ภาพหน้าจอใน CI ที่ตัดเน็ตจะใช้ฟอนต์จริง แทนฟอนต์สำรอง (จาก agy Neon review S0)
+- [ ] E2E `clear all inside demo` ยังรอ `waitForTimeout(300)`: เปลี่ยนเป็น spy `IDBObjectStore.prototype.clear` / `delete` แล้วตรวจว่าโหมดตัวอย่างไม่เรียกเลย (จาก agy Neon review S0)

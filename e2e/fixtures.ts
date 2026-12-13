@@ -5,9 +5,12 @@ export type { Page } from '@playwright/test';
 
 // Tests must not depend on the internet: fonts and Firebase requests that leave the site get an empty reply.
 // An empty 200, not an abort: a failed request logs a console error, which several specs treat as a failure.
+// A run against a deployed site (playwright.prod.config.ts) keeps the network and every console error:
+// broken fonts or Firebase settings are what that run is there to find.
 export const test = base.extend<{ blockExternal: void }>({
   blockExternal: [async ({ context, baseURL }, use) => {
-    const own = new Set(['localhost', '127.0.0.1', new URL(baseURL!).hostname]);
+    const own = new Set(['localhost', '127.0.0.1']);
+    if (!own.has(new URL(baseURL!).hostname)) return use();
     await context.route((url) => url.protocol.startsWith('http') && !own.has(url.hostname), (route) =>
       route.fulfill({
         status: 200,
