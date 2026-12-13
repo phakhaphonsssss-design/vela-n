@@ -240,9 +240,19 @@ export function bindPhotoEvents() {
   });
 }
 
-export function hydrateLocalPhotos() {
+let localPhotosReady: Promise<void> = Promise.resolve();
+
+/**
+ * Resolves once the latest IndexedDB photo hydrate has merged into state.
+ * Writing photos back before then would replace the store with an incomplete set.
+ */
+export function whenLocalPhotosReady(): Promise<void> {
+  return localPhotosReady;
+}
+
+export function hydrateLocalPhotos(): Promise<void> {
   // Hydrate local photos from IndexedDB (never bloats localStorage 5MB quota)
-  loadAllLocalPhotos()
+  localPhotosReady = loadAllLocalPhotos()
     .then((idbPhotos) => {
       if (!ctx.isDemoMode && idbPhotos && Object.keys(idbPhotos).length > 0) {
         const mergedPhotos = { ...(ctx.state.photos || {}) };
@@ -257,4 +267,5 @@ export function hydrateLocalPhotos() {
       }
     })
     .catch(() => {});
+  return localPhotosReady;
 }

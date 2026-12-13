@@ -26,7 +26,7 @@ import { initMoodView, bindMoodEvents } from "./views/mood";
 import { initTodosView, bindTodosEvents } from "./views/todos";
 import { initAnalyticsView, bindAnalyticsEvents } from "./views/analytics";
 import { initTodayView, bindTodayHubEvents, bindQuickDayEvents } from "./views/today";
-import { initJournalView, bindReflectionEvents, bindPhotoEvents, hydrateLocalPhotos } from "./views/journal";
+import { initJournalView, bindReflectionEvents, bindPhotoEvents, hydrateLocalPhotos, whenLocalPhotosReady } from "./views/journal";
 import { initTheme, bindThemeEvents } from "./ui/theme";
 import { initWellbeingTools, bindFocusTimerEvents, bindBreathingEvents } from "./ui/wellbeing";
 import { initDataExport, bindDataExportEvents } from "./ui/dataExport";
@@ -129,9 +129,13 @@ export function startApp() {
         }
 
         if (syncOpts.photosChanged || syncOpts.changedPhotos?.length || syncOpts.deletedPhotoId || syncOpts.fullSync) {
-          saveAllLocalPhotos(state.photos || {}).catch((err) => {
-            console.warn('IndexedDB photo persist notice:', err);
-          });
+          // saveAllLocalPhotos() replaces the whole store: wait until the photos already on this
+          // device are back in state, and write whatever state holds by then (never demo data)
+          whenLocalPhotosReady()
+            .then(() => (isDemoMode ? undefined : saveAllLocalPhotos(state.photos || {})))
+            .catch((err) => {
+              console.warn('IndexedDB photo persist notice:', err);
+            });
         }
 
         if (!skipCloud && !isApplyingRemoteState && currentUser && cloudSync.isConfigured()) {
@@ -341,6 +345,8 @@ export function startApp() {
             // Midnight passed while looking at the sample: the snapshot still points at the old day
             if (realStateSnapshotDay !== getTodayISO()) moveStateToDay(state, getTodayISO());
           }
+          // The snapshot misses photos if demo opened before the startup hydrate finished
+          hydrateLocalPhotos();
           renderAll();
           showToast('กลับสู่ข้อมูลจริงของคุณเรียบร้อยแล้ว', 'info');
         }

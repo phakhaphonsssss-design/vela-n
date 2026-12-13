@@ -312,3 +312,51 @@ test('an Undo left over from demo cannot overwrite real data after leaving demo'
   expect(await readDeviceData(page)).toEqual(before);
   await expect(undo).toHaveCount(0);
 });
+
+test('entering demo before photos load from IndexedDB does not wipe them after leaving', async ({ page }) => {
+  await seedRealData(page, 'E2E งานจริงก่อนรูปโหลดช้า');
+
+  // Next load: hold back the first IndexedDB getAll (the startup photo hydrate) for 1.5 s,
+  // so the user can open demo before their photos are back in memory.
+  await page.addInitScript(() => {
+    const original = IDBObjectStore.prototype.getAll;
+    let delayed = false;
+    IDBObjectStore.prototype.getAll = function (this: IDBObjectStore, ...args: any[]) {
+      const req = (original as any).apply(this, args) as IDBRequest;
+      if (delayed) return req;
+      delayed = true;
+      let handler: ((ev: Event) => void) | null = null;
+      Object.defineProperty(req, 'onsuccess', {
+        configurable: true,
+        get: () => handler,
+        set: (fn) => {
+          handler = fn;
+          req.addEventListener(
+            'success',
+            (ev) => setTimeout(() => {
+              fn?.call(req, ev);
+              (window as any).__e2eHydrateDone = true;
+            }, 1500),
+            { once: true },
+          );
+        },
+      });
+      return req;
+    } as typeof original;
+  });
+  await page.reload();
+  await page.locator('#btnTryDemoMode').click();
+  await expect(page.locator('#demoModeBanner')).toBeVisible();
+  // Stay in demo until the held-back hydrate has finished (it lands while demo is on screen)
+  await expect.poll(() => page.evaluate(() => Boolean((window as any).__e2eHydrateDone)), { timeout: 5000 }).toBe(true);
+  await page.locator('#btnExitDemoMode').filter({ visible: true }).click();
+  await expect(page.locator('#demoModeBanner')).toBeHidden();
+
+  // The old photo must come back, and adding a new one must keep it
+  await expect(page.locator('#dailyPhotoGrid [data-open-lightbox]')).toHaveCount(1);
+  await page.locator('#inputPhotoUpload').setInputFiles({ name: 'second.png', mimeType: 'image/png', buffer: PNG_1PX });
+  await expect(page.locator('#dailyPhotoGrid [data-open-lightbox]')).toHaveCount(2);
+  await expect.poll(async () => (await readDeviceData(page)).photos.length).toBe(2);
+  await page.reload();
+  await expect(page.locator('#dailyPhotoGrid [data-open-lightbox]')).toHaveCount(2);
+});
