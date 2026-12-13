@@ -17,7 +17,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@firebase/eslint-plugin-security-rules": "latest",
+    "@firebase/eslint-plugin-security-rules": "0.0.2",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.1.0",
     "eslint": "^9.22.0",
