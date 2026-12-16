@@ -141,3 +141,19 @@ test('non-object items and items without an id pass through untouched', () => {
   assert.deepEqual(r.todos, ['odd', { title: 'no id' }]);
   assert.equal(r.changed, false);
 });
+
+test('an unchanged item rebuilt without its stamp keeps the saved stamp (and routine tick times)', () => {
+  const s0 = stateWith({
+    todos: [{ id: 't', title: 'T', updatedAt: 70 }],
+    routines: [{ id: 'r', title: 'R', updatedAt: 80, completedDates: { d1: true, d2: false }, completedAt: { d1: 50, d2: 60 } }],
+  });
+  const rebuilt = stateWith({
+    todos: [{ id: 't', title: 'T' }],
+    routines: [{ id: 'r', title: 'R', completedDates: { d1: true, d2: false } }],
+  });
+  const r = stampChanges(rebuilt, buildBaseline(s0), NOW);
+  assert.equal((r.todos[0] as { updatedAt: number }).updatedAt, 70);
+  const rt = r.routines[0] as { updatedAt: number; completedAt: Record<string, number> };
+  assert.equal(rt.updatedAt, 80);
+  assert.deepEqual(rt.completedAt, { d1: 50, d2: 60 });
+});

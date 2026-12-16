@@ -65,7 +65,11 @@ export interface CloudSyncAdapter {
   /** onData gets which part changed: 'root', 'days' or 'photos' (sync-v2 Fix-2). */
   subscribeState: (
     user: CloudUser,
-    onData: (payload: Partial<LifeOsCloudPayload>, slice: Exclude<RemoteSlice, 'full'>) => void
+    onData: (
+      payload: Partial<LifeOsCloudPayload>,
+      slice: Exclude<RemoteSlice, 'full'>,
+      meta: { fromCache: boolean }
+    ) => void
   ) => () => void;
   /** Photo ids this session has seen in, or written to, the cloud. */
   knownRemotePhotoIds: () => string[];
@@ -479,7 +483,7 @@ export const cloudSync: CloudSyncAdapter = {
         if (snapshot.metadata.hasPendingWrites) return;
         const rootPartial = extractRootPayload(snapshot.data());
         if (rootPartial) {
-          onData(rootPartial, 'root');
+          onData(rootPartial, 'root', { fromCache: snapshot.metadata.fromCache });
         }
       },
       (error) => handleFirestoreError(error, OperationType.GET, rootPath)
@@ -509,7 +513,7 @@ export const cloudSync: CloudSyncAdapter = {
           if (typeof d.clientUpdatedAt === 'number') dayUpdatedAt[dateKey] = d.clientUpdatedAt;
         });
         if (Object.keys(logs).length || Object.keys(moods).length || Object.keys(reflections).length) {
-          onData({ logs, moods, reflections, dayUpdatedAt }, 'days');
+          onData({ logs, moods, reflections, dayUpdatedAt }, 'days', { fromCache: snap.metadata.fromCache });
         }
       },
       (error) => handleFirestoreError(error, OperationType.LIST, daysPath)
@@ -541,7 +545,7 @@ export const cloudSync: CloudSyncAdapter = {
             dataUrl: p.dataUrl,
           });
         });
-        onData({ photos }, 'photos');
+        onData({ photos }, 'photos', { fromCache: false });
       },
       (error) => handleFirestoreError(error, OperationType.LIST, photosPath)
     );

@@ -372,3 +372,22 @@ test('rootFingerprint ignores list order and key order', () => {
   const b = { todos: [{ updatedAt: 2, title: 'B', id: 'b' }, todo('a', 'A', 1)] };
   assert.equal(rootFingerprint(a, NOW), rootFingerprint(b, NOW));
 });
+
+test('first sync with an account: local deletions and edits never touch the account; local-only items are kept', () => {
+  const sleep = { id: 'sleep', name: 'การนอนหลับ', icon: '😴', unit: 'ชม.', target: 8, step: 0.5, color: 'indigo', weeklyGoal: 7, updatedAt: 5 };
+  // New phone: onboarding dropped "sleep" (marker), changed "exercise" (stamped now), added a guest todo
+  const local = {
+    trackers: [{ id: 'exercise', name: 'ออกกำลังกาย', icon: '🏋️', unit: 'นาที', target: 60, step: 15, color: 'emerald', weeklyGoal: 4, updatedAt: NOW }],
+    todos: [todo('guest', 'งานตอนยังไม่ล็อกอิน', NOW)],
+    deleted: { ...noTombs(), trackers: { sleep: NOW }, todos: { acct: NOW } },
+  };
+  const remote = {
+    trackers: [sleep, { id: 'exercise', name: 'ออกกำลังกาย', icon: '🏋️', unit: 'นาที', target: 45, step: 15, color: 'emerald', weeklyGoal: 4, updatedAt: 10 }],
+    todos: [todo('acct', 'งานในบัญชี', 10)],
+  };
+  const out = mergeCloudPayloads(local, remote, { now: NOW, firstSync: true });
+  assert.deepEqual(out.trackers.map((t) => t.id).sort(), ['exercise', 'sleep']);
+  assert.equal(out.trackers.find((t) => t.id === 'exercise')!.target, 45); // cloud wins on shared ids
+  assert.deepEqual(ids(out.todos).sort(), ['acct', 'guest']);
+  assert.deepEqual(out.deleted!.trackers, {});
+});

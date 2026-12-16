@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { cloudSync, type CloudUser, type SyncChangeOptions } from "./services/cloudSync";
 import { saveAllLocalPhotos } from "./services/localMediaDb";
-import { sanitizeLifeOsPayload } from "./utils/lifeMetrics";
+import { emptyTombstones, sanitizeLifeOsPayload } from "./utils/lifeMetrics";
 import { mergeCloudPayloads, mergeBackupIntoState, rootFingerprint } from "./utils/syncMerge";
 import { buildBaseline, canonicalJson, stampChanges } from "./utils/itemStamps";
 import { buildDemoDataset } from "./utils/demoData";
@@ -85,6 +85,25 @@ export function startApp() {
         } catch (e) {}
       }
 
+      // The account this device's data is synced with. Deletions and queued cloud work made while not
+      // synced with an account (signed out, or before the first merge) stay on this device: a sign-in
+      // to an account this device has not synced with starts with a "first sync" (see startFirstSync).
+      const SYNCED_UID_KEY = 'vela_synced_uid';
+      let firstSyncUid = null;
+      let interactiveSignIn = false;
+      function getSyncedUid() {
+        try { return localStorage.getItem(SYNCED_UID_KEY); } catch (e) { return null; }
+      }
+      function setSyncedUid(uid) {
+        try {
+          if (uid) localStorage.setItem(SYNCED_UID_KEY, uid);
+          else localStorage.removeItem(SYNCED_UID_KEY);
+        } catch (e) {}
+      }
+      function isSyncedWithCurrentUser() {
+        return Boolean(currentUser) && firstSyncUid !== currentUser.uid && getSyncedUid() === currentUser.uid;
+      }
+
       function isOffline() {
         return typeof navigator !== 'undefined' && navigator.onLine === false;
       }
@@ -112,6 +131,34 @@ export function startApp() {
           state.deleted = stamped.deleted;
         }
         stampBaseline = buildBaseline(state);
+      }
+
+      /** Drop this device's deletion markers and queued deletes before merging with a new account. */
+      function startFirstSync(uid) {
+        firstSyncUid = uid;
+        state.deleted = emptyTombstones();
+        pendingDeletedPhotoIds.clear();
+        recentlyDeletedPhotoIds.clear();
+        pendingClearCloudDays = false;
+        try { localStorage.removeItem(PENDING_SYNC_KEY); } catch (e) {}
+        stampBaseline = buildBaseline(state);
+        persistPendingOps();
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, photos: {} }));
+        } catch (e) {}
+      }
+
+      /** Decide, once per sign-in, whether this is the account this device already syncs with. */
+      function prepareSyncFor(user, interactive) {
+        if (!user) return;
+        const synced = getSyncedUid();
+        if (synced === user.uid || firstSyncUid === user.uid) return;
+        if (synced === null && !interactive) {
+          // Signed in at start-up with no record: a device that was already syncing before this version
+          setSyncedUid(user.uid);
+          return;
+        }
+        startFirstSync(user.uid);
       }
 
       function photoIdsIn(photos) {
@@ -277,8 +324,10 @@ export function startApp() {
        * 'photos' (live listeners) or 'full' (a pull). Afterwards the merged result is sent back if the
        * cloud is missing something this device has (root changes, queued days and photos).
        */
-      function applyRemotePayload(remote, slice = 'full') {
+      function applyRemotePayload(remote, slice = 'full', applyOpts = {}) {
         if (!remote || isDemoMode) return false;
+        // Live data from an account this device has not merged with yet waits for the first pull
+        if (slice !== 'full' && !isSyncedWithCurrentUser()) return false;
         isApplyingRemoteState = true;
         try {
           const now = Date.now();
@@ -288,7 +337,8 @@ export function startApp() {
             now,
             protectedLocalPhotoIds: Array.from(pendingUploadPhotoIds),
             knownRemotePhotoIds: cloudSync.knownRemotePhotoIds ? cloudSync.knownRemotePhotoIds() : [],
-            excludePhotoIds: Array.from(pendingDeletedPhotoIds)
+            excludePhotoIds: Array.from(pendingDeletedPhotoIds),
+            firstSync: Boolean(applyOpts.firstSync)
           });
           const photosChanged = photoSignature(before.photos) !== photoSignature(merged.photos);
           const stateChanged = photosChanged
@@ -318,7 +368,8 @@ export function startApp() {
           // Send back what the cloud lacks (never while offline: see markPendingSync)
           if (currentUser && cloudSync.isConfigured()) {
             let needsPush = false;
-            if ((slice === 'root' || slice === 'full') && rootFingerprint(merged, now) !== rootFingerprint(remote, now)) {
+            // A root snapshot from the local cache may be stale: wait for the server copy before writing back
+            if ((slice === 'root' || slice === 'full') && !applyOpts.fromCache && rootFingerprint(merged, now) !== rootFingerprint(remote, now)) {
               pendingSyncRoot = true;
               needsPush = true;
             }
@@ -340,6 +391,12 @@ export function startApp() {
       /** Sends queued changes. Returns true when everything queued went up (or there was nothing to send). */
       async function pushStateToCloud(forceFull = false) {
         if (!cloudSync.isConfigured() || !currentUser || isDemoMode) return false;
+        // Nothing goes up before this device has merged with the account (pullStateFromCloud)
+        if (!isSyncedWithCurrentUser()) {
+          if (forceFull) pendingFullSync = true;
+          persistPendingOps();
+          return false;
+        }
         if (isOffline()) {
           if (forceFull) pendingFullSync = true;
           persistPendingOps();
@@ -398,15 +455,25 @@ export function startApp() {
        * Fix-1: after being offline (or after a failed push), read the cloud from the server, merge it
        * with what was changed here, then send the result. The pending mark is cleared only on success.
        */
+      /** Clear all while offline: delete the cloud days and photos before pulling, or the pull brings them back. */
+      async function runPendingCloudClear() {
+        if (!pendingClearCloudDays || !currentUser || isOffline() || !isSyncedWithCurrentUser()) return;
+        await cloudSync.deleteAllDaysAndPhotos(currentUser);
+        pendingClearCloudDays = false;
+        persistPendingOps();
+      }
+
       let reconnectSyncRunning = false;
       async function syncAfterReconnect() {
         if (reconnectSyncRunning || !currentUser || !cloudSync.isConfigured() || isDemoMode || isOffline()) return;
+        if (!isSyncedWithCurrentUser()) return;
         let pending = false;
         try { pending = localStorage.getItem(PENDING_SYNC_KEY) === '1'; } catch (e) {}
         if (!pending) return;
         reconnectSyncRunning = true;
         try {
           await whenLocalPhotosReady();
+          await runPendingCloudClear();
           const remote = await cloudSync.pullState(currentUser, { fromServer: true });
           if (remote) applyRemotePayload(remote, 'full');
           if (cloudPushDebounceTimer) {
@@ -426,7 +493,11 @@ export function startApp() {
         }
       }
       if (typeof window !== 'undefined') {
-        window.addEventListener('online', () => { syncAfterReconnect(); });
+        window.addEventListener('online', () => {
+          // A first sync that failed offline is retried as a normal pull; otherwise send what was queued
+          if (currentUser && firstSyncUid === currentUser.uid) pullStateFromCloud(true);
+          else syncAfterReconnect();
+        });
       }
 
       async function pullStateFromCloud(silent = false) {
@@ -438,12 +509,21 @@ export function startApp() {
         }
         try {
           await whenLocalPhotosReady();
-          const remote = await cloudSync.pullState(currentUser);
-          if (remote && applyRemotePayload(remote, 'full')) {
+          const user = currentUser;
+          const firstSync = firstSyncUid === user.uid;
+          if (!firstSync) await runPendingCloudClear();
+          const remote = await cloudSync.pullState(user);
+          if (currentUser !== user) return; // signed out or switched while reading
+          if (remote && applyRemotePayload(remote, 'full', { firstSync })) {
+            if (firstSync) firstSyncUid = null;
+            setSyncedUid(user.uid);
             if (!silent) {
               showToast('ซิงค์และผสานข้อมูลจาก Firebase Cloud สำเร็จ!', 'success');
             }
           } else {
+            // No data in this account yet: this device's data becomes the account's data
+            if (firstSyncUid === user.uid) firstSyncUid = null;
+            setSyncedUid(user.uid);
             await pushStateToCloud(true);
             if (!silent) {
               showToast('อัปโหลดข้อมูลเริ่มต้นขึ้น Firebase Cloud แล้ว', 'success');
@@ -716,16 +796,20 @@ export function startApp() {
             return;
           }
           try {
+            interactiveSignIn = true;
             const user = await cloudSync.signInWithGoogle();
             currentUser = user;
+            prepareSyncFor(user, true);
             updateAuthUI();
             if (feedback) {
               feedback.className = 'text-xs font-medium p-3 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
               feedback.textContent = 'เข้าสู่ระบบสำเร็จ! กำลังซิงค์ข้อมูลจาก Firebase Cloud...';
             }
             await pullStateFromCloud(false);
+            interactiveSignIn = false;
             setTimeout(closeAuthModal, 700);
           } catch (err) {
+            interactiveSignIn = false;
             if (feedback) {
               feedback.className = 'text-xs font-medium p-3 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400';
               feedback.textContent = `ไม่สามารถเข้าสู่ระบบได้: ${err?.message || err}`;
@@ -740,6 +824,9 @@ export function startApp() {
           }
           await cloudSync.signOutUser();
           currentUser = null;
+          // From now on this device's changes are its own: a later sign-in starts with a first sync
+          setSyncedUid(null);
+          firstSyncUid = null;
           updateAuthUI();
           showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
         });
@@ -836,14 +923,19 @@ export function startApp() {
           }
           currentUser = user;
           updateAuthUI();
+          if (!user) {
+            setSyncedUid(null);
+            firstSyncUid = null;
+          }
           if (user && cloudSync.isConfigured()) {
+            prepareSyncFor(user, interactiveSignIn);
             let pending = false;
             try { pending = localStorage.getItem(PENDING_SYNC_KEY) === '1'; } catch (e) {}
-            if (pending && !isOffline()) await syncAfterReconnect();
+            if (pending && !isOffline() && isSyncedWithCurrentUser()) await syncAfterReconnect();
             else await pullStateFromCloud(true);
             if (cloudSync.subscribeState) {
-              unsubscribeCloudState = cloudSync.subscribeState(user, (remotePayload, slice) => {
-                applyRemotePayload(remotePayload, slice || 'full');
+              unsubscribeCloudState = cloudSync.subscribeState(user, (remotePayload, slice, meta) => {
+                applyRemotePayload(remotePayload, slice || 'full', { fromCache: Boolean(meta?.fromCache) });
               });
             }
           }

@@ -49,6 +49,13 @@ export interface MergeOptions {
    * when the cloud list is not empty (it was deleted with an older app version). Off for JSON import.
    */
   legacyPrefersRemote?: boolean;
+  /**
+   * The first merge of this device with an account it has not synced with (sign-in on a new device,
+   * sign-in after signing out, another account). Like before sync-v2, the cloud copy wins for items
+   * both sides have; items only this device has are kept and uploaded. Nothing is deleted from the
+   * account (the app drops this device's own deletion markers before such a merge).
+   */
+  firstSync?: boolean;
 }
 
 /**
@@ -213,7 +220,8 @@ export function mergeItemLists(
   localTombs: Record<string, number> | undefined,
   remoteTombs: Record<string, number> | undefined,
   now: number,
-  legacyPrefersRemote: boolean = true
+  legacyPrefersRemote: boolean = true,
+  firstSync: boolean = false
 ): { items: Item[]; tombstones: Record<string, number> } {
   const tombstones = mergeStampMaps(localTombs, remoteTombs, now);
   const dedupe = (list: unknown[]) => {
@@ -238,8 +246,8 @@ export function mergeItemLists(
     const l = L.get(id);
     const r = R.get(id);
     // Pre-sync-v2 item only on this device while the cloud has a list: deleted with an older app version
-    if (l && !r && legacyPrefersRemote && R.size > 0 && clampStamp(l.updatedAt, now) === 0) continue;
-    let winner: Item = l && r ? pickWinner(kind, l, r, now, legacyPrefersRemote) : (l || r)!;
+    if (l && !r && !firstSync && legacyPrefersRemote && R.size > 0 && clampStamp(l.updatedAt, now) === 0) continue;
+    let winner: Item = l && r ? (firstSync ? r : pickWinner(kind, l, r, now, legacyPrefersRemote)) : (l || r)!;
     const stamp = clampStamp(winner.updatedAt, now);
     if (num(winner.updatedAt) !== stamp) winner = { ...winner, updatedAt: stamp };
     if (kind === 'routines' && l && r) {
@@ -432,10 +440,13 @@ export function mergeCloudPayloads(
     const lDel = local.deleted!;
     const rDel = remote.deleted!;
     const legacy = options.legacyPrefersRemote ?? true;
-    const trackers = mergeItemLists('trackers', local.trackers, remote.trackers, lDel.trackers, rDel.trackers, now, legacy);
-    const routines = mergeItemLists('routines', local.routines, remote.routines, lDel.routines, rDel.routines, now, legacy);
-    const todos = mergeItemLists('todos', local.todos, remote.todos, lDel.todos, rDel.todos, now, legacy);
-    const rest = mergeRestDays(local.restDays, remote.restDays, lDel.restDaysAt, rDel.restDaysAt, now);
+    const first = Boolean(options.firstSync);
+    // First sync: this device's markers never delete anything in the account
+    const lTombs = first ? { trackers: {}, routines: {}, todos: {}, restDaysAt: {} } : lDel;
+    const trackers = mergeItemLists('trackers', local.trackers, remote.trackers, lTombs.trackers, rDel.trackers, now, legacy, first);
+    const routines = mergeItemLists('routines', local.routines, remote.routines, lTombs.routines, rDel.routines, now, legacy, first);
+    const todos = mergeItemLists('todos', local.todos, remote.todos, lTombs.todos, rDel.todos, now, legacy, first);
+    const rest = mergeRestDays(local.restDays, remote.restDays, lTombs.restDaysAt, rDel.restDaysAt, now);
     const deleted: DeletedTombstones = {
       trackers: trackers.tombstones,
       routines: routines.tombstones,

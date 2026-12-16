@@ -190,6 +190,9 @@ export function stampChanges(state: StampableState, baseline: StampBaseline, now
         const prev = Math.max(entry?.updatedAt ?? 0, num(item.updatedAt), tomb ?? 0);
         out = { ...out, updatedAt: nextStamp(now, prev) };
         delete marks[item.id];
+      } else if (num(item.updatedAt) < entry.updatedAt) {
+        // Unchanged, but an edit path rebuilt the item without its stamp: keep the saved one
+        out = { ...out, updatedAt: entry.updatedAt };
       }
 
       if (kind === 'routines') {
@@ -201,6 +204,13 @@ export function stampChanges(state: StampableState, baseline: StampBaseline, now
         const itemAt = stampMap(item.completedAt);
         let newDates: Record<string, unknown> | null = null;
         let newAt: Record<string, number> | null = null;
+        // Tick times the item lost without its tick changing (rebuilt by an edit path) come back from the baseline
+        for (const [day, at] of Object.entries(entry?.completedAt ?? {})) {
+          if (Boolean(before[day]) !== Boolean(dates[day])) continue;
+          if ((itemAt[day] ?? 0) >= at) continue;
+          newAt ??= { ...itemAt };
+          newAt[day] = at;
+        }
         for (const day of new Set([...Object.keys(before), ...Object.keys(dates)])) {
           const was = Boolean(before[day]);
           const is = Boolean(dates[day]);
@@ -210,7 +220,9 @@ export function stampChanges(state: StampableState, baseline: StampBaseline, now
           newAt[day] = nextStamp(now, Math.max(entry?.completedAt?.[day] ?? 0, itemAt[day] ?? 0));
           if (!is) newDates[day] = false;
         }
-        if (newDates && newAt) out = { ...out, completedDates: newDates, completedAt: newAt };
+        if (newDates || newAt) {
+          out = { ...out, completedDates: newDates ?? dates, completedAt: newAt ?? itemAt };
+        }
       }
 
       if (out !== item) changed = true;
