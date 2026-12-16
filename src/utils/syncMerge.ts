@@ -43,6 +43,12 @@ export interface MergeOptions {
   knownRemotePhotoIds?: Iterable<string>;
   /** Photos deleted on this device whose cloud delete has not gone through yet: kept out of the result. */
   excludePhotoIds?: Iterable<string>;
+  /**
+   * Default true. Items with no edit stamp on either side (saved before sync-v2) keep the old
+   * "cloud wins" rule: the remote copy wins, and an unstamped item only this device has is dropped
+   * when the cloud list is not empty (it was deleted with an older app version). Off for JSON import.
+   */
+  legacyPrefersRemote?: boolean;
 }
 
 /**
@@ -177,10 +183,11 @@ export function mergeRoutineTicks(
 }
 
 /** Picks the winning copy of one item: newer (clamped) updatedAt, ties broken by content so every device agrees. */
-function pickWinner(kind: TombstoneKind, l: Item, r: Item, now: number): Item {
+function pickWinner(kind: TombstoneKind, l: Item, r: Item, now: number, legacyPrefersRemote: boolean): Item {
   const la = clampStamp(l.updatedAt, now);
   const ra = clampStamp(r.updatedAt, now);
   if (la !== ra) return la > ra ? l : r;
+  if (la === 0 && legacyPrefersRemote) return r;
   const c = compareStrings(itemContentKey(kind, l), itemContentKey(kind, r));
   if (c !== 0) return c > 0 ? l : r;
   return l;
@@ -205,7 +212,8 @@ export function mergeItemLists(
   remoteList: unknown[],
   localTombs: Record<string, number> | undefined,
   remoteTombs: Record<string, number> | undefined,
-  now: number
+  now: number,
+  legacyPrefersRemote: boolean = true
 ): { items: Item[]; tombstones: Record<string, number> } {
   const tombstones = mergeStampMaps(localTombs, remoteTombs, now);
   const dedupe = (list: unknown[]) => {
@@ -220,6 +228,7 @@ export function mergeItemLists(
   const rMax = maxStamp([...R.values()], now);
   let primaryIsLocal: boolean;
   if (lMax !== rMax) primaryIsLocal = lMax > rMax;
+  else if (lMax === 0 && legacyPrefersRemote) primaryIsLocal = false;
   else primaryIsLocal = compareStrings(canonicalJson([...L.keys()]), canonicalJson([...R.keys()])) >= 0;
   const [first, second] = primaryIsLocal ? [L, R] : [R, L];
   const order = [...first.keys(), ...[...second.keys()].filter((id) => !first.has(id))];
@@ -228,7 +237,9 @@ export function mergeItemLists(
   for (const id of order) {
     const l = L.get(id);
     const r = R.get(id);
-    let winner: Item = l && r ? pickWinner(kind, l, r, now) : (l || r)!;
+    // Pre-sync-v2 item only on this device while the cloud has a list: deleted with an older app version
+    if (l && !r && legacyPrefersRemote && R.size > 0 && clampStamp(l.updatedAt, now) === 0) continue;
+    let winner: Item = l && r ? pickWinner(kind, l, r, now, legacyPrefersRemote) : (l || r)!;
     const stamp = clampStamp(winner.updatedAt, now);
     if (num(winner.updatedAt) !== stamp) winner = { ...winner, updatedAt: stamp };
     if (kind === 'routines' && l && r) {
@@ -420,9 +431,10 @@ export function mergeCloudPayloads(
   if (mergeRoot) {
     const lDel = local.deleted!;
     const rDel = remote.deleted!;
-    const trackers = mergeItemLists('trackers', local.trackers, remote.trackers, lDel.trackers, rDel.trackers, now);
-    const routines = mergeItemLists('routines', local.routines, remote.routines, lDel.routines, rDel.routines, now);
-    const todos = mergeItemLists('todos', local.todos, remote.todos, lDel.todos, rDel.todos, now);
+    const legacy = options.legacyPrefersRemote ?? true;
+    const trackers = mergeItemLists('trackers', local.trackers, remote.trackers, lDel.trackers, rDel.trackers, now, legacy);
+    const routines = mergeItemLists('routines', local.routines, remote.routines, lDel.routines, rDel.routines, now, legacy);
+    const todos = mergeItemLists('todos', local.todos, remote.todos, lDel.todos, rDel.todos, now, legacy);
     const rest = mergeRestDays(local.restDays, remote.restDays, lDel.restDaysAt, rDel.restDaysAt, now);
     const deleted: DeletedTombstones = {
       trackers: trackers.tombstones,
@@ -606,5 +618,5 @@ export function mergeBackupIntoState(
     // The backup's own markers are ignored: importing never deletes anything
     deleted: { trackers: {}, routines: {}, todos: {}, restDaysAt },
   };
-  return mergeCloudPayloads(cur, stamped, { slice: 'full', now });
+  return mergeCloudPayloads(cur, stamped, { slice: 'full', now, legacyPrefersRemote: false });
 }

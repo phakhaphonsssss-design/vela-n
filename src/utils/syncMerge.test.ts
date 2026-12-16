@@ -98,11 +98,28 @@ test('row 2: the newer edit of the same item wins', () => {
   assert.equal((rl.todos[0] as { title: string }).title, 'อ่าน 20 หน้า');
 });
 
-test('rows 3 and 11: equal stamps (or none) give the same winner in both directions', () => {
-  for (const at of [10, undefined]) {
-    const [lr, rl] = mergeBoth({ todos: [todo('X', 'ก', at)] }, { todos: [todo('X', 'ข', at)] });
-    assert.deepEqual(lr.todos, rl.todos);
-  }
+test('row 3: equal stamps give the same winner in both directions', () => {
+  const [lr, rl] = mergeBoth({ todos: [todo('X', 'ก', 10)] }, { todos: [todo('X', 'ข', 10)] });
+  assert.deepEqual(lr.todos, rl.todos);
+});
+
+test('row 11: items saved before sync-v2 (no stamp either side) keep the old rule: the cloud copy wins', () => {
+  // The cloud is the hub every device merges with, so both devices end on the cloud copy and stop
+  const out = mergeCloudPayloads({ todos: [todo('X', 'สำเนาเก่าในเครื่อง')] }, { todos: [todo('X', 'ฉบับบน cloud')] }, { now: NOW });
+  assert.equal((out.todos[0] as { title: string }).title, 'ฉบับบน cloud');
+  assert.equal(rootFingerprint(out, NOW), rootFingerprint({ todos: [todo('X', 'ฉบับบน cloud')] }, NOW));
+});
+
+test('upgrade: an unstamped item only this device has was deleted by an older app version and is dropped', () => {
+  const out = mergeCloudPayloads(
+    { todos: [todo('old', 'ลบไปแล้วบนอีกเครื่อง'), todo('new', 'สร้างใหม่ตอนออฟไลน์', NOW - 5)] },
+    { todos: [todo('kept', 'ยังอยู่')] },
+    { now: NOW }
+  );
+  assert.deepEqual(ids(out.todos).sort(), ['kept', 'new']);
+  // an empty cloud list never removes local items (same as before sync-v2)
+  const empty = mergeCloudPayloads({ todos: [todo('old', 'อยู่ในเครื่อง')] }, { todos: [] }, { now: NOW });
+  assert.deepEqual(ids(empty.todos), ['old']);
 });
 
 test('row 4: deleted on one device, untouched on the other: stays deleted with its marker', () => {
