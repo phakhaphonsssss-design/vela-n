@@ -10,7 +10,9 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocFromServer,
   getDocs,
+  getDocsFromServer,
   onSnapshot,
   query,
   serverTimestamp,
@@ -30,10 +32,12 @@ import {
   sanitizeLifeOsPayload,
   sanitizePhotoRecord,
   type DailyReflectionEntry,
+  type DeletedTombstones,
   type LifeOsCloudPayload,
   type MoodCheckInEntry,
   type PhotoMemoryEntry,
 } from '../utils/lifeMetrics';
+import type { RemoteSlice } from '../utils/syncMerge';
 
 export interface CloudUser {
   uid: string;
@@ -56,17 +60,24 @@ export interface CloudSyncAdapter {
   signInWithGoogle: () => Promise<CloudUser>;
   signOutUser: () => Promise<void>;
   pushState: (user: CloudUser, payload: LifeOsCloudPayload, options?: SyncChangeOptions) => Promise<void>;
-  pullState: (user: CloudUser) => Promise<LifeOsCloudPayload | null>;
+  /** fromServer: skip the local cache (fails when offline instead of returning stale data). */
+  pullState: (user: CloudUser, options?: { fromServer?: boolean }) => Promise<LifeOsCloudPayload | null>;
+  /** onData gets which part changed: 'root', 'days' or 'photos' (sync-v2 Fix-2). */
   subscribeState: (
     user: CloudUser,
-    onData: (payload: Partial<LifeOsCloudPayload>) => void
+    onData: (payload: Partial<LifeOsCloudPayload>, slice: Exclude<RemoteSlice, 'full'>) => void
   ) => () => void;
+  /** Photo ids this session has seen in, or written to, the cloud. */
+  knownRemotePhotoIds: () => string[];
+  /** Deletes every /days and /photos doc of the user (clear all data, decision จ). */
+  deleteAllDaysAndPhotos: (user: CloudUser) => Promise<void>;
 }
 
 const COLLECTION_NAME = 'life_os_states';
 const DAYS_SUB = 'days';
 const PHOTOS_SUB = 'photos';
-const SCHEMA_VERSION = 2;
+// 3 = sync-v2: per-item updatedAt + optional `deleted` markers in the root doc
+const SCHEMA_VERSION = 3;
 
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
@@ -98,6 +109,8 @@ function extractRootPayload(data: Record<string, unknown> | undefined): Partial<
     routines: (data.routines as LifeOsCloudPayload['routines']) || [],
     todos: (data.todos as LifeOsCloudPayload['todos']) || [],
     restDays: Array.isArray(data.restDays) ? (data.restDays as string[]) : [],
+    // Missing on docs written before sync-v2 or by an older app version: sanitize turns it into empty maps
+    deleted: data.deleted as DeletedTombstones | undefined,
     sectionPrefs:
       data.sectionPrefs && typeof data.sectionPrefs === 'object'
         ? (data.sectionPrefs as Record<string, boolean>)
@@ -134,6 +147,7 @@ async function ensureRootDoc(user: CloudUser, sanitized: LifeOsCloudPayload): Pr
     routines: sanitized.routines,
     todos: sanitized.todos,
     restDays: sanitized.restDays || [],
+    deleted: sanitized.deleted,
     sectionPrefs: sanitized.sectionPrefs || {},
     onboardingDone: Boolean(sanitized.onboardingDone),
     logs: {},
@@ -306,13 +320,15 @@ export const cloudSync: CloudSyncAdapter = {
     await signOut(auth);
   },
 
-  pullState: async (user) => {
+  pullState: async (user, options = {}) => {
     const rootPath = `${COLLECTION_NAME}/${user.uid}`;
     const rootRef = doc(db, COLLECTION_NAME, user.uid);
+    const readDoc = options.fromServer ? getDocFromServer : getDoc;
+    const readDocs = options.fromServer ? getDocsFromServer : getDocs;
     let rootData: Record<string, unknown> | undefined;
 
     try {
-      const snap = await getDoc(rootRef);
+      const snap = await readDoc(rootRef);
       if (!snap.exists()) {
         resetKnownCache();
         return null;
@@ -339,7 +355,7 @@ export const cloudSync: CloudSyncAdapter = {
         collection(db, COLLECTION_NAME, user.uid, DAYS_SUB),
         where('userId', '==', user.uid)
       );
-      const daySnaps = await getDocs(daysQuery);
+      const daySnaps = await readDocs(daysQuery);
       daySnaps.forEach((docSnap) => {
         const d = docSnap.data();
         const dateKey = typeof d.dateKey === 'string' ? d.dateKey : docSnap.id;
@@ -368,7 +384,7 @@ export const cloudSync: CloudSyncAdapter = {
         collection(db, COLLECTION_NAME, user.uid, PHOTOS_SUB),
         where('userId', '==', user.uid)
       );
-      const photoSnaps = await getDocs(photosQuery);
+      const photoSnaps = await readDocs(photosQuery);
       photoSnaps.forEach((docSnap) => {
         const p = docSnap.data();
         const photoId = typeof p.photoId === 'string' ? p.photoId : docSnap.id;
@@ -463,7 +479,7 @@ export const cloudSync: CloudSyncAdapter = {
         if (snapshot.metadata.hasPendingWrites) return;
         const rootPartial = extractRootPayload(snapshot.data());
         if (rootPartial) {
-          onData(rootPartial);
+          onData(rootPartial, 'root');
         }
       },
       (error) => handleFirestoreError(error, OperationType.GET, rootPath)
@@ -493,7 +509,7 @@ export const cloudSync: CloudSyncAdapter = {
           if (typeof d.clientUpdatedAt === 'number') dayUpdatedAt[dateKey] = d.clientUpdatedAt;
         });
         if (Object.keys(logs).length || Object.keys(moods).length || Object.keys(reflections).length) {
-          onData({ logs, moods, reflections, dayUpdatedAt });
+          onData({ logs, moods, reflections, dayUpdatedAt }, 'days');
         }
       },
       (error) => handleFirestoreError(error, OperationType.LIST, daysPath)
@@ -506,7 +522,9 @@ export const cloudSync: CloudSyncAdapter = {
     const unsubPhotos = onSnapshot(
       photosQuery,
       (snap) => {
-        if (snap.metadata.hasPendingWrites) return;
+        // A cached snapshot may be missing photos the server has: a photos snapshot removes local photos
+        // that are not in it, so only trust ones that came from the server
+        if (snap.metadata.hasPendingWrites || snap.metadata.fromCache) return;
         const photos: LifeOsCloudPayload['photos'] = {};
         snap.forEach((docSnap) => {
           const p = docSnap.data();
@@ -523,7 +541,7 @@ export const cloudSync: CloudSyncAdapter = {
             dataUrl: p.dataUrl,
           });
         });
-        onData({ photos });
+        onData({ photos }, 'photos');
       },
       (error) => handleFirestoreError(error, OperationType.LIST, photosPath)
     );
@@ -533,5 +551,28 @@ export const cloudSync: CloudSyncAdapter = {
       unsubDays();
       unsubPhotos();
     };
+  },
+
+  knownRemotePhotoIds: () => Array.from(knownPhotoIds),
+
+  deleteAllDaysAndPhotos: async (user) => {
+    for (const sub of [DAYS_SUB, PHOTOS_SUB]) {
+      const listPath = `${COLLECTION_NAME}/${user.uid}/${sub}`;
+      let snaps;
+      try {
+        snaps = await getDocs(query(collection(db, COLLECTION_NAME, user.uid, sub), where('userId', '==', user.uid)));
+      } catch (error) {
+        handleFirestoreError(error, OperationType.LIST, listPath);
+      }
+      for (const docSnap of snaps?.docs || []) {
+        try {
+          await deleteDoc(docSnap.ref);
+        } catch (error) {
+          handleFirestoreError(error, OperationType.DELETE, `${listPath}/${docSnap.id}`);
+        }
+      }
+    }
+    knownDayKeys.clear();
+    knownPhotoIds.clear();
   },
 };
