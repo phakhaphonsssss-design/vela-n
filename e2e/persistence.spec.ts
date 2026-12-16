@@ -156,7 +156,7 @@ test('photo: upload, edit caption in the lightbox, survive reload, then delete',
   await expect(tile).toHaveCount(0);
 });
 
-test('importing a JSON backup replaces the data and saves it', async ({ page }) => {
+test('importing a JSON backup merges it into the data and saves it', async ({ page }) => {
   const backup = {
     trackers: [{ id: 'imported', name: 'หัวข้อจากไฟล์สำรอง', icon: '📦', unit: 'ครั้ง', target: 3, step: 1, color: 'emerald', weeklyGoal: 5 }],
     logs: {},
@@ -171,7 +171,9 @@ test('importing a JSON backup replaces the data and saves it', async ({ page }) 
   });
   await expect(page.locator('#dailyTrackersList')).toContainText('หัวข้อจากไฟล์สำรอง');
   const stored = await readStored(page);
-  expect(stored.trackers.map((t: any) => t.id)).toEqual(['imported']);
+  // Decision ง: the backup is merged in, the trackers already here stay
+  expect(stored.trackers.map((t: any) => t.id)).toContain('imported');
+  expect(stored.trackers.map((t: any) => t.id)).toContain('sleep');
 
   await page.locator('#inputImportJsonBackup').setInputFiles({
     name: 'broken.json',
@@ -179,7 +181,62 @@ test('importing a JSON backup replaces the data and saves it', async ({ page }) 
     buffer: Buffer.from('{ not json'),
   });
   await expect(page.locator('#toastContainer')).toContainText('ไม่สามารถอ่านไฟล์ JSON นี้ได้');
-  expect((await readStored(page)).trackers.map((t: any) => t.id)).toEqual(['imported']);
+  expect((await readStored(page)).trackers.map((t: any) => t.id)).toContain('imported');
+});
+
+test('sync-v2: a deleted to-do leaves a marker that survives reload, and stays deleted', async ({ page }) => {
+  const title = 'E2E งานที่ลบแล้วต้องไม่กลับมา';
+  await addHubTodo(page, title);
+  const id = (await readStored(page)).todos.find((t: any) => t.title === title).id;
+  expect((await readStored(page)).todos.find((t: any) => t.id === id).updatedAt).toBeGreaterThan(0);
+
+  const row = page.locator('#hubTodoListContainer > div').filter({ hasText: title });
+  await row.locator('[data-del-task]').click();
+  await page.locator('#btnExecuteConfirmModal').click();
+  await expect(page.locator('#hubTodoListContainer').getByText(title, { exact: true })).toHaveCount(0);
+
+  const stored = await readStored(page);
+  expect(stored.deleted.todos[id]).toBeGreaterThan(0);
+
+  await page.reload();
+  await expect(page.locator('#view-today')).toBeVisible();
+  await expect(page.locator('#hubTodoListContainer').getByText(title, { exact: true })).toHaveCount(0);
+  const after = await readStored(page);
+  expect(after.deleted.todos[id]).toBe(stored.deleted.todos[id]);
+  expect(todoTitles(after)).not.toContain(title);
+});
+
+test('sync-v2: importing an older backup keeps work and photos made after it, across a reload', async ({ page }) => {
+  const newer = 'E2E งานที่สร้างหลังวันสำรอง';
+  await addHubTodo(page, newer);
+  await page.locator('#inputPhotoUpload').setInputFiles({ name: 'after-backup.png', mimeType: 'image/png', buffer: PNG_1PX });
+  await expect(page.locator('#dailyPhotoGrid [data-open-lightbox]')).toHaveCount(1);
+  const today = (await readStored(page)).selectedDate;
+
+  const backup = {
+    trackers: [{ id: 'water', name: 'น้ำจากไฟล์สำรอง', icon: '💧', unit: 'แก้ว', target: 8, step: 1, color: 'cyan', weeklyGoal: 7 }],
+    logs: {},
+    moods: {},
+    routines: [],
+    todos: [{ id: 'todo_from_backup', title: 'E2E งานจากไฟล์สำรอง', priority: 2, category: 'focus', time: '', duration: 30, date: today, completed: false }],
+    photos: { [today]: [{ id: 'pho_from_backup', dateKey: today, caption: 'รูปจากไฟล์สำรอง', time: '08:00', dataUrl: `data:image/png;base64,${PNG_1PX.toString('base64')}` }] },
+  };
+  await page.locator('#inputImportJsonBackup').setInputFiles({
+    name: 'backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(backup)),
+  });
+  await expect(page.locator('#hubTodoListContainer').getByText('E2E งานจากไฟล์สำรอง', { exact: true })).toBeVisible();
+  await expect(page.locator('#hubTodoListContainer').getByText(newer, { exact: true })).toBeVisible();
+  await expect(page.locator('#dailyPhotoGrid [data-open-lightbox]')).toHaveCount(2);
+  await expect(page.locator('#dailyTrackersList')).toContainText('น้ำจากไฟล์สำรอง'); // same id: the backup wins
+
+  // Both photos reach IndexedDB before reloading
+  await expect.poll(async () => (await readDeviceData(page)).photos.length).toBe(2);
+  await page.reload();
+  await expect(page.locator('#hubTodoListContainer').getByText('E2E งานจากไฟล์สำรอง', { exact: true })).toBeVisible();
+  await expect(page.locator('#hubTodoListContainer').getByText(newer, { exact: true })).toBeVisible();
+  await expect(page.locator('#dailyPhotoGrid [data-open-lightbox]')).toHaveCount(2);
 });
 
 test('the account modal has backup export and import on every screen size', async ({ page }) => {

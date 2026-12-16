@@ -22,7 +22,7 @@
 - [ ] มือถือไม่มีทางกด "สำรองข้อมูล (.json)" (`#btnExportJsonBackup` อยู่ใน sidebar คอมที่ซ่อนบนจอเล็ก) เพิ่มทางเข้าบนมือถือ เช่นในหน้าต่างบัญชี/ตั้งค่า แล้วเอา `test.skip` มือถือออกจาก `e2e/smoke-nav.spec.ts` (เจอตอนเขียน E2E P1)
 - [ ] กันข้อมูลในเครื่องหาย: Safari ลบ localStorage/IndexedDB ของเว็บที่ไม่ได้เปิด 7 วัน (ถ้าไม่ได้ติดตั้งลงหน้าจอหลัก) → เรียก `navigator.storage.persist()` ตอนเริ่ม + ชวนติดตั้ง/ล็อกอินแบบนุ่มๆ หลังใช้ครบ 3 วันถ้ายังไม่ได้ล็อกอิน (จาก research 2026-12-10)
 - [ ] P6 กติกาแจ้งเตือน: สูงสุดวันละ 1, ผู้ใช้เลือกเปิดเอง (ขอสิทธิ์ตอนกดปุ่มเท่านั้น), ห้ามแจ้งว่า streak ขาด, ห้ามข้อความเรียกร้องความสนใจ/ทำให้รู้สึกผิด · iPhone ได้เฉพาะเมื่อติดตั้งลงหน้าจอหลัก (iOS 16.4+, declarative push iOS 18.4+) (จาก research 2026-12-10)
-- [ ] **(ความเสี่ยงสูง, sync)** `syncMerge.ts` ใช้ `trackers` / `todos` / `routines` ทั้งก้อนจาก cloud (remote-wins ไม่ merge รายชิ้น): เพิ่มงานในเครื่อง A ตอนออฟไลน์ แล้วเครื่อง B แก้ todo อื่นแล้ว sync ก่อน งานจากเครื่อง A อาจหาย · `restDays` merge แบบ union จึงยกเลิกวันพักข้ามเครื่องไม่ได้ (ต้องแก้ก่อนทำ "ซ่อมย้อนหลัง"/"ปิดวัน") (จาก agy Neon review 2026-12-10, Claude ยืนยันที่ `src/utils/syncMerge.ts:147-154`)
+- [x] ~~**(ความเสี่ยงสูง, sync)** `syncMerge.ts` ใช้ `trackers` / `todos` / `routines` ทั้งก้อนจาก cloud (remote-wins ไม่ merge รายชิ้น): เพิ่มงานในเครื่อง A ตอนออฟไลน์ แล้วเครื่อง B แก้ todo อื่นแล้ว sync ก่อน งานจากเครื่อง A อาจหาย · `restDays` merge แบบ union จึงยกเลิกวันพักข้ามเครื่องไม่ได้ (ต้องแก้ก่อนทำ "ซ่อมย้อนหลัง"/"ปิดวัน") (จาก agy Neon review 2026-12-10, Claude ยืนยันที่ `src/utils/syncMerge.ts:147-154`)~~ แก้แล้ว 2026-12-16 (sync-v2, `fix/s1-data-safety`)
 - [x] ~~`TODAY_ISO` ค้างข้ามเที่ยงคืน~~ แก้แล้ว 2026-12-11 (`getTodayISO()` + `src/ui/dayRollover.ts`)
 - [x] GitHub Actions เตือนว่า `actions/checkout@v4` และ `actions/setup-node@v4` ใช้ Node 20 ซึ่งเลิกสนับสนุนแล้ว (ตอนนี้ถูกบังคับรันบน Node 24) อัปเป็นเวอร์ชันที่รองรับ Node 24 (แตะ CI ต้องให้เจ้าของอนุมัติ) (เจอตอน CI รันแรกบน GitHub 2026-12-10) · ทำแล้ว 2026-12-11 (`fix/data-safety`: actions v7 + Node 26)
 - [ ] `src/appContext.ts`: `state: any` และ `getCombinedTasksForDate(): any[]` → สร้าง type `AppState` / `Task` จริง ให้โมดูลที่แยกแล้วได้ประโยชน์จาก tsc เต็มที่ (จาก agy Neon review P1 split)
@@ -43,3 +43,12 @@
 - [ ] pixel diff ของภาพหน้าจอ: ฟอนต์ Windows กับ Linux ใน CI ต่างกัน ต้องทำ baseline จาก CI เท่านั้น
 - [ ] self-host ฟอนต์ IBM Plex (ไฟล์ `.woff2` ใน `public/` หรือ `@fontsource`): ออฟไลน์ได้ฟอนต์จริง และ E2E/ภาพหน้าจอใน CI ที่ตัดเน็ตจะใช้ฟอนต์จริง แทนฟอนต์สำรอง (จาก agy Neon review S0)
 - [ ] E2E `clear all inside demo` ยังรอ `waitForTimeout(300)`: เปลี่ยนเป็น spy `IDBObjectStore.prototype.clear` / `delete` แล้วตรวจว่าโหมดตัวอย่างไม่เรียกเลย (จาก agy Neon review S0)
+
+## sync-v2 (S1 ข้อ 3) งานต่อ / ข้อจำกัดที่ยอมรับ
+- [ ] **ทาง ค-2:** ย้าย `todos` ไป subcollection `/life_os_states/{uid}/todos/{id}` (เขียนรายชิ้น ไม่ต้องส่ง root ทั้งก้อน, ไม่ชนเพดาน 1 MiB) เมื่อ root doc ใกล้ 300 KB หรือ todos ใกล้ 500
+- [ ] ข้อมูลรายวัน (`days/{date}`) ยังไม่มี tombstone: ลบ mood check-in บนเครื่องหนึ่งอาจกลับมาจากอีกเครื่อง (union) และ "ล้างข้อมูลทั้งหมด" ลบ `/days` + `/photos` บน cloud แล้ว แต่เครื่องอื่นที่ปิดอยู่ยังเก็บสำเนาวันเก่าไว้ในเครื่อง (ไม่ส่งกลับขึ้น cloud)
+- [ ] รูปที่ถูกลบบนเครื่องอื่นตอนเครื่องนี้ปิดอยู่ ยังค้างในเครื่องนี้ (ไม่ส่งกลับขึ้น cloud) จนกว่าจะลบเอง: รูปไม่มี tombstone
+- [ ] ระยะเก็บเวลาติ๊กกิจวัตร (`completedAt`) และวันที่ติ๊กออก (`false`) ลดเหลือ 90 วัน (spec เดิม 400 วัน ได้ root doc ~445 KB เกินเป้า 300 KB) ติ๊กที่เก่ากว่า 90 วันชนกันจะใช้กติกา "ติ๊กชนะ"
+- [ ] tombstone อายุเกิน 90 วันถูกล้าง: เครื่องที่ออฟไลน์นานกว่า 90 วันจะเอาชิ้นที่ลบไปแล้วกลับมา (แถว 8 ใน spec)
+- [ ] ทดสอบ `firestore.rules` กับ Firestore emulator จริง (ตอนนี้ `firestore.rules.test.ts` เป็นตัวจำลองใน TypeScript + ตรวจข้อความ) ต้องใช้ Java 11+ (เครื่องนี้มี Java 8)
+- [ ] E2E ของ cloud sync สองเครื่อง (ต้องใช้ Auth + Firestore emulator)

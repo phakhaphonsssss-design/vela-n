@@ -2,7 +2,8 @@
 import { cloudSync, type CloudUser, type SyncChangeOptions } from "./services/cloudSync";
 import { saveAllLocalPhotos } from "./services/localMediaDb";
 import { sanitizeLifeOsPayload } from "./utils/lifeMetrics";
-import { mergeCloudPayloads } from "./utils/syncMerge";
+import { mergeCloudPayloads, mergeBackupIntoState, rootFingerprint } from "./utils/syncMerge";
+import { buildBaseline, canonicalJson, stampChanges } from "./utils/itemStamps";
 import { buildDemoDataset } from "./utils/demoData";
 import { addDaysISO, getTodayISO } from "./utils/dates";
 import { buildDefaultState, loadLocalState, moveStateToDay, STORAGE_KEY } from "./state/localState";
@@ -45,14 +46,81 @@ export function startApp() {
       let isDemoMode = false;
       let realStateSnapshot = null;
       let realStateSnapshotDay = null;
+      // Cloud work not sent yet. Kept in localStorage (PENDING_OPS_KEY) so changes made offline,
+      // or made before a reload, still go up later. Photos are stored by id (their data stays in state).
+      const PENDING_SYNC_KEY = 'vela_pending_sync';
+      const PENDING_OPS_KEY = 'vela_pending_ops';
       const pendingDirtyDates = new Set();
-      let pendingChangedPhotos = [];
+      const pendingUploadPhotoIds = new Set();
       const pendingDeletedPhotoIds = new Set();
       let pendingSyncRoot = false;
       let pendingFullSync = false;
+      let pendingClearCloudDays = false;
+      // Photos deleted this session: if Undo brings one back it is queued for upload again
+      const recentlyDeletedPhotoIds = new Set();
       let cloudPushDebounceTimer = null;
 
+      try {
+        const ops = JSON.parse(localStorage.getItem(PENDING_OPS_KEY) || 'null');
+        if (ops && typeof ops === 'object') {
+          (Array.isArray(ops.dates) ? ops.dates : []).forEach((d) => pendingDirtyDates.add(d));
+          (Array.isArray(ops.uploads) ? ops.uploads : []).forEach((id) => pendingUploadPhotoIds.add(id));
+          (Array.isArray(ops.deletes) ? ops.deletes : []).forEach((id) => pendingDeletedPhotoIds.add(id));
+          pendingSyncRoot = Boolean(ops.root);
+          pendingFullSync = Boolean(ops.full);
+          pendingClearCloudDays = Boolean(ops.clearDays);
+        }
+      } catch (e) {}
+
+      function persistPendingOps() {
+        try {
+          localStorage.setItem(PENDING_OPS_KEY, JSON.stringify({
+            dates: Array.from(pendingDirtyDates),
+            uploads: Array.from(pendingUploadPhotoIds),
+            deletes: Array.from(pendingDeletedPhotoIds),
+            root: pendingSyncRoot,
+            full: pendingFullSync,
+            clearDays: pendingClearCloudDays
+          }));
+        } catch (e) {}
+      }
+
+      function isOffline() {
+        return typeof navigator !== 'undefined' && navigator.onLine === false;
+      }
+
+      // Fix-1: never hand Firestore a write while offline (its offline queue would later overwrite
+      // the other device's root data). Mark it instead; reconnecting pulls, merges, then pushes.
+      function markPendingSync() {
+        try { localStorage.setItem(PENDING_SYNC_KEY, '1'); } catch (e) {}
+      }
+
       let state = loadLocalState();
+      // Last saved items: saveState() stamps what changed since then (src/utils/itemStamps.ts).
+      // Starts from the loaded state, never from empty, so a reload re-stamps nothing.
+      let stampBaseline = buildBaseline(state);
+
+      function applyItemStamps() {
+        const stamped = stampChanges(state, stampBaseline, Date.now());
+        if (stamped.changed) {
+          state.trackers = stamped.trackers;
+          state.routines = stamped.routines;
+          state.todos = stamped.todos;
+          state.restDays = stamped.restDays;
+          state.deleted = stamped.deleted;
+        } else if (!state.deleted) {
+          state.deleted = stamped.deleted;
+        }
+        stampBaseline = buildBaseline(state);
+      }
+
+      function photoIdsIn(photos) {
+        const ids = new Set();
+        for (const list of Object.values(photos || {})) {
+          for (const p of (Array.isArray(list) ? list : [])) if (p && p.id) ids.add(p.id);
+        }
+        return ids;
+      }
 
       // Shared context for view modules. `state` is a live getter because `state` is reassigned above/below.
       const ctx: AppCtx = {
@@ -100,16 +168,33 @@ export function startApp() {
         // Never overwrite real user storage or cloud while previewing Demo Mode
         if (isDemoMode) return;
 
+        // Data merged in from the cloud is not this device's edit: applyRemotePayload resets the baseline itself
+        if (!isApplyingRemoteState) applyItemStamps();
+
         if (syncOpts.dirtyDate) {
           if (!state.dayUpdatedAt) state.dayUpdatedAt = {};
           state.dayUpdatedAt[syncOpts.dirtyDate] = Date.now();
           pendingDirtyDates.add(syncOpts.dirtyDate);
         }
         if (syncOpts.changedPhotos?.length) {
-          pendingChangedPhotos.push(...syncOpts.changedPhotos);
+          for (const { photo } of syncOpts.changedPhotos) {
+            if (photo?.id) pendingUploadPhotoIds.add(photo.id);
+          }
         }
         if (syncOpts.deletedPhotoId) {
           pendingDeletedPhotoIds.add(syncOpts.deletedPhotoId);
+          pendingUploadPhotoIds.delete(syncOpts.deletedPhotoId);
+          recentlyDeletedPhotoIds.add(syncOpts.deletedPhotoId);
+        }
+        if (recentlyDeletedPhotoIds.size && !isApplyingRemoteState) {
+          // Undo brought a deleted photo back: cancel its delete, or upload it again if the delete already went
+          const present = photoIdsIn(state.photos);
+          for (const id of Array.from(recentlyDeletedPhotoIds)) {
+            if (!present.has(id) || id === syncOpts.deletedPhotoId) continue;
+            recentlyDeletedPhotoIds.delete(id);
+            pendingDeletedPhotoIds.delete(id);
+            pendingUploadPhotoIds.add(id);
+          }
         }
         if (syncOpts.fullSync) {
           pendingFullSync = true;
@@ -138,8 +223,11 @@ export function startApp() {
             });
         }
 
+        persistPendingOps();
+
         if (!skipCloud && !isApplyingRemoteState && currentUser && cloudSync.isConfigured()) {
-          scheduleCloudPush();
+          if (isOffline()) markPendingSync();
+          else scheduleCloudPush();
         }
       }
 
@@ -166,15 +254,47 @@ export function startApp() {
           restDays: state.restDays || [],
           sectionPrefs: state.sectionPrefs || {},
           onboardingDone: Boolean(state.onboardingDone),
-          dayUpdatedAt: state.dayUpdatedAt || {}
+          dayUpdatedAt: state.dayUpdatedAt || {},
+          deleted: state.deleted
         });
       }
 
-      function applyRemotePayload(remote) {
+      function photoSignature(photos) {
+        const parts = [];
+        for (const [d, list] of Object.entries(photos || {})) {
+          for (const p of (Array.isArray(list) ? list : [])) parts.push(`${d}|${p.id}|${p.caption}|${p.time}|${(p.dataUrl || '').length}`);
+        }
+        return parts.sort().join('\n');
+      }
+
+      function daysSignature(payload) {
+        // Key order differs after a merge: compare canonically, or every snapshot would look like a change
+        return canonicalJson([payload.logs, payload.moods, payload.reflections]);
+      }
+
+      /**
+       * Merge cloud data into this device (sync-v2). `slice` says which part arrived: 'root', 'days',
+       * 'photos' (live listeners) or 'full' (a pull). Afterwards the merged result is sent back if the
+       * cloud is missing something this device has (root changes, queued days and photos).
+       */
+      function applyRemotePayload(remote, slice = 'full') {
         if (!remote || isDemoMode) return false;
         isApplyingRemoteState = true;
         try {
-          const merged = mergeCloudPayloads(buildCloudPayload(), remote);
+          const now = Date.now();
+          const before = buildCloudPayload();
+          const merged = mergeCloudPayloads(before, remote, {
+            slice,
+            now,
+            protectedLocalPhotoIds: Array.from(pendingUploadPhotoIds),
+            knownRemotePhotoIds: cloudSync.knownRemotePhotoIds ? cloudSync.knownRemotePhotoIds() : [],
+            excludePhotoIds: Array.from(pendingDeletedPhotoIds)
+          });
+          const photosChanged = photoSignature(before.photos) !== photoSignature(merged.photos);
+          const stateChanged = photosChanged
+            || rootFingerprint(before, now) !== rootFingerprint(merged, now)
+            || daysSignature(before) !== daysSignature(merged);
+
           state.trackers = merged.trackers;
           state.logs = merged.logs;
           state.moods = merged.moods;
@@ -183,39 +303,130 @@ export function startApp() {
           state.reflections = merged.reflections;
           state.photos = merged.photos;
           state.restDays = merged.restDays || [];
+          state.deleted = merged.deleted;
           state.sectionPrefs = { ...(state.sectionPrefs || {}), ...(merged.sectionPrefs || {}) };
           state.onboardingDone = Boolean(state.onboardingDone || merged.onboardingDone);
           state.dayUpdatedAt = merged.dayUpdatedAt || state.dayUpdatedAt || {};
-          saveState(true, { photosChanged: true });
+          // What came from the cloud is now the saved version: the next save stamps only new edits
+          stampBaseline = buildBaseline(state);
+          // An Undo snapshot from before this merge would put back data the other device changed or deleted
+          if (stateChanged) clearUndoSnapshot();
+          // syncRoot: false: merging is not a local edit (the push-back below decides what to send)
+          saveState(true, photosChanged ? { photosChanged: true, syncRoot: false } : { syncRoot: false });
           renderAll();
+
+          // Send back what the cloud lacks (never while offline: see markPendingSync)
+          if (currentUser && cloudSync.isConfigured()) {
+            let needsPush = false;
+            if ((slice === 'root' || slice === 'full') && rootFingerprint(merged, now) !== rootFingerprint(remote, now)) {
+              pendingSyncRoot = true;
+              needsPush = true;
+            }
+            if (slice === 'full' && (pendingDirtyDates.size || pendingUploadPhotoIds.size || pendingDeletedPhotoIds.size || pendingFullSync || pendingClearCloudDays)) {
+              needsPush = true;
+            }
+            if (needsPush) {
+              persistPendingOps();
+              if (isOffline()) markPendingSync();
+              else scheduleCloudPush();
+            }
+          }
           return true;
         } finally {
           isApplyingRemoteState = false;
         }
       }
 
+      /** Sends queued changes. Returns true when everything queued went up (or there was nothing to send). */
       async function pushStateToCloud(forceFull = false) {
-        if (!cloudSync.isConfigured() || !currentUser || isDemoMode) return;
-        const options: SyncChangeOptions = forceFull || pendingFullSync
-          ? { fullSync: true, syncRoot: true }
-          : {
-              dirtyDates: Array.from(pendingDirtyDates),
-              changedPhotos: [...pendingChangedPhotos],
-              deletedPhotoIds: Array.from(pendingDeletedPhotoIds),
-              syncRoot: pendingSyncRoot
-            };
-
-        pendingDirtyDates.clear();
-        pendingChangedPhotos = [];
-        pendingDeletedPhotoIds.clear();
-        pendingSyncRoot = false;
+        if (!cloudSync.isConfigured() || !currentUser || isDemoMode) return false;
+        if (isOffline()) {
+          if (forceFull) pendingFullSync = true;
+          persistPendingOps();
+          markPendingSync();
+          return false;
+        }
+        const full = forceFull || pendingFullSync;
+        const clearDays = pendingClearCloudDays;
+        const dates = Array.from(pendingDirtyDates);
+        const uploads = Array.from(pendingUploadPhotoIds);
+        const present = photoIdsIn(state.photos);
+        // A photo back in state (Undo) must not be deleted
+        const deletes = Array.from(pendingDeletedPhotoIds).filter((id) => !present.has(id));
+        const syncRoot = pendingSyncRoot || full;
         pendingFullSync = false;
+        pendingSyncRoot = false;
+        pendingClearCloudDays = false;
+
+        const changedPhotos = [];
+        for (const [dateKey, list] of Object.entries(state.photos || {})) {
+          for (const photo of (Array.isArray(list) ? list : [])) {
+            if (uploads.includes(photo.id)) changedPhotos.push({ dateKey, photo });
+          }
+        }
+        const options: SyncChangeOptions = full
+          ? { fullSync: true, syncRoot: true, deletedPhotoIds: deletes }
+          : { dirtyDates: dates, changedPhotos, deletedPhotoIds: deletes, syncRoot };
 
         try {
+          if (clearDays) await cloudSync.deleteAllDaysAndPhotos(currentUser);
           await cloudSync.pushState(currentUser, buildCloudPayload(), options);
+          dates.forEach((d) => pendingDirtyDates.delete(d));
+          uploads.forEach((id) => pendingUploadPhotoIds.delete(id));
+          Array.from(pendingDeletedPhotoIds).forEach((id) => {
+            if (deletes.includes(id) || present.has(id)) pendingDeletedPhotoIds.delete(id);
+          });
+          if (full) {
+            // A full push sent every day and photo in state
+            Object.keys(state.logs || {}).forEach((d) => pendingDirtyDates.delete(d));
+            present.forEach((id) => pendingUploadPhotoIds.delete(id));
+          }
+          persistPendingOps();
+          return true;
         } catch (err) {
           console.warn('Firebase cloud push notice:', err);
+          if (full) pendingFullSync = true;
+          if (syncRoot) pendingSyncRoot = true;
+          if (clearDays) pendingClearCloudDays = true;
+          persistPendingOps();
+          markPendingSync();
+          return false;
         }
+      }
+
+      /**
+       * Fix-1: after being offline (or after a failed push), read the cloud from the server, merge it
+       * with what was changed here, then send the result. The pending mark is cleared only on success.
+       */
+      let reconnectSyncRunning = false;
+      async function syncAfterReconnect() {
+        if (reconnectSyncRunning || !currentUser || !cloudSync.isConfigured() || isDemoMode || isOffline()) return;
+        let pending = false;
+        try { pending = localStorage.getItem(PENDING_SYNC_KEY) === '1'; } catch (e) {}
+        if (!pending) return;
+        reconnectSyncRunning = true;
+        try {
+          await whenLocalPhotosReady();
+          const remote = await cloudSync.pullState(currentUser, { fromServer: true });
+          if (remote) applyRemotePayload(remote, 'full');
+          if (cloudPushDebounceTimer) {
+            clearTimeout(cloudPushDebounceTimer);
+            cloudPushDebounceTimer = null;
+          }
+          pendingSyncRoot = true;
+          const ok = await pushStateToCloud(!remote);
+          if (ok) {
+            try { localStorage.removeItem(PENDING_SYNC_KEY); } catch (e) {}
+          }
+        } catch (err) {
+          // Server not reachable yet: keep the mark and try again on the next 'online' or sign-in
+          console.warn('Firebase reconnect sync notice:', err);
+        } finally {
+          reconnectSyncRunning = false;
+        }
+      }
+      if (typeof window !== 'undefined') {
+        window.addEventListener('online', () => { syncAfterReconnect(); });
       }
 
       async function pullStateFromCloud(silent = false) {
@@ -226,8 +437,9 @@ export function startApp() {
           return;
         }
         try {
+          await whenLocalPhotosReady();
           const remote = await cloudSync.pullState(currentUser);
-          if (remote && applyRemotePayload(remote)) {
+          if (remote && applyRemotePayload(remote, 'full')) {
             if (!silent) {
               showToast('ซิงค์และผสานข้อมูลจาก Firebase Cloud สำเร็จ!', 'success');
             }
@@ -345,6 +557,8 @@ export function startApp() {
             // Midnight passed while looking at the sample: the snapshot still points at the old day
             if (realStateSnapshotDay !== getTodayISO()) moveStateToDay(state, getTodayISO());
           }
+          // The restored state is the last saved one: compare later saves with it
+          stampBaseline = buildBaseline(state);
           // The snapshot misses photos if demo opened before the startup hydrate finished
           hydrateLocalPhotos();
           renderAll();
@@ -435,13 +649,25 @@ export function startApp() {
           }
           openSafetyConfirm({
             title: 'ต้องการล้างข้อมูลทั้งหมดเป็นศูนย์ใช่หรือไม่?',
-            message: 'ข้อมูลแทร็กเกอร์ อารมณ์ รายการสิ่งที่ต้องทำ และรูปภาพทั้งหมดจะถูกรีเซ็ตใหม่เพื่อเริ่มต้นจากศูนย์ ป้องกันการเผลอกดโดนโดยไม่ตั้งใจ กรุณาติ๊กยืนยันด้านล่างก่อนกดล้างข้อมูลครับ',
+            message: currentUser
+              ? 'ข้อมูลแทร็กเกอร์ อารมณ์ รายการสิ่งที่ต้องทำ และรูปภาพทั้งหมดจะถูกรีเซ็ตเป็นศูนย์ ข้อมูลจะถูกลบในทุกอุปกรณ์ที่ล็อกอินบัญชีนี้ (หากต้องการลบเฉพาะเครื่องนี้ ให้ออกจากระบบก่อน) กรุณาติ๊กยืนยันด้านล่างก่อนกดล้างข้อมูล'
+              : 'ข้อมูลแทร็กเกอร์ อารมณ์ รายการสิ่งที่ต้องทำ และรูปภาพทั้งหมดในเครื่องนี้จะถูกรีเซ็ตเป็นศูนย์ ป้องกันการเผลอกดโดนโดยไม่ตั้งใจ กรุณาติ๊กยืนยันด้านล่างก่อนกดล้างข้อมูล',
             confirmText: 'ยืนยันล้างข้อมูลทั้งหมด',
             requireCheckbox: true,
             onConfirm: () => {
               if (isDemoMode) return;
-              saveUndoSnapshot();
-              state = buildDefaultState();
+              // Undo puts every day and photo back in the cloud too (they are deleted there below)
+              saveUndoSnapshot({ fullSyncOnRestore: true });
+              const previousPhotoIds = photoIdsIn(state.photos);
+              // Decision จ: keep the deletion markers so every signed-in device removes the items too
+              state = { ...buildDefaultState(), deleted: state.deleted };
+              previousPhotoIds.forEach((id) => {
+                pendingDeletedPhotoIds.add(id);
+                pendingUploadPhotoIds.delete(id);
+                recentlyDeletedPhotoIds.add(id);
+              });
+              pendingDirtyDates.clear();
+              if (currentUser && cloudSync.isConfigured()) pendingClearCloudDays = true;
               saveState(false, { fullSync: true, photosChanged: true });
               renderAll();
               showToast('รีเซ็ตข้อมูลทั้งหมดเป็นศูนย์เรียบร้อยแล้ว', 'info', true);
@@ -531,15 +757,36 @@ export function startApp() {
           const file = e.target.files && e.target.files[0];
           if (!file) return;
           const reader = new FileReader();
-          reader.onload = ev => {
+          reader.onload = async ev => {
             try {
               const imported = JSON.parse(ev.target.result);
               if (imported && Array.isArray(imported.trackers)) {
+                // Decision ง / Fix-3: merge the backup in (never wipe newer work), photos included
+                await whenLocalPhotosReady();
+                if (isDemoMode) {
+                  showToast('ออกจากโหมดตัวอย่างก่อน แล้วค่อยนำเข้าไฟล์สำรอง', 'info');
+                  return;
+                }
                 saveUndoSnapshot();
-                state = { ...buildDefaultState(), ...imported };
-                saveState();
+                const merged = mergeBackupIntoState(buildCloudPayload(), imported, Date.now());
+                state.trackers = merged.trackers;
+                state.routines = merged.routines;
+                state.todos = merged.todos;
+                state.restDays = merged.restDays || [];
+                state.deleted = merged.deleted;
+                state.logs = merged.logs;
+                state.moods = merged.moods;
+                state.reflections = merged.reflections;
+                state.photos = merged.photos;
+                state.dayUpdatedAt = merged.dayUpdatedAt || {};
+                state.sectionPrefs = { ...(state.sectionPrefs || {}), ...(merged.sectionPrefs || {}) };
+                state.onboardingDone = Boolean(state.onboardingDone || merged.onboardingDone);
+                // Already stamped by the merge: do not stamp again
+                stampBaseline = buildBaseline(state);
+                photoIdsIn(imported.photos).forEach((id) => pendingUploadPhotoIds.add(id));
+                saveState(false, { fullSync: true, photosChanged: true });
                 renderAll();
-                showToast('นำเข้าไฟล์สำรองข้อมูลสำเร็จแล้ว!', 'success', true);
+                showToast('นำเข้าไฟล์สำรองแล้ว รวมกับข้อมูลเดิม ไม่มีอะไรถูกลบ', 'success', true);
               } else {
                 showToast('รูปแบบไฟล์สำรองไม่ถูกต้อง', 'error');
               }
@@ -590,10 +837,13 @@ export function startApp() {
           currentUser = user;
           updateAuthUI();
           if (user && cloudSync.isConfigured()) {
-            await pullStateFromCloud(true);
+            let pending = false;
+            try { pending = localStorage.getItem(PENDING_SYNC_KEY) === '1'; } catch (e) {}
+            if (pending && !isOffline()) await syncAfterReconnect();
+            else await pullStateFromCloud(true);
             if (cloudSync.subscribeState) {
-              unsubscribeCloudState = cloudSync.subscribeState(user, (remotePayload) => {
-                applyRemotePayload(remotePayload);
+              unsubscribeCloudState = cloudSync.subscribeState(user, (remotePayload, slice) => {
+                applyRemotePayload(remotePayload, slice || 'full');
               });
             }
           }
