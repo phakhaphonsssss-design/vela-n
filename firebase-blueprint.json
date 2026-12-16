@@ -32,6 +32,17 @@
           "type": "array",
           "description": "ISO date strings (YYYY-MM-DD) marked as Rest Days that preserve streaks (max 400 items)."
         },
+        "deleted": {
+          "type": "object",
+          "description": "Optional (schemaVersion 3, sync-v2) deletion markers: trackers/routines/todos map id -> deletedAt ms (max 200/300/1000), restDaysAt maps YYYY-MM-DD -> last set/cleared ms (max 400). Not required, so older docs stay valid.",
+          "properties": {
+            "trackers": { "type": "object", "maxProperties": 200 },
+            "routines": { "type": "object", "maxProperties": 300 },
+            "todos": { "type": "object", "maxProperties": 1000 },
+            "restDaysAt": { "type": "object", "maxProperties": 400 }
+          },
+          "additionalProperties": false
+        },
         "sectionPrefs": {
           "type": "object",
           "description": "Collapsed/expanded section preferences for the Today Hub."
