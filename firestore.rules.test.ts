@@ -51,6 +51,29 @@ const PHOTO_KEYS = [
   'updatedAt',
 ];
 
+const ROOT_OPTIONAL_KEYS = ['deleted'];
+const TOMBSTONE_LIMITS: Record<string, number> = { trackers: 200, routines: 300, todos: 1000, restDaysAt: 400 };
+
+function isPlainMap(v: unknown): v is Record<string, unknown> {
+  return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+}
+
+/** Mirrors isValidTombstones() in firestore.rules. */
+function isValidTombstones(deleted: unknown): boolean {
+  if (!isPlainMap(deleted)) return false;
+  for (const [k, v] of Object.entries(deleted)) {
+    if (!(k in TOMBSTONE_LIMITS)) return false;
+    if (!isPlainMap(v) || Object.keys(v).length > TOMBSTONE_LIMITS[k]) return false;
+  }
+  return true;
+}
+
+/** Required keys all present; nothing outside required + optional. */
+function hasRequiredAndAllowed(obj: Record<string, unknown>, required: string[], optional: string[]): boolean {
+  const actual = Object.keys(obj);
+  return required.every((k) => actual.includes(k)) && actual.every((k) => required.includes(k) || optional.includes(k));
+}
+
 function hasAllAndOnly(obj: Record<string, unknown>, keys: string[]): boolean {
   const actual = Object.keys(obj);
   return keys.every((k) => actual.includes(k)) && actual.every((k) => keys.includes(k));
@@ -76,7 +99,8 @@ function evaluateRootRule(
   if (op === 'get') return true;
   if (!auth.token.email_verified) return false;
   if (op === 'delete') return true;
-  if (!incoming || !hasAllAndOnly(incoming, ROOT_KEYS)) return false;
+  if (!incoming || !hasRequiredAndAllowed(incoming, ROOT_KEYS, ROOT_OPTIONAL_KEYS)) return false;
+  if ('deleted' in incoming && !isValidTombstones(incoming.deleted)) return false;
   if (incoming.userId !== auth.uid || incoming.userId !== userId) return false;
   if (typeof incoming.schemaVersion !== 'number' || !Number.isInteger(incoming.schemaVersion)) return false;
   if (!Array.isArray(incoming.trackers) || incoming.trackers.length > 60) return false;
@@ -300,4 +324,53 @@ test('production firestore.rules enforces Master Gate and all Eight Pillars acro
   assert.match(rulesText, /function isValidLifeOsPhoto/);
   assert.match(rulesText, /request\.auth\.token\.email_verified == true/);
   assert.match(rulesText, /resource\.data\.userId == request\.auth\.uid/);
+});
+
+test('sync-v2: optional deleted map on the root doc', () => {
+  const owner: AuthContext = { uid: 'userA', token: { email_verified: true } };
+  const attacker: AuthContext = { uid: 'userB', token: { email_verified: true } };
+  const oldRoot = validRoot('userA'); // a doc written before sync-v2: no deleted key
+  const deleted = { trackers: { t1: SERVER_TIME }, routines: {}, todos: { x: SERVER_TIME }, restDaysAt: { '2026-12-01': SERVER_TIME } };
+  const v3 = { ...oldRoot, schemaVersion: 3, deleted };
+
+  // old docs and old app versions (no deleted) still create and update
+  assert.equal(evaluateRootRule('create', owner, 'userA', oldRoot), true);
+  assert.equal(evaluateRootRule('update', owner, 'userA', { ...oldRoot, onboardingDone: true }, oldRoot), true);
+  // new app adds deleted on create and on update of an old doc; old app keeps updating a v3 doc
+  assert.equal(evaluateRootRule('create', owner, 'userA', v3), true);
+  assert.equal(evaluateRootRule('update', owner, 'userA', v3, oldRoot), true);
+  assert.equal(evaluateRootRule('update', owner, 'userA', { ...v3, todos: [] }, v3), true);
+  // sub-maps are optional too
+  assert.equal(evaluateRootRule('create', owner, 'userA', { ...oldRoot, deleted: { todos: {} } }), true);
+  assert.equal(evaluateRootRule('create', owner, 'userA', { ...oldRoot, deleted: {} }), true);
+
+  // owner only
+  assert.equal(evaluateRootRule('update', attacker, 'userA', v3, oldRoot), false);
+  // unknown sub-key, wrong types, over the caps
+  assert.equal(evaluateRootRule('create', owner, 'userA', { ...oldRoot, deleted: { ...deleted, admins: {} } }), false);
+  assert.equal(evaluateRootRule('create', owner, 'userA', { ...oldRoot, deleted: [] }), false);
+  assert.equal(evaluateRootRule('create', owner, 'userA', { ...oldRoot, deleted: { todos: [] } }), false);
+  const over = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`k${i}`, SERVER_TIME]));
+  assert.equal(evaluateRootRule('create', owner, 'userA', { ...oldRoot, deleted: { trackers: over(200) } }), true);
+  assert.equal(evaluateRootRule('create', owner, 'userA', { ...oldRoot, deleted: { trackers: over(201) } }), false);
+  assert.equal(evaluateRootRule('create', owner, 'userA', { ...oldRoot, deleted: { routines: over(301) } }), false);
+  assert.equal(evaluateRootRule('create', owner, 'userA', { ...oldRoot, deleted: { todos: over(1000) } }), true);
+  assert.equal(evaluateRootRule('create', owner, 'userA', { ...oldRoot, deleted: { todos: over(1001) } }), false);
+  assert.equal(evaluateRootRule('create', owner, 'userA', { ...oldRoot, deleted: { restDaysAt: over(401) } }), false);
+});
+
+test('production firestore.rules allows the optional deleted map with the same caps', () => {
+  const rulesText = fs.readFileSync(path.resolve(process.cwd(), 'firestore.rules'), 'utf8');
+  assert.match(rulesText, /function isValidTombstones\(deleted\)/);
+  assert.match(rulesText, /deleted\.keys\(\)\.hasOnly\(\['trackers', 'routines', 'todos', 'restDaysAt'\]\)/);
+  assert.match(rulesText, /deleted\.trackers\.size\(\) <= 200/);
+  assert.match(rulesText, /deleted\.routines\.size\(\) <= 300/);
+  assert.match(rulesText, /deleted\.todos\.size\(\) <= 1000/);
+  assert.match(rulesText, /deleted\.restDaysAt\.size\(\) <= 400/);
+  assert.match(rulesText, /\(!\('deleted' in data\) \|\| isValidTombstones\(data\.deleted\)\)/);
+  // optional: in hasOnly and affectedKeys, never in hasAll
+  const hasAll = rulesText.match(/function isValidLifeOsState[\s\S]*?hasAll\(\[([\s\S]*?)\]\)/);
+  assert.ok(hasAll && !hasAll[1].includes("'deleted'"));
+  const affected = rulesText.match(/affectedKeys\(\)\.hasOnly\(\[([\s\S]*?)\]\)/);
+  assert.ok(affected && affected[1].includes("'deleted'") && affected[1].includes("'schemaVersion'"));
 });

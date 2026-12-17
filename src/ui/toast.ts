@@ -8,10 +8,17 @@ export function initToast(appCtx: AppCtx) {
 }
 
 let lastUndoSnapshot: string | null = null;
+let lastUndoFullSync = false;
 
-export function saveUndoSnapshot() {
+/**
+ * Remember the current state for the Undo button.
+ * fullSyncOnRestore: undoing re-sends every day and photo to the cloud (the action being undone
+ * removed them there, e.g. clear all data).
+ */
+export function saveUndoSnapshot(opts: { fullSyncOnRestore?: boolean } = {}) {
   try {
     lastUndoSnapshot = JSON.stringify(ctx.state);
+    lastUndoFullSync = Boolean(opts.fullSyncOnRestore);
   } catch (e) {}
 }
 
@@ -26,7 +33,9 @@ export function restoreUndoSnapshot() {
   try {
     ctx.replaceState(JSON.parse(lastUndoSnapshot));
     lastUndoSnapshot = null;
-    ctx.saveState();
+    // photosChanged: put restored photos back in IndexedDB (and back in the cloud if their delete went through)
+    ctx.saveState(false, lastUndoFullSync ? { fullSync: true, photosChanged: true } : { photosChanged: true });
+    lastUndoFullSync = false;
     ctx.renderAll();
     showToast('กู้คืนข้อมูลกลับมาเรียบร้อยแล้ว!', 'success');
   } catch (e) {}

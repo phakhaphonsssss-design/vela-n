@@ -3,6 +3,7 @@
 import type { AppCtx } from '../appContext';
 import { CURATED_PRESET_TRACKERS } from '../data/presets';
 import { loadAllLocalPhotos } from '../services/localMediaDb';
+import { compressToLimit, fitWithin } from '../utils/photoCompression';
 
 let ctx: AppCtx;
 
@@ -10,30 +11,24 @@ export function initJournalView(appCtx: AppCtx) {
   ctx = appCtx;
 }
 
-export function compressImageFile(file, maxDim = 960, quality = 0.76) {
+/** Reads an image file and JPEG-encodes it small enough for the cloud (adaptive, see utils/photoCompression). */
+export function compressImageFile(file): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = ev => {
       const img = new Image();
       img.onload = () => {
-        let w = img.width;
-        let h = img.height;
-        if (w > maxDim || h > maxDim) {
-          if (w > h) {
-            h = Math.round((h * maxDim) / w);
-            w = maxDim;
-          } else {
-            w = Math.round((w * maxDim) / h);
-            h = maxDim;
-          }
-        }
         const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
         const canvasCtx = canvas.getContext('2d');
-        canvasCtx.drawImage(img, 0, 0, w, h);
-        const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
-        resolve(compressedDataUrl);
+        const dataUrl = compressToLimit((maxDim, quality) => {
+          const { w, h } = fitWithin(img.width, img.height, maxDim);
+          canvas.width = w;
+          canvas.height = h;
+          canvasCtx.drawImage(img, 0, 0, w, h);
+          return canvas.toDataURL('image/jpeg', quality);
+        });
+        if (dataUrl) resolve(dataUrl);
+        else reject(new Error('photo too large after compression'));
       };
       img.onerror = reject;
       img.src = ev.target.result as string;
@@ -54,12 +49,13 @@ export async function handleFilesUpload(fileList) {
   const nowTime = new Date().toTimeString().slice(0, 5);
 
   let addedCount = 0;
+  let failedCount = 0;
   const newlyAddedPhotos = [];
   for (let i = 0; i < fileList.length; i++) {
     const file = fileList[i];
     if (!file.type.startsWith('image/')) continue;
     try {
-      const dataUrl = await compressImageFile(file, 960, 0.76);
+      const dataUrl = await compressImageFile(file);
       const photoEntry = {
         id: 'pho_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         dateKey: dStr,
@@ -71,8 +67,12 @@ export async function handleFilesUpload(fileList) {
       newlyAddedPhotos.push({ dateKey: dStr, photo: photoEntry });
       addedCount++;
     } catch (err) {
+      failedCount++;
       console.warn('Image compress error:', err);
     }
+  }
+  if (failedCount > 0) {
+    ctx.showToast(`เพิ่มรูปไม่ได้ ${failedCount} รูป ลองใช้รูปที่เล็กลงหรือถ่ายภาพหน้าจอแทน`, 'error');
   }
 
   if (addedCount > 0) {
@@ -240,9 +240,19 @@ export function bindPhotoEvents() {
   });
 }
 
-export function hydrateLocalPhotos() {
+let localPhotosReady: Promise<void> = Promise.resolve();
+
+/**
+ * Resolves once the latest IndexedDB photo hydrate has merged into state.
+ * Writing photos back before then would replace the store with an incomplete set.
+ */
+export function whenLocalPhotosReady(): Promise<void> {
+  return localPhotosReady;
+}
+
+export function hydrateLocalPhotos(): Promise<void> {
   // Hydrate local photos from IndexedDB (never bloats localStorage 5MB quota)
-  loadAllLocalPhotos()
+  localPhotosReady = loadAllLocalPhotos()
     .then((idbPhotos) => {
       if (!ctx.isDemoMode && idbPhotos && Object.keys(idbPhotos).length > 0) {
         const mergedPhotos = { ...(ctx.state.photos || {}) };
@@ -257,4 +267,5 @@ export function hydrateLocalPhotos() {
       }
     })
     .catch(() => {});
+  return localPhotosReady;
 }

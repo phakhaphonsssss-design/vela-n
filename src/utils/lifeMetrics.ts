@@ -1,5 +1,6 @@
 export interface TrackerItem {
   id: string;
+  updatedAt?: number;
   name: string;
   icon: string;
   unit: string;
@@ -7,6 +8,7 @@ export interface TrackerItem {
   step: number;
   color: string;
   weeklyGoal?: number; // 1-7 days per week (default 7 = daily)
+  [key: string]: unknown;
 }
 
 export interface MoodCheckInEntry {
@@ -21,6 +23,7 @@ export interface MoodCheckInEntry {
 
 export interface DailyReflectionEntry {
   tags?: string[];
+  factors?: string[];
   win?: string;
   gratitude?: string;
   [key: string]: unknown;
@@ -32,6 +35,111 @@ export interface PhotoMemoryEntry {
   caption: string;
   time: string;
   dataUrl: string;
+}
+
+/**
+ * Deletion markers kept in the root doc (sync-v2, decision ก).
+ * trackers/routines/todos: { [id]: deletedAtMs } · restDaysAt: { [YYYY-MM-DD]: lastSetOrClearedAtMs }
+ */
+export interface DeletedTombstones {
+  trackers: Record<string, number>;
+  routines: Record<string, number>;
+  todos: Record<string, number>;
+  restDaysAt: Record<string, number>;
+}
+
+export type TombstoneKind = 'trackers' | 'routines' | 'todos';
+
+export const DAY_MS = 86_400_000;
+/** Tombstones and rest-day toggle times older than this are dropped. */
+export const TOMBSTONE_TTL_MS = 90 * DAY_MS;
+/** Routine completedDates/completedAt keys older than this many days are dropped. */
+export const ROUTINE_HISTORY_DAYS = 400;
+
+export const TOMBSTONE_LIMITS = {
+  trackers: 200,
+  routines: 300,
+  todos: 1000,
+  restDaysAt: 400,
+} as const;
+
+export function emptyTombstones(): DeletedTombstones {
+  return { trackers: {}, routines: {}, todos: {}, restDaysAt: {} };
+}
+
+function isValidStamp(v: unknown): v is number {
+  return typeof v === 'number' && Number.isFinite(v) && v >= 0;
+}
+
+function cleanStampMap(
+  raw: unknown,
+  keyOk: (k: string) => boolean,
+  limit: number,
+  now: number
+): Record<string, number> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const entries: [string, number][] = [];
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (!keyOk(k) || !isValidStamp(v)) continue;
+    if (now - v > TOMBSTONE_TTL_MS) continue;
+    entries.push([k, v]);
+  }
+  if (entries.length > limit) {
+    // Keep the newest markers; ties broken by key so every device keeps the same set
+    entries.sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+    entries.length = limit;
+  }
+  const out: Record<string, number> = {};
+  for (const [k, v] of entries) out[k] = v;
+  return out;
+}
+
+const isItemIdKey = (k: string) => k.length >= 1 && k.length <= CLOUD_LIMITS.MAX_ID_LENGTH && SAFE_ID_RE.test(k);
+
+/** Validates a `deleted` map: known sub-maps only, valid keys, numeric stamps, drops markers past the TTL, caps each sub-map keeping the newest. */
+export function normalizeTombstones(raw: unknown, now: number = Date.now()): DeletedTombstones {
+  const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  return {
+    trackers: cleanStampMap(src.trackers, isItemIdKey, TOMBSTONE_LIMITS.trackers, now),
+    routines: cleanStampMap(src.routines, isItemIdKey, TOMBSTONE_LIMITS.routines, now),
+    todos: cleanStampMap(src.todos, isItemIdKey, TOMBSTONE_LIMITS.todos, now),
+    restDaysAt: cleanStampMap(src.restDaysAt, isValidIsoDate, TOMBSTONE_LIMITS.restDaysAt, now),
+  };
+}
+
+/** Days of per-day tick times (`completedAt`) kept on a routine; older ticks are settled and need no conflict data. */
+export const ROUTINE_TICK_TIME_DAYS = 90;
+
+/**
+ * Bounds a routine's tick history (returns a copy):
+ * - completedDates: drops days older than ROUTINE_HISTORY_DAYS, and `false` (unticked) days older than ROUTINE_TICK_TIME_DAYS
+ * - completedAt: drops days older than ROUTINE_TICK_TIME_DAYS (keeps the root doc under 300 KB, spec section 6)
+ */
+export function pruneRoutineHistory<T>(routine: T, todayKey: string): T {
+  if (!routine || typeof routine !== 'object' || Array.isArray(routine)) return routine;
+  const r = routine as Record<string, unknown>;
+  const historyCutoff = addDaysISO(todayKey, -ROUTINE_HISTORY_DAYS);
+  const tickTimeCutoff = addDaysISO(todayKey, -ROUTINE_TICK_TIME_DAYS);
+  const out: Record<string, unknown> = { ...r };
+  const dates = r.completedDates;
+  if (dates && typeof dates === 'object' && !Array.isArray(dates)) {
+    const kept: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(dates as Record<string, unknown>)) {
+      if (isValidIsoDate(k) && (k < historyCutoff || (!v && k < tickTimeCutoff))) continue;
+      kept[k] = v;
+    }
+    out.completedDates = kept;
+  }
+  const at = r.completedAt;
+  if (at && typeof at === 'object' && !Array.isArray(at)) {
+    const kept: Record<string, number> = {};
+    for (const [k, v] of Object.entries(at as Record<string, unknown>)) {
+      if (!isValidIsoDate(k) || k < tickTimeCutoff || !isValidStamp(v)) continue;
+      kept[k] = v;
+    }
+    out.completedAt = kept;
+  }
+  return out as T;
 }
 
 export interface LifeOsCloudPayload {
@@ -46,6 +154,7 @@ export interface LifeOsCloudPayload {
   sectionPrefs?: Record<string, boolean>;
   onboardingDone?: boolean;
   dayUpdatedAt?: Record<string, number>;
+  deleted?: DeletedTombstones;
 }
 
 export interface LifeOsDayDoc {
@@ -223,9 +332,12 @@ export function sanitizePhotoRecord(
 /**
  * Sanitizes and bounds the Life OS state payload before persisting locally or syncing to Firestore.
  */
-export function sanitizeLifeOsPayload(input: Partial<LifeOsCloudPayload>): LifeOsCloudPayload {
+export function sanitizeLifeOsPayload(input: Partial<LifeOsCloudPayload>, now: number = Date.now()): LifeOsCloudPayload {
+  const todayKey = formatDateISO(new Date(now));
+  // Copy each item whole first (keeps updatedAt and fields a newer app version adds), then bound known fields
   const trackers: TrackerItem[] = Array.isArray(input.trackers)
     ? input.trackers.slice(0, CLOUD_LIMITS.MAX_TRACKERS).map((t, idx) => ({
+        ...keepStamp(t && typeof t === 'object' && !Array.isArray(t) ? t : {}),
         id: clampString(t?.id || `tracker_${idx}`, CLOUD_LIMITS.MAX_ID_LENGTH),
         name: clampString(t?.name || 'Tracker', 100),
         icon: clampString(t?.icon || '✨', 16),
@@ -265,8 +377,17 @@ export function sanitizeLifeOsPayload(input: Partial<LifeOsCloudPayload>): LifeO
     }
   }
 
-  const routines = Array.isArray(input.routines) ? input.routines.slice(0, CLOUD_LIMITS.MAX_ROUTINES) : [];
-  const todos = Array.isArray(input.todos) ? input.todos.slice(0, CLOUD_LIMITS.MAX_TODOS) : [];
+  const routines = Array.isArray(input.routines)
+    ? input.routines
+        .slice(0, CLOUD_LIMITS.MAX_ROUTINES)
+        .map((r) => (r && typeof r === 'object' && !Array.isArray(r) ? pruneRoutineHistory(keepStamp(r), todayKey) : r))
+    : [];
+  // Deleted todos live in `deleted.todos`, never in this list, so the cap only ever counts live items
+  const todos = Array.isArray(input.todos)
+    ? input.todos
+        .slice(0, CLOUD_LIMITS.MAX_TODOS)
+        .map((t) => (t && typeof t === 'object' && !Array.isArray(t) ? keepStamp(t) : t))
+    : [];
 
   const reflections: Record<string, DailyReflectionEntry> = {};
   if (input.reflections && typeof input.reflections === 'object' && !Array.isArray(input.reflections)) {
@@ -341,5 +462,13 @@ export function sanitizeLifeOsPayload(input: Partial<LifeOsCloudPayload>): LifeO
     sectionPrefs,
     onboardingDone: Boolean(input.onboardingDone),
     dayUpdatedAt,
+    deleted: normalizeTombstones(input.deleted, now),
   };
+}
+
+/** Shallow copy that drops an `updatedAt` that is not a valid ms stamp. */
+function keepStamp<T extends object>(item: T): T {
+  const copy = { ...item } as Record<string, unknown>;
+  if ('updatedAt' in copy && !isValidStamp(copy.updatedAt)) delete copy.updatedAt;
+  return copy as T;
 }

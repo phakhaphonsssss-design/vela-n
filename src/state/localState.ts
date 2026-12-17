@@ -1,6 +1,7 @@
 // Default (empty) app state and the localStorage read on startup.
 // Pure: no DOM, no cloud. saveState() in app.ts writes with STORAGE_KEY.
 import { addDaysISO, getTodayISO } from '../utils/dates';
+import { emptyTombstones, normalizeTombstones } from '../utils/lifeMetrics';
 
 export function buildDefaultState() {
   // 6 Core Wheel-of-Life dimensions (All logs start at 0 — NO FAKE/MAKEUP DATA)
@@ -41,7 +42,8 @@ export function buildDefaultState() {
       hubReflectionCollapsed: false
     },
     onboardingDone: false,
-    dayUpdatedAt: {}
+    dayUpdatedAt: {},
+    deleted: emptyTombstones() // sync-v2 deletion markers (see docs/specs/sync-v2.md)
   };
 }
 
@@ -72,7 +74,9 @@ export function loadLocalState() {
           ...parsed,
           restDays: Array.isArray(parsed.restDays) ? parsed.restDays : [],
           sectionPrefs: { ...def.sectionPrefs, ...(parsed.sectionPrefs || {}) },
-          dayUpdatedAt: parsed.dayUpdatedAt || {}
+          dayUpdatedAt: parsed.dayUpdatedAt || {},
+          // Deletions made offline must survive a reload, or the item comes back from the cloud
+          deleted: normalizeTombstones(parsed.deleted)
         };
         // The saved selectedDate is whatever day was open last time; the app always starts on today
         moveStateToDay(loaded, getTodayISO());

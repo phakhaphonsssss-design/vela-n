@@ -48,6 +48,17 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/life_os_states/$(userId)).data.userId == request.auth.uid;
     }
 
+    // Optional deletion markers in the root doc (sync-v2): { trackers, routines, todos: { [id]: ms },
+    // restDaysAt: { [YYYY-MM-DD]: ms } }. Every sub-map is optional so older docs and app versions still pass.
+    function isValidTombstones(deleted) {
+      return deleted is map
+        && deleted.keys().hasOnly(['trackers', 'routines', 'todos', 'restDaysAt'])
+        && (!('trackers' in deleted) || (deleted.trackers is map && deleted.trackers.size() <= 200))
+        && (!('routines' in deleted) || (deleted.routines is map && deleted.routines.size() <= 300))
+        && (!('todos' in deleted) || (deleted.todos is map && deleted.todos.size() <= 1000))
+        && (!('restDaysAt' in deleted) || (deleted.restDaysAt is map && deleted.restDaysAt.size() <= 400));
+    }
+
     // ---------------------------------------------------------
     // Validation Blueprint 1: LifeOsState (/life_os_states/{userId})
     // Synchronized verbatim with firebase-blueprint.json
@@ -76,6 +87,7 @@ service cloud.firestore {
           'routines',
           'todos',
           'restDays',
+          'deleted',
           'sectionPrefs',
           'onboardingDone',
           'logs',
@@ -85,6 +97,7 @@ service cloud.firestore {
           'createdAt',
           'updatedAt'
         ])
+        && (!('deleted' in data) || isValidTombstones(data.deleted))
         && isValidId(data.userId)
         && data.userId == request.auth.uid
         && data.userId == userId
@@ -234,6 +247,7 @@ service cloud.firestore {
             'routines',
             'todos',
             'restDays',
+            'deleted',
             'sectionPrefs',
             'onboardingDone',
             'logs',

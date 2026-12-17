@@ -56,7 +56,7 @@ export function exportCsvReport() {
 export function bindDataExportEvents() {
   document.getElementById('btnExportCsvReport').addEventListener('click', exportCsvReport);
 
-  document.getElementById('btnExportJsonBackup').addEventListener('click', () => {
+  const exportJsonBackup = () => {
     const blob = new Blob([JSON.stringify(ctx.state, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -67,5 +67,8 @@ export function bindDataExportEvents() {
     a.remove();
     URL.revokeObjectURL(url);
     ctx.showToast('ดาวน์โหลดไฟล์ Backup สำเร็จ');
-  });
+  };
+  // Desktop sidebar + account/settings modal (the only place on mobile).
+  document.getElementById('btnExportJsonBackup').addEventListener('click', exportJsonBackup);
+  document.getElementById('btnExportJsonBackupAuth')?.addEventListener('click', exportJsonBackup);
 }

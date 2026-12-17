@@ -64,12 +64,13 @@ test.describe('Demo mode navigation, dark mode, and JSON export', () => {
   });
 
   test('exports backup JSON with trackers and logs', async ({ page }, testInfo) => {
-    test.skip(
-      testInfo.project.name === 'mobile',
-      '#btnExportJsonBackup is only in the desktop sidebar and cannot be clicked on mobile'
-    );
-
-    const exportButton = page.locator('#btnExportJsonBackup');
+    let exportButton = page.locator('#btnExportJsonBackup');
+    if (testInfo.project.name === 'mobile') {
+      // The sidebar is hidden on mobile; the backup lives in the account/settings modal.
+      await page.locator('#btnOpenAuthMobile').click();
+      await expect(page.locator('#modalAuth')).toBeVisible();
+      exportButton = page.locator('#btnExportJsonBackupAuth');
+    }
     await expect(exportButton).toBeVisible();
 
     const downloadPromise = page.waitForEvent('download');
