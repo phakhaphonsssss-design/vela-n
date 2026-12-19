@@ -42,6 +42,8 @@ VELA คือ PWA แทร็กชีวิตส่วนตัว ("จั�
 - schema/migration ของข้อมูล, secrets, การตั้งค่า deploy
 งานกลุ่มนี้: เจ้าของอนุมัติทีละ commit
 
+**แก้ `firestore.rules` แล้ว เจ้าของต้องรัน `npm run deploy:rules` ก่อนทดสอบบน preview หรือ merge** (CI/Vercel ไม่ได้ส่ง rules ให้) · **ห้าม Claude รัน `deploy:rules` หรือ `firebase deploy` เอง** ให้บอกเจ้าของรัน · แอปใช้ database ที่มีชื่อ ไม่ใช่ `(default)`: `database` ใน `firebase.json` ต้องตรงกับ `firestoreDatabaseId` ใน `firebase-applet-config.json` เสมอ ไม่งั้น rules จะขึ้นผิด database
+
 ## การตัดสินใจที่ห้ามเปลี่ยนเอง
 - รูปภาพเก็บใน Firestore แบบเดิม **ห้ามย้ายไป Firebase Storage** และห้ามใช้ Cloud Functions (ต้องใช้แผน Blaze)
 - คง Vite + vanilla TS ไม่เปลี่ยน framework
