@@ -2,8 +2,8 @@
 
 ทำตามลำดับ ทำต่อจากส่วนแรกที่ยังไม่ติ๊ก · ติ๊กแล้ว = โค้ดเสร็จและ CI เขียว ต้องเช็คเองว่า PR ถูก merge แล้วก่อนเริ่มส่วนถัดไป
 
-- [x] **S1-ปิด**: [PR #4](https://github.com/phakhaphonsssss-design/vela-n/pull/4) (19 ธ.ค. 2026)
-- [ ] **S2-A**: service worker เขียนเอง + shortcut + แชร์รูป (`feat/s2a-sw-capture`)
+- [x] **S1-ปิด**: [PR #4](https://github.com/phakhaphonsssss-design/vela-n/pull/4) (merge แล้ว 19 ธ.ค. 2026)
+- [x] **S2-A**: service worker เขียนเอง + shortcut + แชร์รูป, [PR #5](https://github.com/phakhaphonsssss-design/vela-n/pull/5) (โค้ดเสร็จ **รอเจ้าของลองบน Android ก่อน merge**)
 - [ ] **S2-B**: สั่น, โหลดเร็ว, การ์ดค่ำ, a11y (`feat/s2b-fast-friendly`)
 - [ ] **S3-A**: engine สถิติ (`feat/s3a-insight-engine`)
 - [ ] **S3-B**: หน้าสรุปใหม่ + การ์ดรายเดือน (`feat/s3b-summary`)
@@ -19,8 +19,16 @@
 - [ ] `npx -y firebase-tools@latest login`
 - [ ] `npm run deploy:rules` (โค้ด S1 อยู่ใน `main` แล้ว จึงควรทำทันที)
 - [ ] ทดสอบตาม [`docs/testing/two-device.md`](testing/two-device.md)
-- [ ] merge PR #4
+- [x] merge PR #4
+
+### S2-A
+- [ ] ปิด Vercel Authentication ชั่วคราว แล้วลองบน Android ตามขั้นตอนใน PR #5
+- [ ] merge PR #5
+- [ ] เปิด Vercel Authentication กลับ (ถ้าต้องการ)
 
 ## บันทึกถึงส่วนถัดไป
-- **S2-A:** เทสต์ที่ใช้ service worker จริงห้ามใช้ `context.route()` (รวม `blockExternal` ใน `e2e/fixtures.ts`) เพราะ SW ใหม่จะค้างที่ `activating` ให้ทำแบบ `e2e/pwa-update.spec.ts` ที่บล็อกเน็ตด้วย `--host-resolver-rules`
+- **ทุกส่วน:** เทสต์ที่ใช้ service worker จริงห้ามใช้ `context.route()` (รวม `blockExternal` ใน `e2e/fixtures.ts`) เพราะ SW ใหม่จะค้างที่ `activating` ให้ import จาก `e2e/pwaSite.ts`
+- **S2-A ยังไม่ได้ยืนยัน:** `POST /share-target` บน Vercel ต้องได้ 303 ไป `/?action=share-failed` (preview ติดล็อกอิน) ให้ลอง `curl -X POST` หลังปิดล็อกหรือหลัง merge
+- **S2-B:** การ์ดค่ำใช้แผ่นอารมณ์เดิมได้ด้วย `openQuickMood()` (`src/ui/quickMood.ts`) · หน้าต่างใหม่ `modalQuickMood` และ `modalSharedPhotos` ต้องกัก focus ด้วย
+- **S4-B:** `/?action=mood` พร้อมใช้จากแจ้งเตือนแล้ว
 - **S5-C:** `firebase.json` ใช้ database ที่มีชื่อ ไม่ใช่ `(default)` ต้องตั้ง emulator ให้ตรง
