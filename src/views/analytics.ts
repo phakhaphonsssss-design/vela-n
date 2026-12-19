@@ -1,6 +1,5 @@
 // Analytics view: KPIs, spider/trend/habit/mood/to-do charts over a date range.
 import type { AppCtx } from '../appContext';
-import Chart from 'chart.js/auto';
 import { EMOTION_BY_ID } from '../data/emotions';
 import { getTodayISO, addDaysISO, formatDateISO, parseDateISO } from '../utils/dates';
 
@@ -8,6 +7,24 @@ let ctx: AppCtx;
 
 export function initAnalyticsView(appCtx: AppCtx) {
   ctx = appCtx;
+}
+
+let Chart: typeof import('../ui/chartLib').Chart | null = null;
+let chartLoading = false;
+
+/** Fetches Chart.js on the first visit, then draws with whatever the state is by then. */
+async function loadChartsThenRender() {
+  if (chartLoading) return;
+  chartLoading = true;
+  try {
+    ({ Chart } = await import('../ui/chartLib'));
+  } catch (e) {
+    ctx.showToast('โหลดกราฟไม่สำเร็จ เช็คอินเทอร์เน็ตแล้วรีเฟรชหน้านี้');
+    return;
+  } finally {
+    chartLoading = false;
+  }
+  if (ctx.state.activeView === 'analytics') renderAnalyticsCharts();
 }
 
 let chartSpider = null;
@@ -41,7 +58,6 @@ export function renderAnalyticsCharts() {
   const recharge = isDark ? '#E0B04F' : '#C98A1C';
   const surface = isDark ? '#1D2529' : '#FFFFFF';
   const categorical = [focus, core, recharge, '#9BB4E8', '#89C2AD', '#E7C37B', '#9AA6A9', '#5B686C'];
-  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
 
   // Sync Custom Date Inputs
   if (!ctx.state.analyticsStartDate) ctx.state.analyticsStartDate = addDaysISO(getTodayISO(), -13);
@@ -203,7 +219,11 @@ export function renderAnalyticsCharts() {
     `;
   }
 
-  if (!Chart) return;
+  if (!Chart) {
+    loadChartsThenRender();
+    return;
+  }
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
 
   // ---------------------------------------------------------
   // CHART 1: SPIDER GRAPH (WHEEL OF LIFE RADAR CHART)

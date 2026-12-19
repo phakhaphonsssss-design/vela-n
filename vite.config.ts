@@ -74,5 +74,11 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    rollupOptions: {
+      output: {
+        // Firebase rarely changes: its own file stays cached when only the app code is updated
+        manualChunks: (id) => (/node_modules\/(@firebase|firebase|idb)\//.test(id) ? 'firebase' : undefined),
+      },
+    },
   },
 });

@@ -16,6 +16,10 @@ test('reload without a network still opens the today page with saved data', asyn
   await page.reload();
   await expect(page.locator('#view-today')).toBeVisible();
   await expect(page.locator('#hubTodoListContainer')).toContainText('งานก่อนเน็ตหลุด');
+  // Chart.js is a separate file, fetched only on the summary page: it must come from the offline copy
+  await page.locator('[data-nav="analytics"]').filter({ visible: true }).click();
+  await expect.poll(() => page.locator('#chartTrendsCanvas').evaluate((c: HTMLCanvasElement) =>
+    c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v > 0))).toBe(true);
   // Any in-app address falls back to the app shell
   await page.goto(`${site.url}some/page`);
   await expect(page.locator('#view-today')).toBeVisible();

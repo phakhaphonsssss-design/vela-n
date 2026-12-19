@@ -37,7 +37,11 @@ async function openView(page: Page, view: string) {
   }
   await nav.first().click();
   await expect(page.locator(`#view-${view}`)).toBeVisible();
-  if (view === 'analytics') await expect(page.locator('#statsKpiGrid > *').first()).toBeVisible();
+  if (view === 'analytics') {
+    await expect(page.locator('#statsKpiGrid > *').first()).toBeVisible();
+    // Chart.js loads on the first visit and sizes the canvas when it draws
+    await expect(page.locator('#chartTodoCategoriesCanvas')).toHaveAttribute('style', /height/);
+  }
 }
 
 for (const theme of THEMES) {

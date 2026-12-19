@@ -62,4 +62,44 @@ test.describe('Demo mode analytics date range', () => {
 
     await expectCleanDemoState(page, errors);
   });
+
+  test('ทุกชนิดกราฟวาดได้ ไม่มี error และกราฟไม่ว่าง', async ({ page }) => {
+    // Only the chart parts listed in src/ui/chartLib.ts are loaded: a missing one throws or draws nothing
+    const inked = (canvas: string) => page.locator(canvas).evaluate((el: HTMLCanvasElement) => {
+      const px = el.getContext('2d')!.getImageData(0, 0, el.width, el.height).data;
+      return px.some((v, i) => i % 4 === 3 && v > 0);
+    });
+    const charts = {
+      selectSpiderChartType: '#chartSpiderCanvas',
+      selectTrendChartType: '#chartTrendsCanvas',
+      selectHabitChartType: '#chartHabitRatesCanvas',
+      selectMoodChartType: '#chartMoodDistributionCanvas',
+      selectTodoChartType: '#chartTodoCategoriesCanvas',
+    };
+    for (const [select, canvas] of Object.entries(charts)) {
+      const types = await page.locator(`#${select} option`).evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
+      expect(types.length).toBeGreaterThan(1);
+      for (const type of types) {
+        await page.locator(`#${select}`).selectOption(type);
+        await expect.poll(() => inked(canvas), { message: `${select}=${type}` }).toBe(true);
+      }
+    }
+    await expectCleanDemoState(page, errors);
+  });
+});
+
+test('Chart.js ไม่ถูกโหลดจนกว่าจะเปิดหน้าสรุป และบอกเมื่อโหลดไม่ได้', async ({ page }) => {
+  const asked: string[] = [];
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('request', (r) => asked.push(r.url()));
+  await page.route(/\/assets\/chartLib-.*\.js/, (route) => route.abort());
+  await page.goto('/?demo=1');
+  await expect(page.locator('#demoModeBanner')).toBeVisible();
+  expect(asked.filter((u) => u.includes('chartLib'))).toEqual([]);
+
+  await page.locator('[data-nav="analytics"]').filter({ visible: true }).click();
+  await expect(page.locator('#toastContainer')).toContainText('โหลดกราฟไม่สำเร็จ');
+  await expect(page.locator('#statsKpiGrid > *')).toHaveCount(4);
+  expect(errors).toEqual([]);
 });
