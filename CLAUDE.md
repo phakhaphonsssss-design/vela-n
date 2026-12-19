@@ -14,7 +14,7 @@ VELA คือ PWA แทร็กชีวิตส่วนตัว ("จั�
 | `npm ci` | ติดตั้งตาม lockfile |
 | `npm run dev` | dev server ที่ http://localhost:3000 |
 | `npm test` | unit test (`tsx --test`) หา `src/**/*.test.ts` อัตโนมัติ + `firestore.rules.test.ts` |
-| `npm run lint` | `tsc --noEmit` (ตรวจเฉพาะ `src/` แบบ non-strict และ **ไม่ตรวจ `src/app.ts`** เพราะมี `// @ts-nocheck`) + `eslint .` (ตอนนี้ ESLint ตรวจแค่ `firestore.rules`) |
+| `npm run lint` | `tsc --noEmit` + `tsc -p tsconfig.sw.json` (ตรวจเฉพาะ `src/` แบบ non-strict และ **ไม่ตรวจ `src/app.ts`** เพราะมี `// @ts-nocheck`) + `eslint .` (ตอนนี้ ESLint ตรวจแค่ `firestore.rules`) |
 | `npm run build` | build ลง `dist/` |
 | `npm run test:e2e` | E2E (Playwright, `e2e/*.spec.ts`) กับ build จริงที่พอร์ต 4173 มือถือ 390px + คอม 1440px **ต้อง `npm run build` ก่อน** · spec ใหม่ให้ import `test`/`expect` จาก `./fixtures` (ตัด request ที่ออกนอกเครื่อง: ฟอนต์/Firebase) · ส่วนใหญ่ใช้ `/?demo=1` เข้าโหมดตัวอย่างโดยไม่ล็อกอิน (`saveState()` ไม่ทำงานในโหมดนี้) ส่วน `e2e/persistence.spec.ts` รันแบบข้อมูลจริงไม่ล็อกอิน ครอบการบันทึก/โหลดในเครื่อง · ครั้งแรกในเครื่อง: `npx playwright install chromium` |
 
@@ -27,6 +27,9 @@ VELA คือ PWA แทร็กชีวิตส่วนตัว ("จั�
 - เมนูมือถือ 5 ปุ่ม (วันนี้/นิสัย/อารมณ์/งาน/สรุป) + ปุ่ม ＋ ลอย · ปฏิทินเป็นแท็บในหน้างาน (`#taskViewTabs`, แสดงโดย `switchView`) คอมยังมีปฏิทินใน sidebar
 - `e2e/a11y.spec.ts`: axe ทุกหน้า/หน้าต่าง สว่าง+มืด ต้องไม่มี serious/critical + ห้ามเลื่อนแนวนอน + เก็บภาพลง `screenshots/` (CI แนบเป็น artifact)
 - `src/ui/`: `toast` (+ undo), `confirmModal`, `modals` (Escape/คลิกฉากหลัง), `navigation` (`switchView`, เลือกวัน, ปุ่มลัด), `taskActions`, `onboarding`, `lightbox`, `quickActions` (วันพัก + FAB มือถือ), `presetLibrary`, `delegatedActions` (click/change บน `document.body` ลำดับ if-chain สำคัญ), `pwaInstall`, `appUpdate` (แถบ "มีเวอร์ชันใหม่" รีโหลดเฉพาะแท็บที่กด), `dayRollover` (ข้ามเที่ยงคืน), `theme`, `weeklyReview`, `wellbeing` (focus timer + หายใจ), `dataExport`, `commandPalette`, `trackerModal`, `taskModal`, `heatmapColors`
+- `src/sw.ts`: service worker ที่เขียนเอง (injectManifest, ตรวจ type ด้วย `tsconfig.sw.json`) ห้ามใส่ `clientsClaim` หรือ `skipWaiting` ตอน install เพราะแถบ "มีเวอร์ชันใหม่" จะพัง · รับรูปจากปุ่มแชร์ของ Android ที่ `/share-target` (ชื่อนี้อยู่ 3 ที่: `utils/shareInbox.ts`, `vite.config.ts`, `vercel.json`)
+- `/?action=mood|task|habit|photo`: ทางลัดจากไอคอนแอป อ่านใน `ui/launchActions.ts` → `ui/quickMood`, `ui/taskModal`, `ui/sharedPhotos`
+- เทสต์ที่ใช้ service worker จริงให้ import จาก `e2e/pwaSite.ts` ห้ามใช้ `context.route()` เพราะ SW ใหม่จะค้าง
 - `src/styles.css`: design tokens: token ความหมาย `bg-paper` `bg-surface` `text-ink` `text-ink-2` `border-line` `text-core`/`bg-core` `text-focus`/`bg-focus` `bg-recharge`+`text-recharge-ink` `text-danger` (สลับโหมดมืดเอง ไม่ต้องใส่ `dark:`) **ใช้ทุกหน้าแล้ว งานใหม่ใช้ token เท่านั้น** · class เดิม `zinc/indigo/emerald/amber/rose-*` ที่ยังเหลือถูกย้อมเป็นโทน design system ใน `@theme` · สี tracker ที่เก็บไว้ (violet/cyan/...) แปลงเป็น 3 กองตอนแสดงผลด้วย `displayColor()` ใน `ui/heatmapColors.ts` **ห้ามแก้ค่าที่เก็บ** · ฟอนต์ IBM Plex Sans + Plex Sans Thai Looped (400/500/600 เท่านั้น, `font-bold` = 600, `font-mono` = Plex + tabular-nums)
 - `src/render.ts`: `renderAll` / `renderTodayHubFast` · `src/state/localState.ts`: state เริ่มต้น + โหลดจาก localStorage
 - `src/data/`: ข้อมูลล้วน (`emotions`, `taskMeta`, `presets`)
