@@ -248,7 +248,7 @@ export function bindDelegatedEvents() {
         });
         ctx.saveState(false, { syncRoot: true });
         ctx.renderAll();
-        ctx.showToast(`เพิ่มหัวข้อ "${found.name}" เข้าตารางและ Spider Graph แล้ว!`);
+        ctx.showToast(`เพิ่มหัวข้อ "${found.name}" แล้ว`);
       }
     }
   });

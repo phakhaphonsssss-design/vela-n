@@ -768,10 +768,10 @@
 
             <!-- Custom Start & End Date Pickers -->
             <div class="flex flex-wrap items-center gap-1.5 bg-paper border border-line rounded-lg px-2.5 py-1.5">
-              <span class="text-xs tabular-nums text-ink-2">ตั้งแต่</span>
-              <input type="date" id="inputAnalyticsStartDate" aria-label="วันเริ่ม" class="text-xs tabular-nums bg-transparent" />
-              <span class="text-xs tabular-nums text-ink-2">ถึง</span>
-              <input type="date" id="inputAnalyticsEndDate" aria-label="วันสุดท้าย" class="text-xs tabular-nums bg-transparent" />
+              <span class="flex items-center gap-1.5"><span class="w-8 lg:w-auto text-xs text-ink-2">ตั้งแต่</span>
+              <input type="date" id="inputAnalyticsStartDate" aria-label="วันเริ่ม" class="text-xs tabular-nums bg-transparent" /></span>
+              <span class="flex items-center gap-1.5"><span class="w-8 lg:w-auto text-xs text-ink-2">ถึง</span>
+              <input type="date" id="inputAnalyticsEndDate" aria-label="วันสุดท้าย" class="text-xs tabular-nums bg-transparent" /></span>
               <button type="button" id="btnApplyCustomRange" class="min-h-11 lg:min-h-9 px-3 whitespace-nowrap rounded-lg text-xs font-semibold bg-focus text-white dark:text-zinc-950">ดูกราฟ</button>
             </div>
             <button type="button" id="btnExportCsvReport" class="px-3.5 py-2 rounded-lg text-xs font-semibold min-h-11 lg:min-h-9 bg-surface text-ink border border-line hover:bg-paper transition flex items-center gap-1.5" title="ส่งออกข้อมูลเป็นไฟล์ตาราง CSV สำหรับเปิดใน Excel หรือ Google Sheets">
@@ -780,128 +780,59 @@
           </div>
         </div>
 
-        <!-- Top Stat KPI Cards -->
-        <div id="statsKpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
-
-        <!-- SMART CORRELATION & PATTERN DISCOVERY ENGINE -->
-        <div class="rounded-2xl p-5 bg-surface border border-line space-y-3">
-          <div class="flex items-center justify-between">
-            <div>
-              <h3 class="text-[17px] leading-[1.45] font-medium text-ink">สิ่งที่เห็นจากบันทึกของคุณ</h3>
-            </div>
-          </div>
-          <div id="correlationInsightsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
-        </div>
-
-        <!-- HERO ROW: SPIDER GRAPH (WHEEL OF LIFE RADAR) + MULTI-TYPE TREND CHART -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <!-- Spider / Radar Graph (5 cols) -->
-          <div class="lg:col-span-5 bg-surface p-5 sm:p-6 rounded-2xl border border-line flex flex-col justify-between">
-            <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-surface p-5 rounded-2xl border border-line space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h3 class="text-[17px] leading-[1.45] font-medium text-ink">สมดุลแต่ละเรื่อง</h3>
-                <p class="text-xs text-ink-2">วันที่เลือก เทียบกับค่าเฉลี่ยของช่วงนี้</p>
+                <h3 class="text-[17px] leading-[1.45] font-medium text-ink">ช่วงนี้โดยรวม</h3>
+                <p id="trendRangeSubtitle" class="text-xs text-ink-2"></p>
               </div>
-              <select id="selectSpiderChartType" aria-label="รูปแบบกราฟสมดุล" class="text-xs tabular-nums bg-paper border border-line rounded-lg px-2.5 py-1.5">
-                <option value="radar" selected>Spider / Radar</option>
-                <option value="polarArea">Polar Area</option>
-                <option value="bar">Bar เทียบแกน</option>
-              </select>
+              <button type="button" id="btnMonthCard" class="min-h-11 lg:min-h-9 px-3.5 rounded-lg text-xs font-semibold text-ink border border-line hover:bg-paper disabled:opacity-60">การ์ดเดือนนี้</button>
             </div>
-            <div class="relative h-80 w-full my-auto">
-              <canvas id="chartSpiderCanvas" role="img" aria-label="กราฟสมดุลแต่ละเรื่อง"></canvas>
-            </div>
-            <div id="spiderSummaryCaption" class="text-xs tabular-nums text-ink-2 pt-3 border-t border-line flex items-center justify-between">
-              <span>เส้นน้ำเงิน: วันที่เลือก · เส้นเขียว: ค่าเฉลี่ย</span>
-              <span>เต็ม 100%</span>
-            </div>
+            <div id="statsKpiGrid" class="grid grid-cols-2 gap-x-4 gap-y-5"></div>
           </div>
-
-          <!-- Trend & Behavior Chart with Chart Type Switcher (7 cols) -->
-          <div class="lg:col-span-7 bg-surface p-5 sm:p-6 rounded-2xl border border-line flex flex-col justify-between">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-              <div>
-                <h3 class="text-[17px] leading-[1.45] font-medium text-ink">แนวโน้มนิสัยและอารมณ์</h3>
-                <p id="trendRangeSubtitle" class="text-xs text-ink-2">เลือกหัวข้อและสลับรูปแบบกราฟได้ตามต้องการ</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-1.5">
-                <select id="selectChartMetric" aria-label="หัวข้อในกราฟแนวโน้ม" class="text-xs tabular-nums bg-paper border border-line rounded-lg px-2.5 py-1.5">
-                  <option value="all">แสดงภาพรวมทุกหัวข้อหลัก</option>
-                </select>
-                <select id="selectTrendChartType" aria-label="รูปแบบกราฟแนวโน้ม" class="text-xs tabular-nums bg-paper border border-line rounded-lg px-2.5 py-1.5">
-                  <option value="line" selected>กราฟเส้น</option>
-                  <option value="bar">กราฟแท่ง</option>
-                  <option value="radar">กราฟใยแมงมุม</option>
-                </select>
-              </div>
-            </div>
-            <div class="relative h-80 w-full my-auto">
-              <canvas id="chartTrendsCanvas" role="img" aria-label="กราฟแนวโน้ม"></canvas>
-            </div>
-            <div class="text-xs tabular-nums text-ink-2 pt-3 border-t border-line flex items-center justify-between">
-              <span>คำนวณจากข้อมูลที่คุณบันทึกไว้ตามช่วงวันที่เลือก</span>
-              <span id="trendLoggedDaysBadge">บันทึกแล้ว 0 วัน</span>
-            </div>
+          <div class="bg-surface p-5 rounded-2xl border border-line space-y-4">
+            <h3 class="text-[17px] leading-[1.45] font-medium text-ink">วันที่ทำถึงเป้า</h3>
+            <ul id="goalDaysList" class="space-y-3"></ul>
           </div>
         </div>
 
-        <!-- Charts Row 2: Habit Completion Rates + Emotion Distribution + Todo Categories (All with Chart Type Switchers) -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <!-- Habit Completion Chart -->
-          <div class="bg-surface p-5 rounded-2xl border border-line">
-            <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
-              <div>
-                <h3 class="text-[17px] leading-[1.45] font-medium text-ink">% ความสำเร็จแต่ละหัวข้อ</h3>
-                <p class="text-xs text-ink-2">เทียบกับเป้าหมายในช่วงวันที่เลือก</p>
-              </div>
-              <select id="selectHabitChartType" aria-label="รูปแบบกราฟความสำเร็จ" class="text-xs tabular-nums bg-paper border border-line rounded-lg px-2 py-1">
-                <option value="bar" selected>แท่งแนวตั้ง</option>
-                <option value="horizontalBar">แท่งแนวนอน</option>
-                <option value="radar">Spider</option>
-                <option value="polarArea">Polar</option>
-              </select>
-            </div>
-            <div class="relative h-64 w-full">
-              <canvas id="chartHabitRatesCanvas" role="img" aria-label="กราฟความสำเร็จแต่ละหัวข้อ"></canvas>
-            </div>
+        <!-- Insights: always from the last 90 days, not the range above (src/insights) -->
+        <div class="rounded-2xl p-5 bg-surface border border-line space-y-4">
+          <div>
+            <h3 class="text-[17px] leading-[1.45] font-medium text-ink">สิ่งที่เห็นจากบันทึกของคุณ</h3>
+            <p class="text-xs text-ink-2">คำนวณจาก 90 วันล่าสุดเสมอ ไม่รวมวันนี้</p>
           </div>
+          <div id="insightCards"></div>
+          <p id="insightCauseNote" class="text-xs text-ink-2 empty:hidden"></p>
+        </div>
 
-          <!-- Emotion Quadrant Distribution -->
-          <div class="bg-surface p-5 rounded-2xl border border-line">
-            <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
-              <div>
-                <h3 class="text-[17px] leading-[1.45] font-medium text-ink">สัดส่วนโซนอารมณ์</h3>
-                <p class="text-xs text-ink-2">การกระจายตัวของอารมณ์ที่บันทึกจริง</p>
-              </div>
-              <select id="selectMoodChartType" aria-label="รูปแบบกราฟอารมณ์" class="text-xs tabular-nums bg-paper border border-line rounded-lg px-2 py-1">
-                <option value="doughnut" selected>โดนัท</option>
-                <option value="polarArea">Polar Area</option>
-                <option value="bar">กราฟแท่ง</option>
-                <option value="radar">Spider</option>
-              </select>
-            </div>
-            <div class="relative h-64 w-full">
-              <canvas id="chartMoodDistributionCanvas" role="img" aria-label="กราฟสัดส่วนโซนอารมณ์"></canvas>
-            </div>
+        <div class="bg-surface p-5 rounded-2xl border border-line space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-[17px] leading-[1.45] font-medium text-ink">แนวโน้ม</h3>
+            <select id="selectChartMetric" aria-label="หัวข้อในกราฟแนวโน้ม" class="min-h-11 lg:min-h-9 max-w-full text-xs bg-paper border border-line rounded-lg px-2.5"></select>
           </div>
+          <div class="relative h-64 w-full">
+            <canvas id="chartTrendsCanvas" role="img" aria-label="กราฟแนวโน้ม"></canvas>
+          </div>
+          <p id="trendNote" class="text-xs text-ink-2"></p>
+          <details class="text-xs">
+            <summary class="min-h-11 flex items-center cursor-pointer text-focus font-medium">ดูเป็นตาราง</summary>
+            <div class="max-h-64 overflow-y-auto" tabindex="0" role="region" aria-label="ตารางแนวโน้ม">
+              <table class="w-full tabular-nums">
+                <thead class="sr-only"><tr><th scope="col">วันที่</th><th scope="col">ค่า</th></tr></thead>
+                <tbody id="trendTableBody"></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
 
-          <!-- Todo & Routine Category Efficiency -->
-          <div class="bg-surface p-5 rounded-2xl border border-line">
-            <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
-              <div>
-                <h3 class="text-[17px] leading-[1.45] font-medium text-ink">งานแยกตามหมวด</h3>
-                <p class="text-xs text-ink-2">งานที่เสร็จ เทียบกับทั้งหมด</p>
-              </div>
-              <select id="selectTodoChartType" aria-label="รูปแบบกราฟงาน" class="text-xs tabular-nums bg-paper border border-line rounded-lg px-2 py-1">
-                <option value="bar" selected>แท่งเปรียบเทียบ</option>
-                <option value="radar">Spider</option>
-                <option value="doughnut">โดนัท</option>
-              </select>
-            </div>
-            <div class="relative h-64 w-full">
-              <canvas id="chartTodoCategoriesCanvas" role="img" aria-label="กราฟงานแยกตามหมวด"></canvas>
-            </div>
+        <div class="bg-surface p-5 rounded-2xl border border-line space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 id="moodYearTitle" class="text-[17px] leading-[1.45] font-medium text-ink">อารมณ์ปีนี้</h3>
+            <div class="flex items-center gap-1 text-xs text-ink-2"><span class="mr-1">แย่</span><span id="moodYearScale" class="flex gap-[2px]" aria-hidden="true"></span><span class="ml-1">ดี</span></div>
           </div>
+          <div id="moodYearGrid" role="img" class="space-y-[2px] max-w-3xl"></div>
         </div>
       </section>
 

@@ -1,18 +1,7 @@
 // The parts of Chart.js the summary page uses. Loaded with a dynamic import (views/analytics.ts), never at startup.
-// A new chart type or option (time scale, title, ...) must be registered here, or it fails or is ignored silently.
-import {
-  Chart,
-  BarController, DoughnutController, LineController, PolarAreaController, RadarController,
-  ArcElement, BarElement, LineElement, PointElement,
-  CategoryScale, LinearScale, RadialLinearScale,
-  Filler, Legend, Tooltip,
-} from 'chart.js';
+// A new chart type or option (bars, legend, time scale, ...) must be registered here, or it fails or is ignored silently.
+import { Chart, LineController, LineElement, PointElement, CategoryScale, LinearScale, Tooltip } from 'chart.js';
 
-Chart.register(
-  BarController, DoughnutController, LineController, PolarAreaController, RadarController,
-  ArcElement, BarElement, LineElement, PointElement,
-  CategoryScale, LinearScale, RadialLinearScale,
-  Filler, Legend, Tooltip,
-);
+Chart.register(LineController, LineElement, PointElement, CategoryScale, LinearScale, Tooltip);
 
 export { Chart };
