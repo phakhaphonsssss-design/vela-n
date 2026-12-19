@@ -3,8 +3,8 @@
 ทำตามลำดับ ทำต่อจากส่วนแรกที่ยังไม่ติ๊ก · ติ๊กแล้ว = โค้ดเสร็จและ CI เขียว ต้องเช็คเองว่า PR ถูก merge แล้วก่อนเริ่มส่วนถัดไป
 
 - [x] **S1-ปิด**: [PR #4](https://github.com/phakhaphonsssss-design/vela-n/pull/4) (merge แล้ว 19 ธ.ค. 2026)
-- [x] **S2-A**: service worker เขียนเอง + shortcut + แชร์รูป, [PR #5](https://github.com/phakhaphonsssss-design/vela-n/pull/5) (โค้ดเสร็จ **รอเจ้าของลองบน Android ก่อน merge**)
-- [ ] **S2-B**: สั่น, โหลดเร็ว, การ์ดค่ำ, a11y (`feat/s2b-fast-friendly`)
+- [x] **S2-A**: service worker เขียนเอง + shortcut + แชร์รูป, [PR #5](https://github.com/phakhaphonsssss-design/vela-n/pull/5) (merge แล้ว 19 ธ.ค. 2026)
+- [x] **S2-B**: สั่น, โหลดเร็ว, การ์ดค่ำ, a11y, [PR #6](https://github.com/phakhaphonsssss-design/vela-n/pull/6) (รอเจ้าของดูภาพหน้าจอและ merge)
 - [ ] **S3-A**: engine สถิติ (`feat/s3a-insight-engine`)
 - [ ] **S3-B**: หน้าสรุปใหม่ + การ์ดรายเดือน (`feat/s3b-summary`)
 - [ ] **S4-A**: spec แจ้งเตือน + ขั้นตอน console
@@ -22,13 +22,19 @@
 - [x] merge PR #4
 
 ### S2-A
-- [ ] ปิด Vercel Authentication ชั่วคราว แล้วลองบน Android ตามขั้นตอนใน PR #5
-- [ ] merge PR #5
-- [ ] เปิด Vercel Authentication กลับ (ถ้าต้องการ)
+- [x] merge PR #5
+- [ ] ลองบน Android ตามขั้นตอนใน PR #5 (ใช้เว็บจริงได้แล้ว ไม่ต้องปิด Vercel Authentication): กดค้างไอคอน และแชร์รูปจากแกลเลอรี
+
+### S2-B
+- [ ] ดูภาพหน้าจอใน artifact ของ CI
+- [ ] Android: รู้สึกสั่นตอนบันทึกอารมณ์ / ติ๊กนิสัย / ทำงานเสร็จ และปิดได้ในตั้งค่า
+- [ ] iPhone (ถ้ามี): แตะช่องกรอกแล้วหน้าไม่ซูมเอง และใช้สองนิ้วซูมได้
+- [ ] merge PR ของ S2-B
 
 ## บันทึกถึงส่วนถัดไป
 - **ทุกส่วน:** เทสต์ที่ใช้ service worker จริงห้ามใช้ `context.route()` (รวม `blockExternal` ใน `e2e/fixtures.ts`) เพราะ SW ใหม่จะค้างที่ `activating` ให้ import จาก `e2e/pwaSite.ts`
-- **S2-A ยังไม่ได้ยืนยัน:** `POST /share-target` บน Vercel ต้องได้ 303 ไป `/?action=share-failed` (preview ติดล็อกอิน) ให้ลอง `curl -X POST` หลังปิดล็อกหรือหลัง merge
-- **S2-B:** การ์ดค่ำใช้แผ่นอารมณ์เดิมได้ด้วย `openQuickMood()` (`src/ui/quickMood.ts`) · หน้าต่างใหม่ `modalQuickMood` และ `modalSharedPhotos` ต้องกัก focus ด้วย
+- **S2-A ยืนยันแล้วบนเว็บจริง:** `POST /share-target` ได้ 303 ไป `/?action=share-failed` (ลอง 0–12 MB)
+- **S3-B:** Chart.js โหลดผ่าน `src/ui/chartLib.ts` เท่านั้น ชนิดกราฟใหม่ต้อง register ที่นั่น
+- **โหลดเร็ว (S2-B):** 270.1 → 193.5 kB gzip (−28%) ไม่ถึงเป้า 40% เพราะ Firebase 134 kB ต้องโหลดตอนเปิด ถ้าจะเลื่อนต้องแก้ auth/sync (อยู่ใน BACKLOG รออนุมัติ)
 - **S4-B:** `/?action=mood` พร้อมใช้จากแจ้งเตือนแล้ว
 - **S5-C:** `firebase.json` ใช้ database ที่มีชื่อ ไม่ใช่ `(default)` ต้องตั้ง emulator ให้ตรง
