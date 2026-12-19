@@ -38,7 +38,7 @@ VELA คือ PWA แทร็กชีวิตส่วนตัว ("จั�
 - โมดูลใน `views/` `ui/` `data/` `state/` และ `render.ts` **ถูก tsc ตรวจ** (ห้ามใส่ `// @ts-nocheck`) ย้ายโค้ดจาก app.ts ให้แก้ได้แค่ type cast ห้ามเปลี่ยนนิพจน์ runtime
 - `src/firebase.ts`: เชื่อม Firebase + Auth
 - `src/services/cloudSync.ts`: sync กับ Firestore · `src/services/localMediaDb.ts`: รูปในเครื่อง (IndexedDB)
-- `src/insights/`: engine สถิติ (`computeInsights(state, days, today)` → `Insight[]`, `topInsights`, ข้อความไทยใน `text.ts`) เป็น pure function ตาม `docs/specs/insights.md` **ห้ามลดเกณฑ์ขั้นต่ำหรือด่านกันผลบังเอิญ** · ชื่อหัวข้อในประโยคมาจากผู้ใช้ ต้อง escape ก่อนใส่ `innerHTML`
+- `src/insights/`: engine สถิติ (`computeInsights(state, days, today)` → `Insight[]`, `topInsights`, ข้อความไทยใน `text.ts`) เป็น pure function ตาม `docs/specs/insights.md` **ห้ามลดเกณฑ์ขั้นต่ำหรือด่านกันผลบังเอิญ** · ชื่อหัวข้อในประโยคมาจากผู้ใช้ ต้อง `escapeHtml()` (`src/utils/escapeHtml.ts`) ก่อนใส่ `innerHTML` · `summary.ts` = ตัวเลขหน้าสรุป + ข้อมูลการ์ดเดือน (วาดใน `ui/monthCard.ts` **ห้ามใส่ข้อความที่ผู้ใช้เขียน** เช่น โน้ต ชื่องาน คำบรรยายรูป) · กราฟใช้สี focus สีเดียว + เทา เพราะ core กับ focus แยกกันยากในโหมดมืด
 - `src/utils/`: logic ที่ทดสอบได้ (`lifeMetrics`, `streaksAndReview`, `syncMerge`, `demoData`, `routines`, `dates`)
 - `firestore.rules` + `firestore.rules.test.ts` + `firebase-blueprint.json` + `security_spec.md`: ความปลอดภัยและ schema
 

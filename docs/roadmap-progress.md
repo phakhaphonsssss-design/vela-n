@@ -5,8 +5,8 @@
 - [x] **S1-ปิด**: [PR #4](https://github.com/phakhaphonsssss-design/vela-n/pull/4) (merge แล้ว 19 ธ.ค. 2026)
 - [x] **S2-A**: service worker เขียนเอง + shortcut + แชร์รูป, [PR #5](https://github.com/phakhaphonsssss-design/vela-n/pull/5) (merge แล้ว 19 ธ.ค. 2026)
 - [x] **S2-B**: สั่น, โหลดเร็ว, การ์ดค่ำ, a11y, [PR #6](https://github.com/phakhaphonsssss-design/vela-n/pull/6) (merge แล้ว 19 ธ.ค. 2026)
-- [x] **S3-A**: engine สถิติ ([spec](specs/insights.md)), [PR #7](https://github.com/phakhaphonsssss-design/vela-n/pull/7) (รอ merge)
-- [ ] **S3-B**: หน้าสรุปใหม่ + การ์ดรายเดือน (`feat/s3b-summary`)
+- [x] **S3-A**: engine สถิติ ([spec](specs/insights.md)), [PR #7](https://github.com/phakhaphonsssss-design/vela-n/pull/7) (merge แล้ว 19 ธ.ค. 2026)
+- [x] **S3-B**: หน้าสรุปใหม่ + การ์ดเดือน, [PR #8](https://github.com/phakhaphonsssss-design/vela-n/pull/8) (รอเจ้าของดูภาพและ merge)
 - [ ] **S4-A**: spec แจ้งเตือน + ขั้นตอน console
 - [ ] **S4-B**: โค้ดแจ้งเตือน (`feat/s4-reminders`)
 - [ ] **S5-A**: headers, CSP, Lighthouse CI (`chore/s5a-headers-ci`)
@@ -32,13 +32,17 @@
 - [x] merge PR ของ S2-B
 
 ### S3-A
-- [ ] merge PR ของ S3-A (หน้าจอยังไม่เปลี่ยน นอกจากโหมดตัวอย่างที่ยาวขึ้นเป็น 12 สัปดาห์)
+- [x] merge PR ของ S3-A (หน้าจอยังไม่เปลี่ยน นอกจากโหมดตัวอย่างที่ยาวขึ้นเป็น 12 สัปดาห์)
+
+### S3-B
+- [ ] ดูภาพหน้าจอ `summary-*` และ `month-card-*` ใน artifact ของ CI
+- [ ] อ่าน insight ของข้อมูลจริงตัวเอง แล้วบอกว่าตัวเลขหรือประโยคไหนแปลก
+- [ ] Android: กด "การ์ดเดือนนี้" แล้วแชร์ได้
+- [ ] merge PR ของ S3-B
 
 ## บันทึกถึงส่วนถัดไป
 - **ทุกส่วน:** เทสต์ที่ใช้ service worker จริงห้ามใช้ `context.route()` (รวม `blockExternal` ใน `e2e/fixtures.ts`) เพราะ SW ใหม่จะค้างที่ `activating` ให้ import จาก `e2e/pwaSite.ts`
 - **S2-A ยืนยันแล้วบนเว็บจริง:** `POST /share-target` ได้ 303 ไป `/?action=share-failed` (ลอง 0–12 MB)
-- **S3-B:** เรียก `computeInsights` ด้วยข้อมูล ≥ 90 วันเสมอ แม้หน้าจอเลือกช่วง 7 วัน ไม่งั้นไม่มีทางถึงขั้นต่ำ · โหมดตัวอย่างเห็นครบ 4 แบบแล้ว
-- **S3-B:** Chart.js โหลดผ่าน `src/ui/chartLib.ts` เท่านั้น ชนิดกราฟใหม่ต้อง register ที่นั่น
 - **โหลดเร็ว (S2-B):** 270.1 → 193.5 kB gzip (−28%) ไม่ถึงเป้า 40% เพราะ Firebase 134 kB ต้องโหลดตอนเปิด ถ้าจะเลื่อนต้องแก้ auth/sync (อยู่ใน BACKLOG รออนุมัติ)
 - **S4-B:** `/?action=mood` พร้อมใช้จากแจ้งเตือนแล้ว
 - **S5-C:** `firebase.json` ใช้ database ที่มีชื่อ ไม่ใช่ `(default)` ต้องตั้ง emulator ให้ตรง
