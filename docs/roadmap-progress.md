@@ -7,7 +7,7 @@
 - [x] **S2-B**: สั่น, โหลดเร็ว, การ์ดค่ำ, a11y, [PR #6](https://github.com/phakhaphonsssss-design/vela-n/pull/6) (merge แล้ว 19 ธ.ค. 2026)
 - [x] **S3-A**: engine สถิติ ([spec](specs/insights.md)), [PR #7](https://github.com/phakhaphonsssss-design/vela-n/pull/7) (merge แล้ว 19 ธ.ค. 2026)
 - [x] **S3-B**: หน้าสรุปใหม่ + การ์ดเดือน, [PR #8](https://github.com/phakhaphonsssss-design/vela-n/pull/8) (merge แล้ว 19 ธ.ค. 2026)
-- [ ] **S4-A**: [spec แจ้งเตือน](specs/reminders.md) + ขั้นตอน console, PR_LINK (เขียนแล้ว รอเจ้าของอนุมัติและทำ console)
+- [ ] **S4-A**: [spec แจ้งเตือน](specs/reminders.md) + ขั้นตอน console, [PR #9](https://github.com/phakhaphonsssss-design/vela-n/pull/9) (เขียนแล้ว รอเจ้าของอนุมัติและทำ console)
 - [ ] **S4-B**: โค้ดแจ้งเตือน (`feat/s4-reminders`)
 - [ ] **S5-A**: headers, CSP, Lighthouse CI (`chore/s5a-headers-ci`)
 - [ ] **S5-B**: type แทน `any` (`refactor/s5b-types`)
