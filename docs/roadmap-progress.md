@@ -4,8 +4,8 @@
 
 - [x] **S1-ปิด**: [PR #4](https://github.com/phakhaphonsssss-design/vela-n/pull/4) (merge แล้ว 19 ธ.ค. 2026)
 - [x] **S2-A**: service worker เขียนเอง + shortcut + แชร์รูป, [PR #5](https://github.com/phakhaphonsssss-design/vela-n/pull/5) (merge แล้ว 19 ธ.ค. 2026)
-- [x] **S2-B**: สั่น, โหลดเร็ว, การ์ดค่ำ, a11y, [PR #6](https://github.com/phakhaphonsssss-design/vela-n/pull/6) (รอเจ้าของดูภาพหน้าจอและ merge)
-- [ ] **S3-A**: engine สถิติ (`feat/s3a-insight-engine`)
+- [x] **S2-B**: สั่น, โหลดเร็ว, การ์ดค่ำ, a11y, [PR #6](https://github.com/phakhaphonsssss-design/vela-n/pull/6) (merge แล้ว 19 ธ.ค. 2026)
+- [ ] **S3-A**: engine สถิติ (`feat/s3a-insight-engine`) · spec อยู่ที่ [`docs/specs/insights.md`](specs/insights.md) **รออนุมัติ ยังไม่เขียนโค้ด**
 - [ ] **S3-B**: หน้าสรุปใหม่ + การ์ดรายเดือน (`feat/s3b-summary`)
 - [ ] **S4-A**: spec แจ้งเตือน + ขั้นตอน console
 - [ ] **S4-B**: โค้ดแจ้งเตือน (`feat/s4-reminders`)
@@ -29,7 +29,7 @@
 - [ ] ดูภาพหน้าจอใน artifact ของ CI
 - [ ] Android: รู้สึกสั่นตอนบันทึกอารมณ์ / ติ๊กนิสัย / ทำงานเสร็จ และปิดได้ในตั้งค่า
 - [ ] iPhone (ถ้ามี): แตะช่องกรอกแล้วหน้าไม่ซูมเอง และใช้สองนิ้วซูมได้
-- [ ] merge PR ของ S2-B
+- [x] merge PR ของ S2-B
 
 ## บันทึกถึงส่วนถัดไป
 - **ทุกส่วน:** เทสต์ที่ใช้ service worker จริงห้ามใช้ `context.route()` (รวม `blockExternal` ใน `e2e/fixtures.ts`) เพราะ SW ใหม่จะค้างที่ `activating` ให้ import จาก `e2e/pwaSite.ts`
