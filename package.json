@@ -9,7 +9,8 @@
     "preview": "vite preview --port=3000 --host=0.0.0.0",
     "lint": "tsc --noEmit && eslint .",
     "test": "tsx --test \"src/**/*.test.ts\" firestore.rules.test.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "deploy:rules": "npx -y firebase-tools@latest deploy --only firestore:rules"
   },
   "dependencies": {
     "chart.js": "^4.4.8",
