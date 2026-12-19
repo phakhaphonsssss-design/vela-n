@@ -1,0 +1,6 @@
+{
+  "firestore": {
+    "database": "ai-studio-vela-a647cc18-5b6a-44d4-ad7b-8e6396ff64b3",
+    "rules": "firestore.rules"
+  }
+}
