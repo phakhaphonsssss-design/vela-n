@@ -40,7 +40,7 @@ async function openView(page: Page, view: string) {
   if (view === 'analytics') {
     await expect(page.locator('#statsKpiGrid > *').first()).toBeVisible();
     // Chart.js loads on the first visit and sizes the canvas when it draws
-    await expect(page.locator('#chartTodoCategoriesCanvas')).toHaveAttribute('style', /height/);
+    await expect(page.locator('#chartTrendsCanvas')).toHaveAttribute('style', /height/);
   }
 }
 

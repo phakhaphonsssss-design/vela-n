@@ -45,7 +45,7 @@ export interface FoundInsight extends Base {
     firstHalf: number | null;
     secondHalf: number | null;
     weekdaysOnly: number | null;
-    /** goal: reached, not reached · weekday: the lowest day, all days */
+    /** goal: reached, not reached · amount, yesterday: the half with more, the half with less · weekday: the lowest day, all days */
     sides?: [Side, Side];
     /** weekday only, 0 = Sunday */
     weekday?: number;
@@ -113,6 +113,17 @@ function goalOutcome(state: InsightState, tracker: TrackerItem, rows: DayRow[], 
   };
 }
 
+/** Average mood of the days with more against the days with less, to show what rho means. Undefined when it would tell another story. */
+function halvesByAmount(points: Point[], rho: number): [Side, Side] | undefined {
+  const middle = xs(points).sort((a, b) => a - b)[Math.floor(points.length / 2)];
+  const cuts = [(x: number) => x >= middle, (x: number) => x > middle].map((isMore) =>
+    [ys(points.filter((p) => isMore(p.x))), ys(points.filter((p) => !isMore(p.x)))] as const);
+  // Many equal amounts: cut on the side that gives the more even halves
+  const [more, less] = cuts.sort((a, b) => Math.min(b[0].length, b[1].length) - Math.min(a[0].length, a[1].length))[0];
+  if (!more.length || !less.length || (mean(more) - mean(less)) * rho <= 0) return undefined;
+  return [side(more), side(less)];
+}
+
 /** lag 0: the same day · lag 1: yesterday's amount against today's mood */
 function amountOutcome(state: InsightState, tracker: TrackerItem, rows: DayRow[], base: Base, lag: 0 | 1): Outcome {
   const points: Point[] = [];
@@ -125,7 +136,7 @@ function amountOutcome(state: InsightState, tracker: TrackerItem, rows: DayRow[]
   if (points.length < MIN_PAIRS) return { ...base, status: 'needMoreDays', days: points.length, daysLeft: MIN_PAIRS - points.length };
   const rho = rhoOf(points);
   if (rho === null) return { ...base, status: 'notFound', days: points.length };
-  return { base, points, unit: 'rho', effect: rho, chance: chanceOf(points, rho), effectOf: rhoOf };
+  return { base, points, unit: 'rho', effect: rho, chance: chanceOf(points, rho), effectOf: rhoOf, extra: { sides: halvesByAmount(points, rho) } };
 }
 
 function weekdayOutcome(rows: DayRow[]): Outcome {

@@ -93,7 +93,10 @@ test('finds a planted effect: right kind, right tracker, right direction', () =>
   const a = found(pick(all, 'goal'));
   assert.ok(a.effect > 1.2);
   assert.equal(a.confidence, 'clear');
-  assert.ok(found(pick(all, 'amount')).effect > 0.5);
+  const b = found(pick(all, 'amount'));
+  assert.ok(b.effect > 0.5);
+  const [more, less] = b.numbers.sides!;
+  assert.ok(more.mean > less.mean && more.days + less.days === b.days && Math.abs(more.days - less.days) < 10);
   assert.equal(pick(all, 'goal', 'tea').status, 'notFound');
   assert.deepEqual(topInsights(all).filter((i) => i.trackerId).map((i) => i.trackerId), ['run'], 'one insight per tracker');
 

@@ -3,7 +3,7 @@ import { addDaysISO, parseDateISO, type LifeOsCloudPayload } from './lifeMetrics
 
 /**
  * Generates a deterministic, realistic 12-week Thai demo dataset anchored to `todayIso`
- * so first-time users can preview rich heatmaps, flexible streaks, Spider Graph,
+ * so first-time users can preview rich heatmaps, flexible streaks,
  * mood correlations, and Weekly Review without modifying their personal data.
  * The last 14 days are written by hand; the 70 before them come from addEarlierDays.
  */

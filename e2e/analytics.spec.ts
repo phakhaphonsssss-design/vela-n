@@ -27,7 +27,7 @@ test.describe('Demo mode analytics date range', () => {
     await expect(nav).toHaveCount(1);
     await nav.click();
     await expect(page.locator('#view-analytics')).toBeVisible();
-    await expect(page.locator('#chartSpiderCanvas')).toBeVisible();
+    await expect(page.locator('#chartTrendsCanvas')).toBeVisible();
   });
 
   test('เลือกช่วง 7 วัน / 30 วัน แล้วช่วงวันที่และหัวกราฟเปลี่ยน', async ({ page }) => {
@@ -63,26 +63,19 @@ test.describe('Demo mode analytics date range', () => {
     await expectCleanDemoState(page, errors);
   });
 
-  test('ทุกชนิดกราฟวาดได้ ไม่มี error และกราฟไม่ว่าง', async ({ page }) => {
+  test('กราฟแนวโน้มวาดได้ทุกหัวข้อ และตารางมีข้อมูลครบ', async ({ page }) => {
     // Only the chart parts listed in src/ui/chartLib.ts are loaded: a missing one throws or draws nothing
-    const inked = (canvas: string) => page.locator(canvas).evaluate((el: HTMLCanvasElement) => {
-      const px = el.getContext('2d')!.getImageData(0, 0, el.width, el.height).data;
-      return px.some((v, i) => i % 4 === 3 && v > 0);
-    });
-    const charts = {
-      selectSpiderChartType: '#chartSpiderCanvas',
-      selectTrendChartType: '#chartTrendsCanvas',
-      selectHabitChartType: '#chartHabitRatesCanvas',
-      selectMoodChartType: '#chartMoodDistributionCanvas',
-      selectTodoChartType: '#chartTodoCategoriesCanvas',
-    };
-    for (const [select, canvas] of Object.entries(charts)) {
-      const types = await page.locator(`#${select} option`).evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
-      expect(types.length).toBeGreaterThan(1);
-      for (const type of types) {
-        await page.locator(`#${select}`).selectOption(type);
-        await expect.poll(() => inked(canvas), { message: `${select}=${type}` }).toBe(true);
-      }
+    const canvas = page.locator('#chartTrendsCanvas');
+    const inked = () => canvas.evaluate((el: HTMLCanvasElement) =>
+      el.getContext('2d')!.getImageData(0, 0, el.width, el.height).data.some((v, i) => i % 4 === 3 && v > 0));
+    const select = page.locator('#selectChartMetric');
+    const metrics = await select.locator('option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
+    expect(metrics).toHaveLength(8); // mood, energy and the six demo trackers
+    for (const metric of metrics) {
+      await select.selectOption(metric);
+      await expect.poll(inked, { message: metric }).toBe(true);
+      await expect(select).toHaveValue(metric);
+      await expect(page.locator('#trendTableBody tr').first()).toBeAttached();
     }
     await expectCleanDemoState(page, errors);
   });
