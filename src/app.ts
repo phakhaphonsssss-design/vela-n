@@ -620,7 +620,7 @@ export function startApp() {
             analyticsPreset: '14'
           };
           renderAll();
-          showToast('✨ เปิดโหมดตัวอย่าง 14 วันแล้ว (ข้อมูลจริงของคุณปลอดภัย)', 'success');
+          showToast('✨ เปิดโหมดตัวอย่าง 12 สัปดาห์แล้ว (ข้อมูลจริงของคุณปลอดภัย)', 'success');
         }
         function exitDemoMode() {
           if (!isDemoMode) return;
