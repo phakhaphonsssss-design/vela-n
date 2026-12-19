@@ -29,6 +29,13 @@ export default defineConfig({
           { name: 'เพิ่มงาน', url: '/?action=task', icons: [{ src: '/shortcut-task.png', sizes: '96x96', type: 'image/png' }] },
           { name: 'บันทึกนิสัย', url: '/?action=habit', icons: [{ src: '/shortcut-habit.png', sizes: '96x96', type: 'image/png' }] },
         ],
+        // Android share sheet, photos only. Received by src/sw.ts (src/utils/shareInbox.ts)
+        share_target: {
+          action: '/share-target',
+          method: 'POST',
+          enctype: 'multipart/form-data',
+          params: { files: [{ name: 'photos', accept: ['image/*'] }] },
+        },
         icons: [
           {
             src: '/icon-192.png',

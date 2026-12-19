@@ -6,6 +6,7 @@ import { ExpirationPlugin } from 'workbox-expiration';
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 import { CacheFirst } from 'workbox-strategies';
+import { receiveSharedPhotos, SHARE_PATH } from './utils/shareInbox';
 
 declare const self: ServiceWorkerGlobalScope;
 
@@ -20,6 +21,13 @@ cleanupOutdatedCaches();
 
 // Every in-app address opens the app shell
 registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')));
+
+// Photos shared from another app (share_target in the manifest): keep them, then open the app to confirm
+registerRoute(
+  ({ url, sameOrigin }) => sameOrigin && url.pathname === SHARE_PATH,
+  async ({ request }) => Response.redirect(await receiveSharedPhotos(request, caches), 303),
+  'POST'
+);
 
 function cacheFonts(origin: RegExp, cacheName: string, maxEntries: number) {
   registerRoute(

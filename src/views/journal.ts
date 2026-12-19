@@ -41,31 +41,17 @@ export function compressImageFile(file): Promise<string> {
 export async function handleFilesUpload(fileList) {
   if (!fileList || !fileList.length) return;
   const dStr = ctx.state.selectedDate;
-  if (!ctx.state.photos) ctx.state.photos = {};
-  if (!ctx.state.photos[dStr]) ctx.state.photos[dStr] = [];
 
   const captionInput = document.getElementById('inputPhotoCaptionDraft') as HTMLInputElement;
   const defaultCaption = captionInput ? captionInput.value.trim() : '';
-  const nowTime = new Date().toTimeString().slice(0, 5);
 
-  let addedCount = 0;
   let failedCount = 0;
-  const newlyAddedPhotos = [];
+  const added = [];
   for (let i = 0; i < fileList.length; i++) {
     const file = fileList[i];
     if (!file.type.startsWith('image/')) continue;
     try {
-      const dataUrl = await compressImageFile(file);
-      const photoEntry = {
-        id: 'pho_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        dateKey: dStr,
-        dataUrl,
-        caption: defaultCaption || file.name.replace(/\.[^.]+$/, ''),
-        time: nowTime
-      };
-      ctx.state.photos[dStr].push(photoEntry);
-      newlyAddedPhotos.push({ dateKey: dStr, photo: photoEntry });
-      addedCount++;
+      added.push({ dataUrl: await compressImageFile(file), caption: defaultCaption || file.name.replace(/\.[^.]+$/, '') });
     } catch (err) {
       failedCount++;
       console.warn('Image compress error:', err);
@@ -75,12 +61,25 @@ export async function handleFilesUpload(fileList) {
     ctx.showToast(`เพิ่มรูปไม่ได้ ${failedCount} รูป ลองใช้รูปที่เล็กลงหรือถ่ายภาพหน้าจอแทน`, 'error');
   }
 
-  if (addedCount > 0) {
+  if (added.length > 0) {
     if (captionInput) captionInput.value = '';
-    ctx.saveState(false, { changedPhotos: newlyAddedPhotos, photosChanged: true, syncRoot: false });
-    renderDailyPhotoMemories();
-    ctx.showToast(`เพิ่มรูปภาพ ${addedCount} รูปลงในวันที่ ${dStr} เรียบร้อยแล้ว!`);
+    addPhotosToDay(dStr, added);
   }
+}
+
+/** Save already compressed photos (see compressImageFile) to a day. */
+export function addPhotosToDay(dStr: string, photos: { dataUrl: string; caption: string }[]) {
+  if (!ctx.state.photos) ctx.state.photos = {};
+  if (!ctx.state.photos[dStr]) ctx.state.photos[dStr] = [];
+  const time = new Date().toTimeString().slice(0, 5);
+  const changedPhotos = photos.map(({ dataUrl, caption }) => ({
+    dateKey: dStr,
+    photo: { id: 'pho_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), dateKey: dStr, dataUrl, caption, time }
+  }));
+  ctx.state.photos[dStr].push(...changedPhotos.map((c) => c.photo));
+  ctx.saveState(false, { changedPhotos, photosChanged: true, syncRoot: false });
+  renderDailyPhotoMemories();
+  ctx.showToast(`เพิ่มรูปภาพ ${photos.length} รูปลงในวันที่ ${dStr} เรียบร้อยแล้ว!`);
 }
 
 export function renderDailyPhotoMemories() {

@@ -98,6 +98,20 @@ for (const theme of THEMES) {
     await expect(page.locator('#modalQuickMood')).toBeHidden();
   });
 
+  test(`shared photos dialog, ${theme}`, async ({ page }, testInfo) => {
+    await page.goto('/icon-192.png');
+    await page.evaluate(async () => {
+      const cache = await caches.open('vela-shared-photos');
+      for (const i of [0, 1]) await cache.put(`/share-target/${i}`, await fetch('/icon-192.png'));
+    });
+    await openDemo(page, theme, '&action=photo');
+    await expect(page.locator('#sharedPhotosPreview img')).toHaveCount(2);
+    await expectAccessible(page, `shared photos/${theme}`, '#modalSharedPhotos');
+    await page.screenshot({ path: `screenshots/dialog-shared-photos-${testInfo.project.name}-${theme}.png` });
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#modalSharedPhotos')).toBeHidden();
+  });
+
   test(`welcome and onboarding, ${theme}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.addInitScript((t) => localStorage.setItem('vela_theme_mode', t), theme);

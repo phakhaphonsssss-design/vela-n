@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readLaunchAction } from './launchAction';
 
-test('reads each shortcut action and removes it from the address', () => {
-  for (const action of ['mood', 'task', 'habit']) {
+test('reads each action and removes it from the address', () => {
+  for (const action of ['mood', 'task', 'habit', 'photo', 'share-failed']) {
     assert.deepEqual(readLaunchAction(`https://vela.test/?action=${action}`), { action, cleanUrl: '/' });
   }
 });

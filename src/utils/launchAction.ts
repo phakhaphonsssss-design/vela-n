@@ -1,6 +1,6 @@
-// `/?action=...`: what a home-screen shortcut (or a notification) asks the app to open. Pure.
+// `/?action=...`: what a home-screen shortcut or a shared photo asks the app to open. Pure.
 
-const LAUNCH_ACTIONS = ['mood', 'task', 'habit'] as const;
+const LAUNCH_ACTIONS = ['mood', 'task', 'habit', 'photo', 'share-failed'] as const;
 export type LaunchAction = (typeof LAUNCH_ACTIONS)[number];
 
 /** The action in `href` (null if none or unknown) and the same address without it; other parameters (?demo=1) stay. */

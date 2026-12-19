@@ -77,6 +77,17 @@ test('an action keeps demo mode, and an unknown action opens nothing', async ({ 
   expect(await address(page)).toBe('/');
 });
 
+test('a share that could not be received says so on the today page', async ({ page }) => {
+  // vercel.json sends POST /share-target here when no service worker answers; an empty inbox ends the same way
+  for (const action of ['share-failed', 'photo']) {
+    await page.goto(`/?action=${action}`);
+    await expect(page.locator('#toastContainer')).toContainText('รับรูปที่แชร์มาไม่ได้');
+    await expect(page.locator('#view-today')).toBeVisible();
+    await expect(page.locator('#modalSharedPhotos')).toBeHidden();
+    expect(await address(page)).toBe('/');
+  }
+});
+
 test('the manifest lists the three shortcuts with icons that exist', async ({ request }) => {
   const manifest = await (await request.get('/manifest.webmanifest')).json();
   expect(manifest.shortcuts.map((s: any) => s.url)).toEqual(['/?action=mood', '/?action=task', '/?action=habit']);
