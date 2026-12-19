@@ -35,6 +35,7 @@ import { initCommandPalette, bindCommandPaletteEvents, bindCommandPaletteKeyEven
 import { initTrackerModal, bindTrackerModalEvents } from "./ui/trackerModal";
 import { initTaskModal, bindTaskModalEvents } from "./ui/taskModal";
 import { initQuickMood, bindQuickMoodEvents } from "./ui/quickMood";
+import { bindHapticsSetting } from "./ui/haptics";
 import { initSharedPhotos, bindSharedPhotosEvents } from "./ui/sharedPhotos";
 import { runLaunchAction } from "./ui/launchActions";
 import { initWeeklyReview, bindWeeklyReviewEvents } from "./ui/weeklyReview";
@@ -681,6 +682,7 @@ export function startApp() {
         // Mood Atlas interactions
         bindMoodEvents();
         bindQuickMoodEvents();
+        bindHapticsSetting();
 
         // Todo view sub-tabs & filters
         bindTodosEvents();
