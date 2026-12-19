@@ -291,6 +291,15 @@
       <section id="view-today" class="view-section space-y-6">
 
         <!-- HERO BANNER: PROMINENT EMOTION OF THE DAY (Requirement #2: อารมณ์เป็นข้อมูลแรกๆที่ควรขึ้นเมื่อกดดูวันต่างๆ) -->
+        <!-- Evening card: after 20:00 with no mood logged (src/ui/eveningCard.ts) -->
+        <div id="eveningCard" class="hidden flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 bg-surface border border-line">
+          <p class="text-[15px] text-ink">วันนี้เป็นยังไงบ้าง</p>
+          <div class="flex gap-2">
+            <button type="button" id="btnEveningSkip" class="min-h-11 px-4 rounded-lg text-[13px] font-medium text-ink-2 hover:bg-paper">ไม่ใช่วันนี้</button>
+            <button type="button" id="btnEveningMood" class="min-h-11 px-4 rounded-lg text-[13px] font-medium border border-line text-ink hover:bg-paper">บันทึก</button>
+          </div>
+        </div>
+
         <div id="dailyEmotionHero" class="rounded-2xl p-4 sm:p-6 border border-line bg-surface transition-all">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="flex items-start sm:items-center gap-4">
