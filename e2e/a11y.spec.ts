@@ -93,6 +93,20 @@ for (const theme of THEMES) {
     await shown('task', '#modalTaskBuilder', () => page.locator('#btnOpenNewTaskModal').click());
   });
 
+  test(`evening card and settings switch, ${theme}`, async ({ page }, testInfo) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.addInitScript((t) => localStorage.setItem('vela_theme_mode', t), theme);
+    await page.clock.setFixedTime(new Date('2026-12-19T21:00:00+07:00'));
+    await page.goto('/');
+    await expect(page.locator('#eveningCard')).toBeVisible();
+    await expectAccessible(page, `evening card/${theme}`, '#eveningCard');
+    await page.screenshot({ path: `screenshots/evening-card-${testInfo.project.name}-${theme}.png` });
+    await page.locator('#btnOpenAuthModal, #btnOpenAuthMobile').filter({ visible: true }).click();
+    await page.locator('#rowHapticsSetting').scrollIntoViewIfNeeded();
+    await expectAccessible(page, `haptics switch/${theme}`, '#modalAuth');
+    await page.screenshot({ path: `screenshots/haptics-switch-${testInfo.project.name}-${theme}.png` });
+  });
+
   test(`quick mood sheet, ${theme}`, async ({ page }, testInfo) => {
     await openDemo(page, theme, '&action=mood');
     await page.locator('[data-quick-emotion="calm"]').click();

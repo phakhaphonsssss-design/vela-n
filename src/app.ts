@@ -35,6 +35,7 @@ import { initCommandPalette, bindCommandPaletteEvents, bindCommandPaletteKeyEven
 import { initTrackerModal, bindTrackerModalEvents } from "./ui/trackerModal";
 import { initTaskModal, bindTaskModalEvents } from "./ui/taskModal";
 import { initQuickMood, bindQuickMoodEvents } from "./ui/quickMood";
+import { bindModalFocus } from "./ui/modalFocus";
 import { bindHapticsSetting } from "./ui/haptics";
 import { initEveningCard, bindEveningCardEvents } from "./ui/eveningCard";
 import { initSharedPhotos, bindSharedPhotosEvents } from "./ui/sharedPhotos";
@@ -686,6 +687,7 @@ export function startApp() {
         bindQuickMoodEvents();
         bindEveningCardEvents();
         bindHapticsSetting();
+        bindModalFocus();
 
         // Todo view sub-tabs & filters
         bindTodosEvents();

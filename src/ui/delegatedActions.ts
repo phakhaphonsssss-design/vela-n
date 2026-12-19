@@ -55,6 +55,7 @@ export function bindDelegatedEvents() {
     if (jumpHubBtn) {
       const targetDate = jumpHubBtn.getAttribute('data-jumpdate-hub');
       ctx.selectDateAndInspect(targetDate, true);
+      document.getElementById('mainViewTitle').focus({ preventScroll: true }); // the pressed day is hidden now
       ctx.showToast(`เปิดดูรายละเอียดของวันที่ ${targetDate}`);
       return;
     }

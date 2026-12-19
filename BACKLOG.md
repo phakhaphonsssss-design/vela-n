@@ -10,7 +10,8 @@
 
 ## วิศวกรรม
 - [ ] ESLint ตอนนี้ตรวจแค่ `firestore.rules` (`eslint.config.mjs` ignore `*.ts` ทั้งหมด) เพิ่ม typescript-eslint ให้ตรวจ `src/`
-- [ ] bundle หลัก ~960 kB (Vite เตือนเกิน 500 kB) ลองแยก chunk (Chart.js, Firebase) ด้วย dynamic import
+- [x] bundle หลัก ~960 kB (Vite เตือนเกิน 500 kB) ลองแยก chunk (Chart.js, Firebase) ด้วย dynamic import (S2-B: ตอนเปิดหน้าวันนี้ 270 → 193 kB gzip)
+- [ ] โหลด Firebase (134 kB gzip) หลังหน้าวันนี้ขึ้นแล้ว: ต้องแก้ auth/sync ใน `app.ts` + `cloudSync.ts` **เจ้าของต้องอนุมัติ**
 - [x] `@firebase/eslint-plugin-security-rules` ใช้เวอร์ชัน `latest` ควร pin เวอร์ชัน · ทำแล้ว 2026-12-13 (0.0.2)
 - [x] `scripts.test` ระบุชื่อไฟล์ตายตัว เปลี่ยนเป็นหา `*.test.ts` อัตโนมัติ กันเทสต์ใหม่ถูกข้ามเงียบๆ (จาก agy Neon review P0) · ทำแล้ว 2026-12-13 (`chore/s0-cleanup`)
 - [x] `.gitignore` กันไฟล์ลับเพิ่ม: `.env.*` (ยกเว้น `!.env.example`), `*.pem`, `*service-account*.json` (จาก agy Neon pre-push P0) · ทำแล้ว 2026-12-13
@@ -39,8 +40,9 @@
 - [ ] deploy เก่า `vela-wine.vercel.app` ยังเปิดอยู่ (bundle เก่า) และยังอยู่ใน Firebase Auth authorized domains: ข้อมูลในเครื่องแยกตามโดเมน ถ้าเปิดทั้ง 2 โดเมนจะเขียน Firestore เดียวกันด้วยโค้ดคนละรุ่น → หลังย้ายมา `vela-n.vercel.app` ครบแล้ว ปิด/redirect โปรเจกต์เก่าและเอาโดเมนออกจาก authorized domains (จาก deploy 2026-12-10)
 - [ ] `playwright.prod.config.ts` (E2E กับ production) ไม่ครอบ Google Sign-In, cloud sync, service worker/ออฟไลน์ และ HTTP header: ผ่านหมดได้ทั้งที่ล็อกอินบนโดเมนใหม่ใช้ไม่ได้ (เกิดจริงตอน deploy แรก) → เพิ่มเช็ค header + SW register (จาก agy Neon deploy review 2026-12-10)
 - [x] ~~P2: contrast `text-zinc-400`, สี tracker นอกโทน, ปุ่มพื้นดำ, สีกราฟ~~ แก้แล้ว 2026-12-11 (`e2e/a11y.spec.ts` กันกลับมา)
-- [ ] `index.html` มี `maximum-scale=1, user-scalable=no` (ซูมไม่ได้): เอาออกได้เมื่อช่องกรอกบนมือถือเป็น 16px ไม่งั้น iPhone จะซูมเองตอนแตะช่อง
-- [ ] ช่องวันในปฏิทินเป็น `<div>` ใช้คีย์บอร์ดเลือกไม่ได้ และหน้าต่าง (modal) ยังไม่กัก focus ไว้ข้างใน
+- [x] `index.html` มี `maximum-scale=1, user-scalable=no` (ซูมไม่ได้): เอาออกได้เมื่อช่องกรอกบนมือถือเป็น 16px ไม่งั้น iPhone จะซูมเองตอนแตะช่อง
+- [ ] ยังกดด้วยคีย์บอร์ดไม่ได้: แถวประวัติอารมณ์ (`data-jumpdate` ใน `views/mood.ts`) และกรอบว่างเพิ่มรูป (`#dropzoneEmptyPhoto`)
+- [x] ช่องวันในปฏิทินเป็น `<div>` ใช้คีย์บอร์ดเลือกไม่ได้ และหน้าต่าง (modal) ยังไม่กัก focus ไว้ข้างใน
 - [ ] pixel diff ของภาพหน้าจอ: ฟอนต์ Windows กับ Linux ใน CI ต่างกัน ต้องทำ baseline จาก CI เท่านั้น
 - [ ] self-host ฟอนต์ IBM Plex (ไฟล์ `.woff2` ใน `public/` หรือ `@fontsource`): ออฟไลน์ได้ฟอนต์จริง และ E2E/ภาพหน้าจอใน CI ที่ตัดเน็ตจะใช้ฟอนต์จริง แทนฟอนต์สำรอง (จาก agy Neon review S0)
 - [ ] E2E `clear all inside demo` ยังรอ `waitForTimeout(300)`: เปลี่ยนเป็น spy `IDBObjectStore.prototype.clear` / `delete` แล้วตรวจว่าโหมดตัวอย่างไม่เรียกเลย (จาก agy Neon review S0)

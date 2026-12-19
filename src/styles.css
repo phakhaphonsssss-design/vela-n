@@ -227,7 +227,43 @@ button:active:not(:disabled) {
   }
 }
 
-button:focus-visible, input:focus-visible, select:focus-visible {
+/* iPhone zooms the page by itself when a field smaller than 16px gets focus */
+@media (max-width: 1023px), (pointer: coarse) {
+  input:not([type="checkbox"]), select, textarea {
+    font-size: 16px;
+  }
+}
+
+/* No room for the picker icon in the phone header: the whole field opens the picker instead */
+.date-compact {
+  position: relative;
+}
+
+.date-compact::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+}
+
+/* The page can be pinch-zoomed; quick double taps (+ buttons) must not zoom it */
+button, input, select, label {
+  touch-action: manipulation;
+}
+
+/* Focused by script so a keyboard or screen reader continues from there */
+[id^="modal"] > div:focus, #mainViewTitle:focus {
+  outline: none;
+}
+
+.cal-day:focus-visible, [data-open-lightbox]:focus-visible {
+  outline-offset: -2px; /* their boxes clip anything outside */
+}
+
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: 2px solid var(--vela-focus);
   outline-offset: 2px;
 }

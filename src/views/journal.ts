@@ -104,12 +104,14 @@ export function renderDailyPhotoMemories() {
   }
 
   grid.innerHTML = dayPhotos.map(p => `
-    <div class="group relative rounded-2xl overflow-hidden border border-line bg-paper aspect-square cursor-pointer" data-open-lightbox="${p.id}">
+    <div class="group relative rounded-2xl overflow-hidden border border-line bg-paper aspect-square">
+      <button type="button" data-open-lightbox="${p.id}" aria-label="เปิดรูป ${p.caption || p.time || ''}" class="absolute inset-0 w-full h-full text-left">
       <img src="${p.dataUrl}" alt="${p.caption || 'Memory'}" class="w-full h-full object-cover " />
       <div class="absolute inset-x-0 bottom-0 bg-black/60 p-2.5 text-white">
         <p class="text-xs font-semibold truncate">${p.caption || 'ภาพความทรงจำ'}</p>
         <p class="text-xs tabular-nums">${p.time || ''}</p>
       </div>
+      </button>
       <button type="button" data-del-photo="${p.id}" aria-label="ลบรูปนี้" class="tap-target absolute top-2 right-2 w-7 h-7 rounded-full bg-black/60 text-white text-xs lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 hover:bg-danger transition flex items-center justify-center" title="ลบรูปนี้">✕</button>
     </div>
   `).join('') + `
