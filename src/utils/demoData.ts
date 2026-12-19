@@ -1,9 +1,11 @@
-import { addDaysISO, type LifeOsCloudPayload } from './lifeMetrics';
+import { EMOTION_BY_ID } from '../data/emotions';
+import { addDaysISO, parseDateISO, type LifeOsCloudPayload } from './lifeMetrics';
 
 /**
- * Generates a deterministic, realistic 14-day Thai demo dataset anchored to `todayIso`
+ * Generates a deterministic, realistic 12-week Thai demo dataset anchored to `todayIso`
  * so first-time users can preview rich heatmaps, flexible streaks, Spider Graph,
  * mood correlations, and Weekly Review without modifying their personal data.
+ * The last 14 days are written by hand; the 70 before them come from addEarlierDays.
  */
 export function buildDemoDataset(todayIso: string): LifeOsCloudPayload {
   const trackers = [
@@ -78,6 +80,8 @@ export function buildDemoDataset(todayIso: string): LifeOsCloudPayload {
     };
     dayUpdatedAt[dateKey] = now - (13 - i) * 3600 * 1000;
   }
+
+  addEarlierDays(todayIso, logs, moods);
 
   // Mark 4 days ago as a Rest Day to demonstrate streak protection
   const restDays = [addDaysISO(todayIso, -4)];
@@ -159,4 +163,45 @@ export function buildDemoDataset(todayIso: string): LifeOsCloudPayload {
     onboardingDone: true,
     dayUpdatedAt,
   };
+}
+
+const EARLIER_EMOTIONS = [
+  'stressed', 'anxious', 'tired', 'drained', 'calm', 'relaxed', 'content', 'balanced', 'thoughtful',
+  'focused', 'motivated', 'optimistic', 'grateful', 'peaceful', 'serene', 'joyful', 'proud', 'confident',
+].filter((id) => EMOTION_BY_ID[id]);
+
+/**
+ * Days 84-15 back, with patterns the insight engine should find (docs/specs/insights.md): better mood on days with
+ * exercise and after longer sleep, better mood the day after reading, less energy on Mondays. Same numbers every time.
+ */
+function addEarlierDays(todayIso: string, logs: LifeOsCloudPayload['logs'], moods: LifeOsCloudPayload['moods']) {
+  let seed = 7;
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  let readYesterday = 20;
+  for (let back = 83; back >= 14; back--) {
+    const dateKey = addDaysISO(todayIso, -back);
+    const sleep = 5.5 + Math.round(rnd() * 6) / 2;
+    const exercise = rnd() < 0.5 ? 45 : rnd() < 0.5 ? 15 : 0;
+    const reading = 10 + Math.round(rnd() * 3) * 10;
+    const isMonday = parseDateISO(dateKey).getDay() === 1;
+    const wantedMood = 3 + (exercise >= 45 ? 0.7 : -0.7) + (sleep - 7) * 0.7 + (readYesterday - 25) * 0.1 + (rnd() - 0.5) * 0.6;
+    const wantedEnergy = isMonday ? 1 : 3.4 + (rnd() - 0.5);
+
+    logs[dateKey] = {
+      sleep,
+      reading,
+      water: 5 + Math.round(rnd() * 4),
+      mindfulness: 15 + Math.round(rnd() * 4) * 15,
+      energy: isMonday ? 5 : 6 + Math.round(rnd() * 3),
+      ...(exercise ? { exercise } : {}),
+    };
+    const emotion = EARLIER_EMOTIONS.map((id) => EMOTION_BY_ID[id])
+      .map((e) => ({ e, off: 2 * Math.abs(e.valence - wantedMood) + Math.abs(e.energy - wantedEnergy) + rnd() * 0.4 }))
+      .sort((a, b) => a.off - b.off)[0].e;
+    moods[dateKey] = [{ id: `demo_mood_back_${back}`, emotionId: emotion.id, emoId: emotion.id, quadrant: emotion.quadrant, time: '20:30', contexts: [], note: '' }];
+    readYesterday = reading;
+  }
 }

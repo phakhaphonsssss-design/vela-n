@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { addDaysISO, parseDateISO } from '../utils/dates';
+import { buildDemoDataset } from '../utils/demoData';
 import { buildDailyTable, firstDayUsed, goalReached, type InsightState } from './dailyTable';
 import { computeInsights, topInsights, type FoundInsight, type Insight, type InsightKind } from './engine';
 import { chanceOfCorrelation, dayToDayLikeness, spearman, tTwoSided } from './stats';
@@ -215,4 +216,15 @@ test('self-rated energy never explains mood, and the state is not changed', () =
   const before = JSON.stringify(state);
   assert.deepEqual(computeInsights(state, days, TODAY).map((i) => i.kind), ['weekday']);
   assert.equal(JSON.stringify(state), before);
+});
+
+test('demo data shows every kind, whatever weekday it is opened on', () => {
+  for (let k = 0; k < 7; k++) {
+    const today = addDaysISO(TODAY, k);
+    const demo = buildDemoDataset(today) as InsightState;
+    const all = computeInsights(demo, Array.from({ length: 90 }, (_, i) => addDaysISO(today, i - 90)), today);
+    const kinds = new Set(all.filter((i) => i.status === 'found' && i.confidence !== 'unsure').map((i) => i.kind));
+    assert.deepEqual([...kinds].sort(), ['amount', 'goal', 'weekday', 'yesterday'], today);
+    assert.equal(topInsights(all).length, 3, today);
+  }
 });
