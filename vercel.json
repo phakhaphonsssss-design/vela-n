@@ -3,6 +3,13 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/share-target",
+      "destination": "/?action=share-failed",
+      "statusCode": 303
+    }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",
