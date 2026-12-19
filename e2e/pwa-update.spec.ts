@@ -16,7 +16,9 @@ const DRAFT = 'ข้อความที่พิมพ์ค้างอย�
 
 type Site = { url: string; deploy: () => void };
 
-const test = base.extend<{ site: Site }>({
+const test = base.extend<{ site: Site; blockExternal: void }>({
+  // Not context.route(): while it is on, a new service worker hangs in "activating" and Reload may never finish
+  blockExternal: [async ({}, use) => use(), { auto: true }],
   site: async ({}, use) => {
     let version = 1;
     const server = createServer(async (req, res) => {
@@ -44,7 +46,11 @@ const test = base.extend<{ site: Site }>({
     await new Promise((resolve) => server.close(resolve));
   },
 });
-test.use({ serviceWorkers: 'allow' });
+test.use({
+  serviceWorkers: 'allow',
+  // Same goal as blockExternal in fixtures.ts (no internet), done by the browser's DNS instead
+  launchOptions: { args: ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost , EXCLUDE 127.0.0.1'] },
+});
 
 function updateBar(page: Page) {
   return page.locator('#appUpdateBar');
