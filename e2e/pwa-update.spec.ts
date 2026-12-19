@@ -1,68 +1,12 @@
-import { test as base, expect, type Page } from './fixtures';
-import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { extname, join, normalize } from 'node:path';
-import type { AddressInfo } from 'node:net';
+import { test, expect, openControlled, type Page } from './pwaSite';
 
 // A new deploy must never reload the app by itself (half-typed text would be lost): it shows a bar and waits for
-// the user. Uses the real service worker, so each test serves dist/ from its own little server that can "deploy".
+// the user. Uses the real service worker (see pwaSite.ts).
 
-const DIST = join(process.cwd(), 'dist');
-const TYPES: Record<string, string> = {
-  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png',
-  '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2',
-};
 const DRAFT = 'ข้อความที่พิมพ์ค้างอยู่';
-
-type Site = { url: string; deploy: () => void };
-
-const test = base.extend<{ site: Site; blockExternal: void }>({
-  // Not context.route(): while it is on, a new service worker hangs in "activating" and Reload may never finish
-  blockExternal: [async ({}, use) => use(), { auto: true }],
-  site: async ({}, use) => {
-    let version = 1;
-    const server = createServer(async (req, res) => {
-      const path = new URL(req.url!, 'http://x').pathname;
-      const file = normalize(join(DIST, path === '/' ? 'index.html' : path));
-      try {
-        if (!file.startsWith(DIST)) throw new Error('outside dist');
-        let body: Buffer | string = await readFile(file);
-        if (file.endsWith('index.html')) {
-          body = body.toString().replace('<head>', `<head><meta name="e2e-version" content="${version}">`);
-        } else if (file.endsWith('sw.js')) {
-          // A changed precache revision is what a real deploy looks like to the browser
-          body = body.toString().replace(/(url:"index\.html",revision:")/, `$1v${version}-`);
-          if (!body.includes(`"v${version}-`)) throw new Error('sw.js format changed: update this test');
-        }
-        res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
-        res.end(body);
-      } catch {
-        res.writeHead(404).end();
-      }
-    });
-    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-    await use({ url: `http://localhost:${(server.address() as AddressInfo).port}/`, deploy: () => { version++; } });
-    server.closeAllConnections();
-    await new Promise((resolve) => server.close(resolve));
-  },
-});
-test.use({
-  serviceWorkers: 'allow',
-  // Same goal as blockExternal in fixtures.ts (no internet), done by the browser's DNS instead
-  launchOptions: { args: ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost , EXCLUDE 127.0.0.1'] },
-});
 
 function updateBar(page: Page) {
   return page.locator('#appUpdateBar');
-}
-
-/** Open the app the way a returning user does: already controlled by the installed service worker. */
-async function openControlled(page: Page, url: string) {
-  await page.goto(url);
-  await page.evaluate(() => navigator.serviceWorker.ready.then(() => {}));
-  await page.reload();
-  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
-  await expect(page.locator('#view-today')).toBeVisible();
 }
 
 async function typeDraft(page: Page) {
