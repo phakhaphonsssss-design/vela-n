@@ -120,6 +120,25 @@ export function renderMoodAtlasView() {
   }).join('');
 }
 
+/** Save a mood check-in on the selected day. */
+export function addMoodCheckIn(emoId: string, note: string, contexts: string[] = []) {
+  const dStr = ctx.state.selectedDate;
+  if (!ctx.state.moods[dStr]) ctx.state.moods[dStr] = [];
+  const emo = EMOTION_BY_ID[emoId] || EMOTION_BY_ID.inspired;
+  ctx.state.moods[dStr].push({
+    id: 'md_' + Date.now(),
+    emotionId: emoId,
+    emoId,
+    quadrant: emo.quadrant,
+    note: note || 'เช็คอินความรู้สึกประจำวัน',
+    contexts,
+    time: new Date().toTimeString().slice(0, 5)
+  });
+  ctx.saveState(false, { dirtyDate: dStr, syncRoot: false });
+  ctx.renderAll();
+  ctx.showToast(`บันทึกอารมณ์ "${emo.emoji} ${emo.th}" ลงวันที่ ${dStr} แล้ว!`);
+}
+
 export function bindMoodEvents() {
   // Mood Atlas interactions
   document.querySelectorAll('.qfilter-btn').forEach(btn => {
@@ -143,24 +162,9 @@ export function bindMoodEvents() {
   });
 
   document.getElementById('btnCommitMoodLog').addEventListener('click', () => {
-    const dStr = ctx.state.selectedDate;
-    if (!ctx.state.moods[dStr]) ctx.state.moods[dStr] = [];
-    const note = (document.getElementById('inputMoodNote') as HTMLInputElement).value.trim();
-    const nowTime = new Date().toTimeString().slice(0, 5);
-    const emoId = ctx.state.selectedEmotionDraft || 'inspired';
-    const emo = EMOTION_BY_ID[emoId] || EMOTION_BY_ID.inspired;
-    ctx.state.moods[dStr].push({
-      id: 'md_' + Date.now(),
-      emotionId: emoId,
-      emoId,
-      quadrant: emo.quadrant,
-      note: note || 'เช็คอินความรู้สึกประจำวัน',
-      contexts: [...ctx.state.selectedMoodContexts],
-      time: nowTime
-    });
-    (document.getElementById('inputMoodNote') as HTMLInputElement).value = '';
-    ctx.saveState(false, { dirtyDate: dStr, syncRoot: false });
-    ctx.renderAll();
-    ctx.showToast(`บันทึกอารมณ์ "${emo.emoji} ${emo.th}" ลงวันที่ ${dStr} แล้ว!`);
+    const noteInput = document.getElementById('inputMoodNote') as HTMLInputElement;
+    const note = noteInput.value.trim();
+    noteInput.value = '';
+    addMoodCheckIn(ctx.state.selectedEmotionDraft || 'inspired', note, [...ctx.state.selectedMoodContexts]);
   });
 }

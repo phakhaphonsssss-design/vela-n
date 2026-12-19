@@ -34,6 +34,9 @@ import { initDataExport, bindDataExportEvents } from "./ui/dataExport";
 import { initCommandPalette, bindCommandPaletteEvents, bindCommandPaletteKeyEvents } from "./ui/commandPalette";
 import { initTrackerModal, bindTrackerModalEvents } from "./ui/trackerModal";
 import { initTaskModal, bindTaskModalEvents } from "./ui/taskModal";
+import { initQuickMood, bindQuickMoodEvents } from "./ui/quickMood";
+import { initSharedPhotos, bindSharedPhotosEvents } from "./ui/sharedPhotos";
+import { runLaunchAction } from "./ui/launchActions";
 import { initWeeklyReview, bindWeeklyReviewEvents } from "./ui/weeklyReview";
 
 export function startApp() {
@@ -203,6 +206,8 @@ export function startApp() {
       initCommandPalette(ctx);
       initTrackerModal(ctx);
       initTaskModal(ctx);
+      initQuickMood(ctx);
+      initSharedPhotos(ctx);
 
       function saveState(skipCloud = false, syncOpts: {
         dirtyDate?: string;
@@ -675,6 +680,7 @@ export function startApp() {
 
         // Mood Atlas interactions
         bindMoodEvents();
+        bindQuickMoodEvents();
 
         // Todo view sub-tabs & filters
         bindTodosEvents();
@@ -696,6 +702,7 @@ export function startApp() {
 
         // Photo Memories Upload, Paste, Drag-and-Drop
         bindPhotoEvents();
+        bindSharedPhotosEvents();
 
         // Lightbox Modal Controls
         bindLightboxEvents();
@@ -915,6 +922,9 @@ export function startApp() {
 
         // Hydrate local photos from IndexedDB (never bloats localStorage 5MB quota)
         hydrateLocalPhotos();
+
+        // Opened from a home-screen shortcut or with a shared photo: /?action=...
+        runLaunchAction(ctx);
 
         cloudSync.onAuthChange(async (user) => {
           if (unsubscribeCloudState) {

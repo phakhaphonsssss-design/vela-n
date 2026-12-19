@@ -6,6 +6,10 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     VitePWA({
+      // The service worker is src/sw.ts, built to /sw.js (installed apps already use that address)
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
       registerType: 'prompt', // the user presses Reload (src/ui/appUpdate.ts); never reload by itself
       includeAssets: ['icon-128.png', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'],
       manifest: {
@@ -19,6 +23,19 @@ export default defineConfig({
         display: 'standalone',
         start_url: '/',
         scope: '/',
+        // Long-press the app icon (Android and desktop; iPhone ignores these). Handled by src/ui/launchActions.ts
+        shortcuts: [
+          { name: 'บันทึกอารมณ์', url: '/?action=mood', icons: [{ src: '/shortcut-mood.png', sizes: '96x96', type: 'image/png' }] },
+          { name: 'เพิ่มงาน', url: '/?action=task', icons: [{ src: '/shortcut-task.png', sizes: '96x96', type: 'image/png' }] },
+          { name: 'บันทึกนิสัย', url: '/?action=habit', icons: [{ src: '/shortcut-habit.png', sizes: '96x96', type: 'image/png' }] },
+        ],
+        // Android share sheet, photos only. Received by src/sw.ts (src/utils/shareInbox.ts)
+        share_target: {
+          action: '/share-target',
+          method: 'POST',
+          enctype: 'multipart/form-data',
+          params: { files: [{ name: 'photos', accept: ['image/*'] }] },
+        },
         icons: [
           {
             src: '/icon-192.png',
@@ -34,39 +51,10 @@ export default defineConfig({
           },
         ],
       },
-      workbox: {
+      injectManifest: {
+        rollupFormat: 'iife', // registered as a classic script
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'google-fonts-cache',
-              expiration: {
-                maxEntries: 12,
-                maxAgeSeconds: 60 * 60 * 24 * 365,
-              },
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
-            },
-          },
-          {
-            urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'gstatic-fonts-cache',
-              expiration: {
-                maxEntries: 20,
-                maxAgeSeconds: 60 * 60 * 24 * 365,
-              },
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
-            },
-          },
-        ],
       },
       devOptions: {
         enabled: true,

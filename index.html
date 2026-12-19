@@ -325,7 +325,7 @@
         <div class="flex flex-col lg:grid lg:grid-cols-12 lg:grid-rows-[auto_auto_1fr] gap-6">
 
           <!-- Block 1: Daily Trackers (Mobile #1, Desktop Left Row 1) -->
-          <div class="order-1 lg:order-none lg:col-span-7 lg:col-start-1 lg:row-start-1 space-y-4">
+          <div id="dailyTrackersSection" class="order-1 lg:order-none lg:col-span-7 lg:col-start-1 lg:row-start-1 space-y-4 scroll-mt-20">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="text-[17px] leading-[1.45] font-medium text-ink flex flex-wrap items-center gap-2">
@@ -989,6 +989,35 @@
   <!-- ========================================================= -->
   <!-- MODAL 2: NEW TASK / RECURRING ROUTINE MODAL (Todoist)     -->
   <!-- ========================================================= -->
+  <!-- Quick mood sheet (home-screen shortcut) -->
+  <div id="modalQuickMood" role="dialog" aria-modal="true" aria-labelledby="quickMoodTitle" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 p-4">
+    <form id="formQuickMood" class="bg-surface border border-line rounded-2xl max-w-md w-full max-h-full overflow-y-auto p-4 sm:p-6 space-y-4 shadow-lg">
+      <div class="flex items-center justify-between">
+        <h3 id="quickMoodTitle" tabindex="-1" class="text-[17px] leading-[1.45] font-semibold text-ink outline-none">ตอนนี้รู้สึกอย่างไร</h3>
+        <button type="button" id="btnCloseQuickMood" aria-label="ปิด" class="w-11 h-11 -mr-2 shrink-0 rounded-lg text-ink-2 hover:bg-paper hover:text-ink flex items-center justify-center">✕</button>
+      </div>
+      <div id="quickMoodOptions" class="grid grid-cols-3 gap-2"></div>
+      <input type="text" id="inputQuickMoodNote" aria-label="บันทึกสั้นๆ" placeholder="เพราะอะไรถึงรู้สึกแบบนี้ (ไม่บังคับ)" class="w-full min-h-11 text-base bg-paper text-ink border border-line rounded-lg px-3 py-2 placeholder:text-ink-2" />
+      <div class="flex items-center gap-2">
+        <button type="button" id="btnQuickMoodAll" class="min-h-11 px-4 rounded-lg text-[13px] font-medium border border-line text-ink hover:bg-paper">ดูอารมณ์ทั้งหมด</button>
+        <button type="submit" id="btnSaveQuickMood" class="min-h-11 flex-1 px-4 rounded-lg text-[15px] font-semibold bg-focus text-white dark:text-zinc-950 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed">บันทึกอารมณ์</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Photos shared from another app: confirm before saving -->
+  <div id="modalSharedPhotos" role="dialog" aria-modal="true" aria-labelledby="sharedPhotosTitle" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/60 p-4">
+    <form id="formSharedPhotos" class="bg-surface border border-line rounded-2xl max-w-md w-full max-h-full overflow-y-auto p-4 sm:p-6 space-y-4 shadow-lg">
+      <h3 id="sharedPhotosTitle" tabindex="-1" class="text-[17px] leading-[1.45] font-semibold text-ink outline-none">เพิ่มรูปลงวันนี้</h3>
+      <div id="sharedPhotosPreview" class="grid grid-cols-3 gap-2"></div>
+      <input type="text" id="inputSharedPhotosCaption" aria-label="คำบรรยายภาพ" maxlength="300" placeholder="เขียนคำบรรยายภาพ (ไม่บังคับ)" class="w-full min-h-11 text-base bg-paper text-ink border border-line rounded-lg px-3 py-2 placeholder:text-ink-2" />
+      <div class="flex items-center gap-2">
+        <button type="button" id="btnCancelSharedPhotos" class="min-h-11 px-4 rounded-lg text-[13px] font-medium border border-line text-ink hover:bg-paper">ไม่บันทึก</button>
+        <button type="submit" id="btnSaveSharedPhotos" class="min-h-11 flex-1 px-4 rounded-lg text-[15px] font-semibold bg-focus text-white dark:text-zinc-950 hover:opacity-90">บันทึก</button>
+      </div>
+    </form>
+  </div>
+
   <div id="modalTaskBuilder" role="dialog" aria-modal="true" aria-label="เพิ่มงานหรือกิจวัตร" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
     <div class="bg-surface border border-line rounded-2xl max-w-md w-full p-6 space-y-4 shadow-lg">
       <div class="flex items-center justify-between">
