@@ -1,6 +1,7 @@
 // Mood view: emotion atlas, quadrant filter, context tags and mood check-in.
 import type { AppCtx } from '../appContext';
 import { EMOTION_BY_ID, EMOTION_QUADRANTS } from '../data/emotions';
+import { buzz } from '../ui/haptics';
 import { getTodayISO, addDaysISO } from '../utils/dates';
 
 let ctx: AppCtx;
@@ -135,6 +136,7 @@ export function addMoodCheckIn(emoId: string, note: string, contexts: string[] =
     time: new Date().toTimeString().slice(0, 5)
   });
   ctx.saveState(false, { dirtyDate: dStr, syncRoot: false });
+  buzz();
   ctx.renderAll();
   ctx.showToast(`บันทึกอารมณ์ "${emo.emoji} ${emo.th}" ลงวันที่ ${dStr} แล้ว!`);
 }

@@ -3,6 +3,7 @@ import type { AppCtx } from '../appContext';
 import { doesRoutineApplyOnDate } from '../utils/routines';
 import { saveUndoSnapshot } from './toast';
 import { openSafetyConfirm } from './confirmModal';
+import { buzz } from './haptics';
 
 let ctx: AppCtx;
 
@@ -60,10 +61,14 @@ export function toggleTaskCompletion(taskId, isRoutine, dateStr) {
     if (rt) {
       if (!rt.completedDates) rt.completedDates = {};
       rt.completedDates[dateStr] = !rt.completedDates[dateStr];
+      if (rt.completedDates[dateStr]) buzz();
     }
   } else {
     const td = ctx.state.todos.find(t => t.id === taskId);
-    if (td) td.completed = !td.completed;
+    if (td) {
+      td.completed = !td.completed;
+      if (td.completed) buzz();
+    }
   }
   ctx.saveState();
   ctx.renderAll();

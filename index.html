@@ -2,7 +2,7 @@
 <html lang="th" class="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VELA · เวลาและสมดุลชีวิต</title>
   <meta name="description" content="พื้นที่จัดการชีวิตประจำวัน บันทึกเวลา อารมณ์ นิสัย เป้าหมาย และความทรงจำ พร้อมซิงค์ข้อมูลผ่าน Firebase Cloud" />
   <meta property="og:title" content="VELA · เวลาและสมดุลชีวิต" />
@@ -188,7 +188,7 @@
       </div>
     </div>
     <div class="flex items-center gap-1 shrink-0">
-      <input type="date" id="inputMobileDate" aria-label="เลือกวันที่" class="text-xs tabular-nums bg-surface border border-line rounded-lg px-2 h-11 w-[118px]" />
+      <input type="date" id="inputMobileDate" aria-label="เลือกวันที่" class="date-compact text-center tabular-nums bg-surface border border-line rounded-lg px-2 h-11 w-[118px]" />
       <button type="button" id="btnOpenCommandMobile" aria-label="ค้นหา" class="w-11 h-11 flex items-center justify-center rounded-lg text-ink hover:bg-paper shrink-0" title="ค้นหา">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
       </button>
@@ -220,7 +220,7 @@
                 <button type="button" data-quickday="-2" class="px-2.5 py-1 min-h-11 lg:min-h-0 rounded-full text-xs font-medium bg-surface border border-line hover:bg-paper">2 วันก่อน</button>
               </div>
             </div>
-            <h2 id="mainViewTitle" class="text-[22px] leading-[1.35] font-semibold mt-1">วันนี้</h2>
+            <h2 id="mainViewTitle" tabindex="-1" class="text-[22px] leading-[1.35] font-semibold mt-1">วันนี้</h2>
           </div>
 
           <div class="flex flex-wrap xl:flex-nowrap items-center gap-2 shrink-0">
@@ -291,6 +291,15 @@
       <section id="view-today" class="view-section space-y-6">
 
         <!-- HERO BANNER: PROMINENT EMOTION OF THE DAY (Requirement #2: อารมณ์เป็นข้อมูลแรกๆที่ควรขึ้นเมื่อกดดูวันต่างๆ) -->
+        <!-- Evening card: after 20:00 with no mood logged (src/ui/eveningCard.ts) -->
+        <div id="eveningCard" class="hidden flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 bg-surface border border-line">
+          <p class="text-[15px] text-ink">วันนี้เป็นยังไงบ้าง</p>
+          <div class="flex gap-2">
+            <button type="button" id="btnEveningSkip" class="min-h-11 px-4 rounded-lg text-[13px] font-medium text-ink-2 hover:bg-paper">ไม่ใช่วันนี้</button>
+            <button type="button" id="btnEveningMood" class="min-h-11 px-4 rounded-lg text-[13px] font-medium border border-line text-ink hover:bg-paper">บันทึก</button>
+          </div>
+        </div>
+
         <div id="dailyEmotionHero" class="rounded-2xl p-4 sm:p-6 border border-line bg-surface transition-all">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="flex items-start sm:items-center gap-4">
@@ -1159,6 +1168,10 @@
             นำเข้าไฟล์สำรอง
           </button>
         </div>
+        <label id="rowHapticsSetting" class="hidden min-h-11 px-3 rounded-2xl border border-line items-center justify-between gap-3 cursor-pointer">
+          <span class="text-[13px] font-medium text-ink">สั่นเมื่อบันทึก</span>
+          <input type="checkbox" role="switch" id="chkHaptics" class="w-5 h-5 accent-focus" />
+        </label>
         <div class="p-3 rounded-2xl border border-line flex items-center justify-between gap-3">
           <div class="min-w-0">
             <p class="text-[13px] font-medium text-ink">ล้างข้อมูลทั้งหมด</p>

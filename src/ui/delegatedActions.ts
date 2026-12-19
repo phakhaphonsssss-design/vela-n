@@ -10,6 +10,7 @@ import { renderDailyPhotoMemories } from '../views/journal';
 import { openWeeklyReviewModal } from './weeklyReview';
 import { handleOnboardToggleClick, handleOnboardChange } from './onboarding';
 import { openTaskModal } from './taskModal';
+import { buzz } from './haptics';
 import { openTrackerModal } from './trackerModal';
 import { toggleTaskCompletion, deleteTaskItem } from './taskActions';
 import { handleOpenLightboxClick } from './lightbox';
@@ -54,6 +55,7 @@ export function bindDelegatedEvents() {
     if (jumpHubBtn) {
       const targetDate = jumpHubBtn.getAttribute('data-jumpdate-hub');
       ctx.selectDateAndInspect(targetDate, true);
+      document.getElementById('mainViewTitle').focus({ preventScroll: true }); // the pressed day is hidden now
       ctx.showToast(`เปิดดูรายละเอียดของวันที่ ${targetDate}`);
       return;
     }
@@ -69,6 +71,7 @@ export function bindDelegatedEvents() {
         ctx.saveState(false, { dirtyDate: ctx.state.selectedDate, syncRoot: false });
         renderTodayHubFast();
         if (ctx.state.logs[ctx.state.selectedDate][trId] >= tr.target) {
+          buzz();
           ctx.showToast(`ทำเป้าหมาย "${tr.name}" ครบ ${tr.target} ${tr.unit} แล้ว!`);
         }
       }
@@ -96,6 +99,7 @@ export function bindDelegatedEvents() {
         if (!ctx.state.logs[ctx.state.selectedDate]) ctx.state.logs[ctx.state.selectedDate] = {};
         const cur = Number(ctx.state.logs[ctx.state.selectedDate][trId] || 0);
         ctx.state.logs[ctx.state.selectedDate][trId] = +(cur + (tr.step || 1)).toFixed(1);
+        buzz();
         ctx.saveState(false, { dirtyDate: ctx.state.selectedDate, syncRoot: false });
         renderTodayHubFast();
       }

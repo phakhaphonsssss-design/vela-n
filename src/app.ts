@@ -35,6 +35,9 @@ import { initCommandPalette, bindCommandPaletteEvents, bindCommandPaletteKeyEven
 import { initTrackerModal, bindTrackerModalEvents } from "./ui/trackerModal";
 import { initTaskModal, bindTaskModalEvents } from "./ui/taskModal";
 import { initQuickMood, bindQuickMoodEvents } from "./ui/quickMood";
+import { bindModalFocus } from "./ui/modalFocus";
+import { bindHapticsSetting } from "./ui/haptics";
+import { initEveningCard, bindEveningCardEvents } from "./ui/eveningCard";
 import { initSharedPhotos, bindSharedPhotosEvents } from "./ui/sharedPhotos";
 import { runLaunchAction } from "./ui/launchActions";
 import { initWeeklyReview, bindWeeklyReviewEvents } from "./ui/weeklyReview";
@@ -208,6 +211,7 @@ export function startApp() {
       initTaskModal(ctx);
       initQuickMood(ctx);
       initSharedPhotos(ctx);
+      initEveningCard(ctx);
 
       function saveState(skipCloud = false, syncOpts: {
         dirtyDate?: string;
@@ -681,6 +685,9 @@ export function startApp() {
         // Mood Atlas interactions
         bindMoodEvents();
         bindQuickMoodEvents();
+        bindEveningCardEvents();
+        bindHapticsSetting();
+        bindModalFocus();
 
         // Todo view sub-tabs & filters
         bindTodosEvents();

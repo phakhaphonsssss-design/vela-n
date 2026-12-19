@@ -10,6 +10,7 @@ import {
   renderHeaderAndSidebarBadges, renderDailyEmotionHero, renderDailyTrackersHub,
   renderWelcomeAndDemoBanners, applySectionCollapsePrefs, renderHubTodos,
 } from './views/today';
+import { renderEveningCard } from './ui/eveningCard';
 import { renderDailyPhotoMemories, renderDailyReflectionCard, renderPresetLibraryModal } from './views/journal';
 
 let ctx: AppCtx;
@@ -29,6 +30,7 @@ export function renderAll() {
   renderHeaderAndSidebarBadges();
   renderWelcomeAndDemoBanners();
   applySectionCollapsePrefs();
+  renderEveningCard();
   renderDailyEmotionHero();
   renderDailyTrackersHub();
   renderHubTodos();

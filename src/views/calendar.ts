@@ -87,13 +87,14 @@ export function renderCalendarView() {
       ).join('');
 
       cells.push(`
-        <div data-jumpdate-hub="${dStr}" class="min-h-16 sm:min-h-[112px] p-1.5 sm:p-2 border-b border-r border-line cursor-pointer hover:bg-paper transition flex flex-col justify-between ${!inMonth ? 'bg-paper text-ink-2' : ''} ${isSelected ? 'ring-2 ring-inset ring-focus' : ''}">
+        <button type="button" data-jumpdate-hub="${dStr}" tabindex="-1" ${isToday ? 'aria-current="date"' : ''} class="cal-day relative min-w-0 text-left min-h-16 sm:min-h-[112px] p-1.5 sm:p-2 border-b border-r border-line cursor-pointer hover:bg-paper transition flex flex-col justify-between ${!inMonth ? 'bg-paper text-ink-2' : ''} ${isSelected ? 'ring-2 ring-inset ring-focus' : ''}">
+          ${dayLabel(dStr, [topMood && showMood ? topMood.th : '', tasks.length ? `${tasks.length} งาน` : ''])}
           <div class="flex items-center justify-between">
-            <span class="text-xs tabular-nums ${isToday ? 'w-6 h-6 rounded-full bg-focus text-white dark:text-zinc-950 flex items-center justify-center font-semibold' : 'text-ink-2'}">${cellDate.getDate()}</span>
+            <span aria-hidden="true" class="text-xs tabular-nums ${isToday ? 'w-6 h-6 rounded-full bg-focus text-white dark:text-zinc-950 flex items-center justify-center font-semibold' : 'text-ink-2'}">${cellDate.getDate()}</span>
             <div class="flex items-center gap-1">
               ${showPhotos && ctx.state.photos && ctx.state.photos[dStr] && ctx.state.photos[dStr].length ? `<span class="hidden sm:inline text-xs tabular-nums px-1.5 py-0.5 rounded bg-paper text-ink-2">${ctx.state.photos[dStr].length} รูป</span>` : ''}
               ${habitBadge}
-              ${showMood && topMood ? `<span class="text-sm" title="${topMood.th}">${topMood.emoji}</span>` : ''}
+              ${showMood && topMood ? `<span aria-hidden="true" class="text-sm" title="${topMood.th}">${topMood.emoji}</span>` : ''}
             </div>
           </div>
           ${showPhotos && ctx.state.photos && ctx.state.photos[dStr] && ctx.state.photos[dStr].length ? `
@@ -106,7 +107,7 @@ export function renderCalendarView() {
             ${taskPills}
             ${tasks.length > 3 ? `<div class="text-xs tabular-nums text-ink-2 pl-1">+ อีก ${tasks.length - 3} รายการ</div>` : ''}
           </div>
-        </div>
+        </button>
       `);
     }
 
@@ -133,10 +134,11 @@ export function renderCalendarView() {
       const topMood = (ctx.state.moods[d] && ctx.state.moods[d].length) ? EMOTION_BY_ID[ctx.state.moods[d][ctx.state.moods[d].length - 1].emotionId] : null;
       const isSel = d === ctx.state.selectedDate;
       return `
-        <div data-jumpdate-hub="${d}" class="p-3 text-center border-b border-l border-line cursor-pointer hover:bg-paper ${isSel ? 'bg-focus/10' : ''}">
-          <div class="text-xs font-bold">${formatShortDayMonth(d)}</div>
+        <button type="button" data-jumpdate-hub="${d}" tabindex="-1" ${d === getTodayISO() ? 'aria-current="date"' : ''} class="cal-day relative p-3 text-center border-b border-l border-line cursor-pointer hover:bg-paper ${isSel ? 'bg-focus/10' : ''}">
+          ${dayLabel(d)}
+          <div aria-hidden="true" class="text-xs font-bold">${formatShortDayMonth(d)}</div>
           ${showMood && topMood ? `<div class="text-xs mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-paper">${topMood.emoji} ${topMood.th}</div>` : ''}
-        </div>
+        </button>
       `;
     }).join('');
 
@@ -217,9 +219,41 @@ export function renderCalendarView() {
       </div>
     `;
   }
+  // One day is in the Tab order; arrow keys move between days (bindCalendarEvents)
+  const days = dayButtons();
+  (days.find(b => b.dataset.jumpdateHub === ctx.state.selectedDate) || days.find(b => b.dataset.jumpdateHub === focusStr) || days[0])
+    ?.setAttribute('tabindex', '0');
 }
 
+/** What a screen reader says for a day; the short date on screen is hidden from it. */
+const dayLabel = (dStr: string, details: string[] = []) =>
+  `<span class="sr-only">${[formatThaiDateReadable(dStr), dStr === ctx.state.selectedDate ? 'กำลังดูอยู่' : '', ...details].filter(Boolean).join(', ')}</span>`;
+
+const dayButtons = () => [...document.querySelectorAll<HTMLElement>('#calendarViewport .cal-day')];
+
+/** Moves the focus to a day, turning the page when that day is not on it. Nothing is selected or saved. */
+function focusDay(dStr: string) {
+  const find = () => dayButtons().find(b => b.dataset.jumpdateHub === dStr);
+  if (!find()) {
+    ctx.state.calendarFocusDate = dStr;
+    renderCalendarView();
+  }
+  dayButtons().forEach(b => b.setAttribute('tabindex', '-1'));
+  const day = find();
+  day.setAttribute('tabindex', '0');
+  day.focus();
+}
+
+const DAY_KEYS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+
 export function bindCalendarEvents() {
+  document.getElementById('calendarViewport').addEventListener('keydown', (e: KeyboardEvent) => {
+    const day = (e.target as HTMLElement).closest<HTMLElement>('.cal-day');
+    const step = DAY_KEYS[e.key];
+    if (!day || !step || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    focusDay(addDaysISO(day.dataset.jumpdateHub, step));
+  });
   // Calendar mode & navigation
   document.querySelectorAll('.calmode-btn').forEach(btn => {
     btn.addEventListener('click', () => {
