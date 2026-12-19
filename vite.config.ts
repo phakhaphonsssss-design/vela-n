@@ -23,6 +23,12 @@ export default defineConfig({
         display: 'standalone',
         start_url: '/',
         scope: '/',
+        // Long-press the app icon (Android and desktop; iPhone ignores these). Handled by src/ui/launchActions.ts
+        shortcuts: [
+          { name: 'บันทึกอารมณ์', url: '/?action=mood', icons: [{ src: '/shortcut-mood.png', sizes: '96x96', type: 'image/png' }] },
+          { name: 'เพิ่มงาน', url: '/?action=task', icons: [{ src: '/shortcut-task.png', sizes: '96x96', type: 'image/png' }] },
+          { name: 'บันทึกนิสัย', url: '/?action=habit', icons: [{ src: '/shortcut-habit.png', sizes: '96x96', type: 'image/png' }] },
+        ],
         icons: [
           {
             src: '/icon-192.png',

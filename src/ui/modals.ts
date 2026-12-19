@@ -5,7 +5,7 @@ import { closeWeeklyReviewModal } from './weeklyReview';
 import { closeOnboardingModal } from './onboarding';
 
 // The confirmation, weekly review and onboarding dialogs have their own close functions
-const SIMPLE_MODALS = ['modalTrackerBuilder', 'modalTaskBuilder', 'modalAuth', 'modalPresetLibrary', 'modalPhotoLightbox', 'modalInstallApp', 'modalCommandPalette'];
+const SIMPLE_MODALS = ['modalTrackerBuilder', 'modalTaskBuilder', 'modalQuickMood', 'modalAuth', 'modalPresetLibrary', 'modalPhotoLightbox', 'modalInstallApp', 'modalCommandPalette'];
 
 function hideModal(el: HTMLElement) {
   el.classList.add('hidden');

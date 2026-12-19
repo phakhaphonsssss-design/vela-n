@@ -9,10 +9,10 @@ test.describe.configure({ timeout: 60_000 });
 
 const THEMES = ['light', 'dark'] as const;
 
-async function openDemo(page: Page, theme: string) {
+async function openDemo(page: Page, theme: string, query = '') {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript((t) => localStorage.setItem('vela_theme_mode', t), theme);
-  await page.goto('/?demo=1');
+  await page.goto(`/?demo=1${query}`);
   await expect(page.locator('#demoModeBanner')).toBeVisible();
   // A toast caught mid-fade is half transparent and would fail the contrast check
   await page.addStyleTag({ content: '#toastContainer { display: none !important; }' });
@@ -87,6 +87,15 @@ for (const theme of THEMES) {
       page.locator('#hubTodoListContainer [data-del-task]').first().click());
     await openView(page, 'todos');
     await shown('task', '#modalTaskBuilder', () => page.locator('#btnOpenNewTaskModal').click());
+  });
+
+  test(`quick mood sheet, ${theme}`, async ({ page }, testInfo) => {
+    await openDemo(page, theme, '&action=mood');
+    await page.locator('[data-quick-emotion="calm"]').click();
+    await expectAccessible(page, `quick mood/${theme}`, '#modalQuickMood');
+    await page.screenshot({ path: `screenshots/dialog-quick-mood-${testInfo.project.name}-${theme}.png` });
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#modalQuickMood')).toBeHidden();
   });
 
   test(`welcome and onboarding, ${theme}`, async ({ page }) => {
