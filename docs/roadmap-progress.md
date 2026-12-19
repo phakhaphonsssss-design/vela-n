@@ -6,8 +6,8 @@
 - [x] **S2-A**: service worker เขียนเอง + shortcut + แชร์รูป, [PR #5](https://github.com/phakhaphonsssss-design/vela-n/pull/5) (merge แล้ว 19 ธ.ค. 2026)
 - [x] **S2-B**: สั่น, โหลดเร็ว, การ์ดค่ำ, a11y, [PR #6](https://github.com/phakhaphonsssss-design/vela-n/pull/6) (merge แล้ว 19 ธ.ค. 2026)
 - [x] **S3-A**: engine สถิติ ([spec](specs/insights.md)), [PR #7](https://github.com/phakhaphonsssss-design/vela-n/pull/7) (merge แล้ว 19 ธ.ค. 2026)
-- [x] **S3-B**: หน้าสรุปใหม่ + การ์ดเดือน, [PR #8](https://github.com/phakhaphonsssss-design/vela-n/pull/8) (รอเจ้าของดูภาพและ merge)
-- [ ] **S4-A**: spec แจ้งเตือน + ขั้นตอน console
+- [x] **S3-B**: หน้าสรุปใหม่ + การ์ดเดือน, [PR #8](https://github.com/phakhaphonsssss-design/vela-n/pull/8) (merge แล้ว 19 ธ.ค. 2026)
+- [ ] **S4-A**: [spec แจ้งเตือน](specs/reminders.md) + ขั้นตอน console, [PR #9](https://github.com/phakhaphonsssss-design/vela-n/pull/9) (เขียนแล้ว รอเจ้าของอนุมัติและทำ console)
 - [ ] **S4-B**: โค้ดแจ้งเตือน (`feat/s4-reminders`)
 - [ ] **S5-A**: headers, CSP, Lighthouse CI (`chore/s5a-headers-ci`)
 - [ ] **S5-B**: type แทน `any` (`refactor/s5b-types`)
@@ -38,7 +38,12 @@
 - [ ] ดูภาพหน้าจอ `summary-*` และ `month-card-*` ใน artifact ของ CI
 - [ ] อ่าน insight ของข้อมูลจริงตัวเอง แล้วบอกว่าตัวเลขหรือประโยคไหนแปลก
 - [ ] Android: กด "การ์ดเดือนนี้" แล้วแชร์ได้
-- [ ] merge PR ของ S3-B
+- [x] merge PR ของ S3-B
+
+### S4-A
+- [ ] เลือก SDK แบบ A หรือ B ([spec ข้อ 2](specs/reminders.md)) และอนุมัติ spec
+- [ ] ทำ console ตาม spec ข้อ 10 แล้วส่ง VAPID key **สาธารณะ** ให้ Claude (ห้ามส่ง JSON key)
+- [ ] `npm run deploy:rules` ของ S1 ให้เสร็จก่อน S4-B
 
 ## บันทึกถึงส่วนถัดไป
 - **ทุกส่วน:** เทสต์ที่ใช้ service worker จริงห้ามใช้ `context.route()` (รวม `blockExternal` ใน `e2e/fixtures.ts`) เพราะ SW ใหม่จะค้างที่ `activating` ให้ import จาก `e2e/pwaSite.ts`
